@@ -425,3 +425,18 @@ input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px 
   .topo-acoes .btn-instalar { padding: 6px 8px; }
 }
 @media (max-width: 340px) { .marca span { display: none; } }
+
+/* Proteção contra erros */
+.erro-tela { display: flex; justify-content: center; padding: 40px 16px; }
+.erro-tela > div { max-width: 520px; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); padding: 20px; }
+.erro-tela strong { font-size: 1.1rem; }
+.folga-auto { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.campo-inline { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; }
+.campo-inline select { width: auto; }
+.painel-empresa .cartao-info { display: flex; flex-direction: column; gap: 2px; }
+.painel-empresa .cartao-acoes { flex-wrap: wrap; }
+.caixas-dias { display: flex; flex-wrap: wrap; gap: 8px; }
+.caixa-dia { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--borda); border-radius: 10px; padding: 8px 12px; cursor: pointer; font-size: .9rem; user-select: none; }
+.caixa-dia input { width: 18px; height: 18px; accent-color: var(--verde); margin: 0; }
+.caixa-dia.ativo { border-color: var(--verde); background: #F0FDFA; }
+.caixa-todos { font-weight: bold; background: #F8FAFC; }

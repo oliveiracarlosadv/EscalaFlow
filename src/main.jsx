@@ -3,10 +3,16 @@ import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import './styles.css';
 import { iniciarAtualizacaoAutomatica } from './lib/atualizacao.js';
+import ProtecaoErro, { recarregarUmaVez } from './components/ProtecaoErro.jsx';
+
+// Arquivo de uma versão antiga não encontrado (o app foi atualizado com a aba aberta): recarrega.
+window.addEventListener('vite:preloadError', (e) => { if (recarregarUmaVez()) e.preventDefault(); });
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <ProtecaoErro>
+      <App />
+    </ProtecaoErro>
   </StrictMode>,
 );
 

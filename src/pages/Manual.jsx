@@ -24,6 +24,7 @@ const CAPITULOS = [
     passos: [
       'Acesse Empresas e toque em "Nova empresa".',
       'Preencha nome fantasia (obrigatório), razão social, CNPJ e responsável pela elaboração.',
+      'Marque os dias de funcionamento (ou "Todos os dias"). Nos dias em que a empresa fecha, ninguém é escalado.',
       'Envie a logomarca em PNG ou JPG; ela aparece no cabeçalho dos documentos.',
       'Toque em Salvar. O painel da empresa abre em seguida. Para voltar a ele, toque na empresa na lista de Empresas.',
     ],
@@ -42,7 +43,8 @@ const CAPITULOS = [
       'Toque em "Inserir trabalhador". Em cada pessoa da lista há os botões "Editar" e "Excluir".',
       'Informe o nome completo (nome e sobrenome), a função e o setor.',
       'Escolha o regime: 5x2, 6x1, Jornada de 6 horas, 12x36 ou Personalizada. O sistema sugere horários e folgas, que podem ser ajustados.',
-      'Defina entrada, saída e intervalo. Nos regimes semanais, marque os dias de folga. No 12x36, informe o primeiro dia de trabalho do ciclo.',
+      'Defina entrada, saída e intervalo. Nos regimes semanais, marque os dias de folga fixos ou deixe em "Automática" (nenhum dia marcado): o sistema escolhe as folgas ao gerar a escala. No 12x36, informe o primeiro dia de trabalho do ciclo.',
+      'Informe o sexo: para mulheres, o sistema aplica o revezamento quinzenal do domingo (art. 386 da CLT) e, se informado, lembra os intervalos de amamentação (art. 396).',
       'Trabalhadores inativos não entram em novas escalas.',
     ],
   },
@@ -50,6 +52,7 @@ const CAPITULOS = [
     titulo: '6. Criar e montar uma escala',
     passos: [
       'Em Escalas aparecem as empresas cadastradas. Toque na empresa para ver as escalas dela.',
+      'Em cada escala da lista há os botões Editar, Visualizar, Próximo mês e Excluir.',
       'Acesse Escalas e toque em "Nova escala".',
       'Escolha mês, ano e setor (ou todos), confirme o responsável e as opções de feriados e de coluna de ciência.',
       'Toque em "Criar e montar": o sistema preenche o mês conforme o regime de cada trabalhador.',
@@ -99,7 +102,7 @@ const CAPITULOS = [
     titulo: '11. Validação trabalhista',
     passos: [
       'O aviso acima da grade mostra a quantidade de alertas. Toque nele para ver os detalhes.',
-      'São verificados: jornada diária máxima, intervalo interjornada de 11h, 7 dias seguidos sem descanso e jornada semanal acima de 44h.',
+      'São verificados: jornada diária máxima, intervalo interjornada de 11h, 7 dias seguidos sem descanso, jornada semanal acima de 44h e, para mulheres, dois domingos seguidos de trabalho (art. 386 da CLT) e o período de amamentação (art. 396).',
       'Células com alerta ficam destacadas em vermelho. Os alertas são apoio à conferência e não substituem análise jurídica.',
     ],
   },

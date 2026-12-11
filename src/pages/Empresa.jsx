@@ -40,7 +40,15 @@ export function lerLogo(arquivo) {
   });
 }
 
-const EMPRESA_VAZIA = { nomeFantasia: '', razaoSocial: '', cnpj: '', responsavel: '', logo: null };
+const EMPRESA_VAZIA = { nomeFantasia: '', razaoSocial: '', cnpj: '', responsavel: '', logo: null, diasFuncionamento: [1, 2, 3, 4, 5, 6, 0] };
+const SEMANA = [1, 2, 3, 4, 5, 6, 0];
+const NOME_DIA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+export const diasFuncionamento = (e) => (e?.diasFuncionamento?.length ? e.diasFuncionamento : SEMANA);
+export function resumoFuncionamento(e) {
+  const d = diasFuncionamento(e);
+  if (d.length === 7) return 'Funciona todos os dias';
+  return `Funciona: ${SEMANA.filter((x) => d.includes(x)).map((x) => NOME_DIA[x].slice(0, 3)).join(', ')}`;
+}
 
 export default function Empresa(props) {
   const { estado, atualizar, empresa: empresaAtiva, setAviso, empresaId } = props;
@@ -54,6 +62,10 @@ export default function Empresa(props) {
   const salvar = () => {
     if (!edicao.nomeFantasia.trim()) {
       setErro('Informe o nome fantasia.');
+      return;
+    }
+    if (edicao.diasFuncionamento && !edicao.diasFuncionamento.length) {
+      setErro('Marque ao menos um dia de funcionamento.');
       return;
     }
     atualizar((s) => {
@@ -120,6 +132,27 @@ export default function Empresa(props) {
             <Campo rotulo="Responsável pela elaboração" dica="Sugerido em novas escalas.">
               <input value={edicao.responsavel} onChange={(e) => setEdicao({ ...edicao, responsavel: e.target.value })} />
             </Campo>
+            <div className="campo campo-largo">
+              <span className="campo-rotulo">Dias de funcionamento *</span>
+              <div className="caixas-dias">
+                <label className="caixa-dia caixa-todos">
+                  <input type="checkbox" checked={diasFuncionamento(edicao).length === 7}
+                    onChange={(e) => setEdicao({ ...edicao, diasFuncionamento: e.target.checked ? [...SEMANA] : [] })} />
+                  Todos os dias
+                </label>
+                {SEMANA.map((d) => {
+                  const marcados = edicao.diasFuncionamento || SEMANA;
+                  return (
+                    <label key={d} className={`caixa-dia${marcados.includes(d) ? ' ativo' : ''}`}>
+                      <input type="checkbox" checked={marcados.includes(d)}
+                        onChange={() => setEdicao({ ...edicao, diasFuncionamento: marcados.includes(d) ? marcados.filter((x) => x !== d) : [...marcados, d] })} />
+                      {NOME_DIA[d]}
+                    </label>
+                  );
+                })}
+              </div>
+              <span className="campo-dica">Nos dias em que a empresa não funciona, ninguém é escalado e a folga automática aproveita esses dias.</span>
+            </div>
             <Campo rotulo="Logomarca (PNG ou JPG)" largo>
               <div className="logo-upload">
                 {edicao.logo ? <img src={edicao.logo} alt="Logomarca" /> : <span className="sub">Sem logomarca</span>}
@@ -158,8 +191,10 @@ export default function Empresa(props) {
           <div className="cartao-info">
             <h1>{empresa.nomeFantasia}</h1>
             <small>{empresa.razaoSocial || 'Razão social não informada'} · {empresa.cnpj ? `CNPJ ${empresa.cnpj}` : 'CNPJ não informado'}</small>
+            <small>{resumoFuncionamento(empresa)}</small>
           </div>
           <div className="cartao-acoes">
+            <a className="btn btn-primario" href={`#/escalas/empresa/${empresa.id}`}><Icone nome="escala" tamanho={18} /> Ver escalas</a>
             <button className="btn btn-sec" onClick={() => { setErro(''); setEdicao({ ...empresa }); }}><Icone nome="editar" tamanho={18} /> Editar empresa</button>
             <button className="btn-icone perigo" aria-label="Excluir empresa" title="Excluir empresa" onClick={() => excluir(empresa)}><Icone nome="lixo" /></button>
           </div>

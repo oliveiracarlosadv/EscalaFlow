@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { uid } from '../lib/store.js';
 import { REGIMES } from '../lib/codes.js';
 import { DIAS_SEMANA, duracao, hojeIso } from '../lib/dates.js';
+import { folgaAutomatica, folgasPorSemana } from '../lib/motor.js';
 import { Campo, Icone, Modal, Vazio } from '../components/ui.jsx';
 
 const ORDEM_SEMANA = [1, 2, 3, 4, 5, 6, 0];
@@ -11,8 +12,8 @@ export function resumoJornada(t) {
   const min = Math.max(0, duracao(t.entrada, t.saida) - (Number(t.intervalo) || 0));
   const h = `${Math.floor(min / 60)}h${min % 60 ? String(min % 60).padStart(2, '0') : ''}`;
   const regime = REGIMES[t.regime]?.nome || t.regime;
-  const folgas = t.regime === '12x36' ? 'dias alternados' : (t.folgas || []).length ? `folga: ${ORDEM_SEMANA.filter((d) => t.folgas.includes(d)).map((d) => DIAS_SEMANA[d]).join(', ')}` : 'sem folga fixa';
-  return `${regime} · ${t.entrada}–${t.saida} (${h}/dia) · ${folgas}`;
+  const folgas = t.regime === '12x36' ? 'dias alternados' : folgaAutomatica(t) ? `folga automática (${folgasPorSemana(t)}/semana)` : `folga: ${ORDEM_SEMANA.filter((d) => t.folgas.includes(d)).map((d) => DIAS_SEMANA[d]).join(', ')}`;
+  return `${regime} · ${t.entrada}–${t.saida} (${h}/dia) · ${folgas}${t.sexo === 'F' ? ' · trabalho da mulher' : ''}`;
 }
 
 function novoTrabalhador(empresaId, setorId) {
@@ -47,7 +48,7 @@ export default function Equipe({ estado, atualizar, empresa, setAviso, embutido 
 
   const alternarFolga = (d) => {
     const folgas = edicao.folgas.includes(d) ? edicao.folgas.filter((x) => x !== d) : [...edicao.folgas, d];
-    setEdicao({ ...edicao, folgas });
+    setEdicao({ ...edicao, folgas, folgaAutomatica: false });
   };
 
   const salvar = () => {
@@ -128,6 +129,18 @@ export default function Equipe({ estado, atualizar, empresa, setAviso, embutido 
             <Campo rotulo="Função ou cargo *">
               <input value={edicao.funcao} onChange={(e) => setEdicao({ ...edicao, funcao: e.target.value })} />
             </Campo>
+            <Campo rotulo="Sexo" dica={edicao.sexo === 'F' ? 'Aplica as regras do trabalho da mulher (CLT, arts. 372 a 401), como o revezamento quinzenal do domingo.' : 'Usado para aplicar as regras do trabalho da mulher (CLT).'}>
+              <select value={edicao.sexo || ''} onChange={(e) => setEdicao({ ...edicao, sexo: e.target.value || null })}>
+                <option value="">Não informado</option>
+                <option value="F">Feminino</option>
+                <option value="M">Masculino</option>
+              </select>
+            </Campo>
+            {edicao.sexo === 'F' ? (
+              <Campo rotulo="Amamentação até" dica="Data em que o filho completa 6 meses. Lembra os 2 descansos de 30 min por jornada (art. 396 da CLT). Deixe vazio se não se aplica.">
+                <input type="date" value={edicao.amamentacaoAte || ''} onChange={(e) => setEdicao({ ...edicao, amamentacaoAte: e.target.value || null })} />
+              </Campo>
+            ) : null}
             <Campo rotulo="Setor ou equipe">
               <select value={edicao.setorId || ''} onChange={(e) => setEdicao({ ...edicao, setorId: e.target.value || null })}>
                 <option value="">Sem setor</option>
@@ -158,12 +171,25 @@ export default function Equipe({ estado, atualizar, empresa, setAviso, embutido 
               <div className="campo campo-largo">
                 <span className="campo-rotulo">Dias de folga semanal</span>
                 <div className="dias-semana">
+                  <button type="button" className={`chip${!edicao.folgas.length ? ' ativo' : ''}`} aria-pressed={!edicao.folgas.length} onClick={() => setEdicao({ ...edicao, folgas: [] })}>
+                    Automática
+                  </button>
                   {ORDEM_SEMANA.map((d) => (
                     <button type="button" key={d} className={`chip${edicao.folgas.includes(d) ? ' ativo' : ''}`} aria-pressed={edicao.folgas.includes(d)} onClick={() => alternarFolga(d)}>
                       {DIAS_SEMANA[d]}
                     </button>
                   ))}
                 </div>
+                {!edicao.folgas.length ? (
+                  <div className="folga-auto">
+                    <span className="campo-dica">Nenhum dia marcado: ao gerar a escala, o sistema escolhe as folgas automaticamente (sem 7 dias seguidos de trabalho, com rodízio de domingos e cobertura equilibrada).</span>
+                    <label className="campo-inline">Folgas por semana
+                      <select value={folgasPorSemana(edicao)} onChange={(e) => setEdicao({ ...edicao, folgasSemana: Number(e.target.value) })}>
+                        <option value={1}>1</option><option value={2}>2</option><option value={3}>3</option>
+                      </select>
+                    </label>
+                  </div>
+                ) : <span className="campo-dica">Desmarque todos os dias (ou toque em "Automática") para o sistema escolher as folgas.</span>}
               </div>
             )}
             {erro ? <p className="nota nota-erro campo-largo">{erro}</p> : null}

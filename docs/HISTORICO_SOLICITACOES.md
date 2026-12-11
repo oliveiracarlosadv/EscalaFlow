@@ -35,6 +35,10 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 | 25 | [Trabalhadores dentro da empresa](#25-trabalhadores-dentro-da-empresa) | Concluída |
 | 26 | [Escalas organizadas por empresa](#26-escalas-organizadas-por-empresa) | Concluída |
 | 27 | [Atualizar sempre ao fechar e abrir](#27-atualizar-sempre-ao-fechar-e-abrir) | Concluída |
+| 28 | [Folga automática e trabalho da mulher](#28-folga-automática-e-trabalho-da-mulher) | Concluída |
+| 29 | [Tela branca no Assistente de IA](#29-tela-branca-no-assistente-de-ia) | Corrigida |
+| 30 | [Dias da semana no PDF](#30-dias-da-semana-no-pdf) | Corrigida |
+| 31 | [Dias de funcionamento, Ver escalas e Editar](#31-dias-de-funcionamento-ver-escalas-e-editar) | Concluída |
 
 ---
 
@@ -236,6 +240,32 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 **Pedido:** "o app deve atualizar sempre que for fechado e aberto".
 
 **Executado:** cada versão publicada gera `versao.json`. Ao abrir o app, ao voltar a ele (app instalado no celular) e ao reconectar à internet, o EscalaFlow compara a versão publicada com a carregada e, se houver nova, recarrega e mostra a janela de novidades. A página passou a ser buscada sem o cache do servidor. Testado com três versões seguidas: ao reabrir, carregou a mais nova; ao voltar ao app, recarregou sozinho; sem versão nova, não recarregou.
+
+## 28. Folga automática e trabalho da mulher
+
+**Pedidos:** "permitir que se marque sem folga, para que a escala seja gerada automática"; "no trabalhador que não for marcado o dia de folga na semana, na hora que for gerar a escala, ele informa automático"; "quando for criar escala, levar em consideração o trabalho da mulher conforme a CLT".
+
+**Executado:** trabalhador sem dia de folga marcado (botão "Automática") tem as folgas escolhidas pelo gerador: no máximo 6 dias seguidos, folgas por semana conforme o regime, cobertura equilibrada e rodízio obrigatório de domingos. Campo Sexo: para mulheres, domingo de folga ao menos a cada 2 semanas (art. 386 da CLT), alerta de dois domingos seguidos e lembrete de amamentação (art. 396). Testado em 4 meses: nenhum caso de 7 dias seguidos, nenhuma mulher com dois domingos seguidos, ninguém com três.
+
+## 29. Tela branca no Assistente de IA
+
+**Relato:** "cliquei no botão Assistente de IA e a tela ficou branca".
+
+**Causa:** a página estava aberta numa versão anterior quando uma nova foi publicada; o arquivo do assistente daquela versão já não existia no servidor e o erro apagava a tela.
+
+**Correção:** módulos carregados sob demanda recarregam o app na versão nova quando o arquivo antigo não existe; proteção de erros com "Recarregar" no lugar da tela branca. Reproduzido e testado: o app recarregou sozinho e o assistente abriu.
+
+## 30. Dias da semana no PDF
+
+**Relato:** "os nomes dos dias da semana estão sendo comidos pelas linhas e barras, organize, para ficar centralizado".
+
+**Correção:** a largura mínima das colunas passou a considerar o nome mais largo (DOM, QUA), o texto é centralizado com respiro e a fonte do cabeçalho é reduzida quando necessário.
+
+## 31. Dias de funcionamento, Ver escalas e Editar
+
+**Pedidos:** "quando clicar no nome da empresa que for pra tela de trabalhadores, ter botão de ir pra escalas"; "no cadastro da empresa, tem que informar com botão quais dias da semana a empresa funciona, com box para marcar todos os dias da semana"; "na rotina escala, o gestor tem que ter a opção de editar a escala".
+
+**Executado:** botão "Ver escalas" no painel da empresa; caixas de dias de funcionamento com "Todos os dias" (nos dias fechados ninguém é escalado; testado com a empresa fechada aos domingos); botão "Editar" em cada escala da lista.
 
 ---
 

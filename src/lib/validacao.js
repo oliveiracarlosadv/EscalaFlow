@@ -32,6 +32,8 @@ export function validarEscala(escala, trabalhadores) {
     let anterior = null; // { dia, cel }
     let semanaMin = 0;
     let inicioSemana = null;
+    let domingosSeguidos = 0;
+    const mulher = t.sexo === 'F';
 
     dias.forEach((dia, idx) => {
       const cel = linha[dia.iso];
@@ -87,8 +89,23 @@ export function validarEscala(escala, trabalhadores) {
         }
       }
 
+      // 5. Trabalho da mulher: revezamento quinzenal do domingo (art. 386 da CLT).
+      if (dia.semana === 0) {
+        domingosSeguidos = trabalha ? domingosSeguidos + 1 : 0;
+        if (mulher && domingosSeguidos === 2) {
+          add('aviso', 'Domingo (trabalho da mulher)',
+            `${formatBr(dia.iso)}: segundo domingo seguido de trabalho. Para a mulher, a escala deve ter revezamento quinzenal que favoreça o repouso dominical (art. 386 da CLT).`, dia.iso);
+        }
+      }
+
       anterior = { dia, cel };
     });
+
+    // 6. Amamentação: dois descansos especiais de 30 min por jornada até o filho completar 6 meses (art. 396 da CLT).
+    if (mulher && t.amamentacaoAte && t.amamentacaoAte >= dias[0].iso) {
+      add('aviso', 'Amamentação',
+        `Em período de amamentação até ${formatBr(t.amamentacaoAte)}: garanta 2 descansos especiais de 30 minutos por jornada, além do intervalo comum (art. 396 da CLT).`);
+    }
   }
   return alertas;
 }

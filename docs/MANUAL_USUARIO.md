@@ -100,6 +100,8 @@ Não há outras configurações gerais. As preferências de cada escala (papel, 
    - **Logomarca**: imagem PNG ou JPG. Ela é reduzida automaticamente para no máximo 480 pixels.
 3. Toque em **Salvar**.
 
+**Dias de funcionamento:** marque os dias em que a empresa funciona (ou **Todos os dias**). Nos dias em que ela fecha, ninguém é escalado, e a folga automática aproveita esses dias.
+
 Esses dados formam o cabeçalho de todos os documentos.
 
 ![Tela de empresas](images/tela-empresas.jpg)
@@ -154,8 +156,21 @@ No cadastro do trabalhador:
 | Regime de jornada | 5x2, 6x1, Jornada de 6 horas, 12x36 ou Personalizada. Ao trocar, o sistema sugere horários e folgas |
 | Entrada e Saída | Horário padrão do trabalhador. Saída menor que a entrada indica jornada que vira a noite |
 | Intervalo (minutos) | Descontado do cálculo das horas trabalhadas na validação |
-| Dias de folga semanal | Dias fixos de descanso (regimes semanais) |
+| Sexo | Feminino aplica as regras do trabalho da mulher (CLT, arts. 372 a 401) |
+| Amamentação até | Só para mulheres: data em que o filho completa 6 meses (art. 396 da CLT) |
+| Dias de folga semanal | Dias fixos de descanso ou **Automática** (nenhum dia marcado) |
+| Folgas por semana | Na folga automática: quantas folgas por semana (2 no 5x2; 1 nos demais) |
 | Primeiro dia de trabalho do ciclo | Somente no 12x36: data a partir da qual o sistema alterna trabalho e descanso |
+
+**Folga automática.** Se nenhum dia de folga for marcado, o sistema escolhe as folgas ao gerar a escala, nesta ordem de prioridade:
+
+1. nunca 7 dias seguidos de trabalho (art. 67 da CLT);
+2. a quantidade de folgas de cada semana (segunda a domingo), descontando os dias em que a empresa fecha, férias e afastamentos;
+3. folgas nos dias com menos gente ausente (cobertura equilibrada);
+4. rodízio de domingos: mulheres folgam ao menos um domingo a cada 2 semanas (art. 386 da CLT) e os demais a cada 3 semanas (Lei 10.101/2000, art. 6º, parágrafo único);
+5. no 5x2, as duas folgas preferencialmente juntas.
+
+**Trabalho da mulher.** Com o sexo **Feminino**, a validação avisa quando há dois domingos seguidos de trabalho (revezamento quinzenal, art. 386 da CLT) e, se houver data de amamentação, lembra os dois descansos especiais de 30 minutos por jornada até o filho completar 6 meses (art. 396 da CLT).
 
 [← Anterior](#capítulo-6-cadastro-de-equipes-e-setores) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-8-criação-de-escalas)
 
@@ -280,6 +295,8 @@ O sistema verifica:
 | Interjornada | Mínimo de 11h entre jornadas | Art. 66 da CLT |
 | Descanso semanal | No máximo 6 dias seguidos de trabalho | Art. 67 da CLT; OJ 410 SDI-1/TST |
 | Jornada semanal | 44h por semana (segunda a domingo) | Art. 7º, XIII, CF |
+| Domingo (mulher) | Não trabalhar dois domingos seguidos | Art. 386 da CLT |
+| Amamentação | Dois descansos de 30 min por jornada até 6 meses | Art. 396 da CLT |
 
 > [!WARNING]
 > Os alertas são apoio à conferência. Não substituem a análise jurídica do caso concreto nem as regras de convenções e acordos coletivos.

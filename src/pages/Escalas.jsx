@@ -96,7 +96,7 @@ export default function Escalas({ estado, atualizar, empresa: empresaAtiva, setA
       trabalhadorIds: trabalhadores.map((t) => t.id),
       celulas: {},
     };
-    escala.celulas = gerarEscala(escala, trabalhadores, { marcarFeriados: nova.marcarFeriados });
+    escala.celulas = gerarEscala(escala, trabalhadores, { marcarFeriados: nova.marcarFeriados, funcionamento: empresa.diasFuncionamento });
     atualizar((s) => ({ escalas: [...s.escalas, escala] }));
     setNova(null);
     setAviso(`Escala ${escala.numero} criada.`);
@@ -112,7 +112,7 @@ export default function Escalas({ estado, atualizar, empresa: empresaAtiva, setA
     const prox = e.mes === 12 ? { mes: 1, ano: e.ano + 1 } : { mes: e.mes + 1, ano: e.ano };
     const trabalhadores = trabalhadoresDaEscala(estado, e).filter((t) => t.ativo);
     const copia = { ...e, ...prox, id: uid(), numero: proximoNumeroEscala(estado.escalas, empresa.id, prox.ano, prox.mes), criadaEm: hojeIso(), trabalhadorIds: trabalhadores.map((t) => t.id), celulas: {} };
-    copia.celulas = gerarEscala(copia, trabalhadores);
+    copia.celulas = gerarEscala(copia, trabalhadores, { funcionamento: empresa.diasFuncionamento });
     atualizar((s) => ({ escalas: [...s.escalas, copia] }));
     setAviso(`Escala ${copia.numero} criada para ${MESES[prox.mes - 1]}/${prox.ano}.`);
   };
@@ -142,6 +142,7 @@ export default function Escalas({ estado, atualizar, empresa: empresaAtiva, setA
                 </span>
               </a>
               <div className="cartao-acoes">
+                <a className="btn btn-primario" href={`#/escalas/${e.id}`} aria-label={`Editar escala ${e.numero}`}><Icone nome="editar" tamanho={18} /> <span>Editar</span></a>
                 <a className="btn btn-sec" href={`#/escalas/${e.id}/visualizar`}><Icone nome="pdf" tamanho={18} /> <span className="so-largo">Visualizar</span></a>
                 <button className="btn btn-sec" onClick={() => duplicar(e)} title="Criar a escala do mês seguinte com os mesmos trabalhadores"><span>Próximo mês</span></button>
                 <button className="btn-icone perigo" aria-label={`Excluir escala ${e.numero}`} onClick={() => excluir(e)}><Icone nome="lixo" /></button>

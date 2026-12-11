@@ -1,5 +1,6 @@
 // Editor da escala: grade trabalhadores x dias, pincel de códigos e alertas trabalhistas.
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
+import ProtecaoErro, { lazyComRecarga } from '../components/ProtecaoErro.jsx';
 import { ESQUEMAS, ORDEM_TIPOS, horarioEmpilhado, tiposDoEsquema } from '../lib/codes.js';
 import { DIAS_SEMANA, MESES, diasDoMes, feriadosNacionais } from '../lib/dates.js';
 import { gerarEscala } from '../lib/motor.js';
@@ -9,7 +10,7 @@ import { nomeSetor, trabalhadoresDaEscala } from './Escalas.jsx';
 import { listarNotas, textoNota } from '../lib/notas.js';
 import { aplicarMudancas } from '../lib/assistente.js';
 
-const AssistenteIA = lazy(() => import('../components/AssistenteIA.jsx'));
+const AssistenteIA = lazyComRecarga(() => import('../components/AssistenteIA.jsx'));
 
 export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) {
   const escala = estado.escalas.find((e) => e.id === escalaId);
@@ -66,8 +67,9 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
     salvarEscala({ celulas: { ...escala.celulas, [t.id]: { ...(escala.celulas[t.id] || {}), [iso]: cel } } });
   };
 
+  const empresaEscala = estado.empresas.find((e) => e.id === escala.empresaId);
   const executarGeracao = () => {
-    const celulas = gerarEscala(escala, trabalhadores, gerar);
+    const celulas = gerarEscala(escala, trabalhadores, { ...gerar, funcionamento: empresaEscala?.diasFuncionamento });
     salvarEscala({ celulas });
     setGerar(null);
     setAviso('Escala montada automaticamente.');
@@ -87,7 +89,7 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
 
   const adicionar = (t) => {
     const temp = { ...escala, celulas: {} };
-    const celulas = gerarEscala(temp, [t]);
+    const celulas = gerarEscala(temp, [t], { funcionamento: empresaEscala?.diasFuncionamento });
     salvarEscala({ trabalhadorIds: [...escala.trabalhadorIds, t.id], celulas: { ...escala.celulas, ...celulas } });
   };
   const remover = (t) => {
@@ -291,9 +293,11 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
         </ul>
       </Modal>
       {ia && (
-        <Suspense fallback={null}>
-          <AssistenteIA aberto={ia} aoFechar={() => setIa(false)} escala={escala} trabalhadores={trabalhadores} tipos={TIPOS} aoAplicar={aplicarIA} />
-        </Suspense>
+        <ProtecaoErro compacto aoFechar={() => setIa(false)}>
+          <Suspense fallback={<div className="modal-fundo"><div className="modal"><div className="modal-corpo"><p className="sub">Abrindo o assistente…</p></div></div></div>}>
+            <AssistenteIA aberto={ia} aoFechar={() => setIa(false)} escala={escala} trabalhadores={trabalhadores} tipos={TIPOS} aoAplicar={aplicarIA} />
+          </Suspense>
+        </ProtecaoErro>
       )}
     </section>
   );

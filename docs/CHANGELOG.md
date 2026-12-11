@@ -4,6 +4,20 @@
 
 Alterações relevantes do EscalaFlow. Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.5.0] - 2026-12-11
+
+### Adicionado
+
+- **Folga automática**: trabalhador sem dia de folga marcado tem as folgas escolhidas pelo gerador (máximo de 6 dias seguidos, folgas por semana conforme o regime, cobertura equilibrada, rodízio obrigatório de domingos, folgas juntas no 5x2).
+- **Trabalho da mulher (CLT)**: campo Sexo e data de amamentação; domingo de folga a cada 2 semanas para mulheres (art. 386) e a cada 3 para os demais (Lei 10.101/2000); alertas de dois domingos seguidos e de amamentação (art. 396).
+- **Dias de funcionamento da empresa**, com caixas e "Todos os dias"; nos dias fechados ninguém é escalado.
+- Botão **Ver escalas** no painel da empresa e botão **Editar** em cada escala.
+
+### Corrigido
+
+- **Tela branca no Assistente de IA** quando o app havia sido atualizado com a página aberta: os módulos carregados sob demanda recarregam o app na versão nova, e uma proteção de erros mostra "Recarregar" em vez de tela branca.
+- PDF: nomes dos dias da semana centralizados e sem encostar nas linhas (largura calculada pelo nome mais largo; fonte reduzida se preciso).
+
 ## [0.4.1] - 2026-12-11
 
 ### Alterado

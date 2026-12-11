@@ -1,6 +1,7 @@
 // Estrutura do aplicativo: barra superior fixa, navegação lateral (computador)
 // ou inferior (celular) e área de conteúdo com rolagem própria.
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import ProtecaoErro, { lazyComRecarga } from './components/ProtecaoErro.jsx';
 import { useStore } from './lib/store.js';
 import { Icone, useAviso } from './components/ui.jsx';
 import { GuiaInstalacao, useInstalacao } from './components/Instalar.jsx';
@@ -18,7 +19,7 @@ import Diretorio from './pages/Diretorio.jsx';
 import LembreteBackup from './components/LembreteBackup.jsx';
 
 // O módulo de PDF/planilhas é carregado sob demanda (abre mais rápido no celular).
-const Visualizar = lazy(() => import('./pages/Visualizar.jsx'));
+const Visualizar = lazyComRecarga(() => import('./pages/Visualizar.jsx'));
 
 const NAV = [
   { rota: 'inicio', rotulo: 'Início', icone: 'inicio' },
@@ -125,7 +126,9 @@ export default function App() {
 
       <main className="conteudo">
         {store.erroGravacao ? <div className="nota nota-erro">{store.erroGravacao}</div> : null}
-        <Suspense fallback={<p className="sub">Carregando…</p>}>{pagina}</Suspense>
+        <ProtecaoErro key={rota.pagina + (rota.id || '')}>
+          <Suspense fallback={<p className="sub">Carregando…</p>}>{pagina}</Suspense>
+        </ProtecaoErro>
       </main>
 
       <nav className="inferior" aria-label="Navegação">

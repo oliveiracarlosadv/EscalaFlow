@@ -15,6 +15,9 @@ function diffDias(a, b) {
 export function celulaPadrao(trab, dia, feriados, opcoes) {
   const trabalho = { tipo: 'TRABALHO', entrada: trab.entrada, saida: trab.saida };
 
+  // Dia em que a empresa não funciona: ninguém trabalha.
+  if (opcoes.funcionamento && !opcoes.funcionamento.includes(dia.semana)) return { tipo: 'FOLGA', fechado: true };
+
   if (trab.regime === '12x36') {
     // Alterna trabalho/descanso a partir da data de início do ciclo.
     // Feriados trabalhados no 12x36 já são compensados (art. 59-A, parágrafo único, CLT).
@@ -23,7 +26,7 @@ export function celulaPadrao(trab, dia, feriados, opcoes) {
     return ((d % 2) + 2) % 2 === 0 ? trabalho : { tipo: 'FOLGA' };
   }
 
-  if ((trab.folgas || []).includes(dia.semana)) return { tipo: 'FOLGA' };
+  if (!folgaAutomatica(trab) && (trab.folgas || []).includes(dia.semana)) return { tipo: 'FOLGA' };
   if (opcoes.marcarFeriados && feriados[dia.iso]) return { tipo: 'FERIADO' };
   return trabalho;
 }
@@ -34,6 +37,8 @@ export function celulaPadrao(trab, dia, feriados, opcoes) {
  */
 export function gerarEscala(escala, trabalhadores, opcoes = {}) {
   const { marcarFeriados = true, preservarAusencias = true } = opcoes;
+  // Dias de funcionamento da empresa (0 = domingo … 6 = sábado). Vazio ou ausente: todos os dias.
+  const funcionamento = opcoes.funcionamento?.length && opcoes.funcionamento.length < 7 ? opcoes.funcionamento : null;
   const dias = diasDoMes(escala.ano, escala.mes);
   const feriados = feriadosNacionais(escala.ano);
   const celulas = {};
@@ -46,10 +51,111 @@ export function gerarEscala(escala, trabalhadores, opcoes = {}) {
       if (preservarAusencias && atual && ['FERIAS', 'AFAST', 'COMP'].includes(atual.tipo)) {
         linha[dia.iso] = atual;
       } else {
-        linha[dia.iso] = celulaPadrao(t, dia, feriados, { marcarFeriados });
+        linha[dia.iso] = celulaPadrao(t, dia, feriados, { marcarFeriados, funcionamento });
       }
     }
     celulas[t.id] = linha;
   }
+  distribuirFolgasAutomaticas(celulas, trabalhadores.filter(folgaAutomatica), dias);
   return celulas;
+}
+
+/** Sem nenhum dia de folga marcado (fora do 12x36), o sistema escolhe as folgas. */
+export function folgaAutomatica(t) {
+  return t.regime !== '12x36' && (t.folgaAutomatica || !(t.folgas || []).length);
+}
+
+/** Trabalhadora: aplica as regras do trabalho da mulher (CLT, arts. 372 a 401). */
+export const ehMulher = (t) => t.sexo === 'F';
+
+/**
+ * Intervalo máximo, em dias, entre duas folgas em domingo:
+ * mulher, 14 (revezamento quinzenal, art. 386 da CLT); demais, 21
+ * (ao menos um domingo a cada três semanas, Lei 10.101/2000, art. 6º, parágrafo único).
+ */
+export const intervaloDomingo = (t) => (ehMulher(t) ? 14 : 21);
+
+/** Folgas por semana de quem não tem folga fixa (padrão do regime). */
+export function folgasPorSemana(t) {
+  const n = Number(t.folgasSemana);
+  if (n >= 1 && n <= 3) return n;
+  return t.regime === '5x2' ? 2 : 1;
+}
+
+/**
+ * Distribui as folgas de quem está "sem folga fixa".
+ * Regras, nesta ordem:
+ *  1. nunca 7 dias seguidos de trabalho (art. 67 da CLT);
+ *  2. a quantidade de folgas de cada semana (segunda a domingo) conforme o regime;
+ *  3. folgas nos dias com menos gente ausente (cobertura equilibrada);
+ *  4. rodízio de domingos obrigatório: mulheres folgam ao menos um domingo a cada
+ *     2 semanas (art. 386 da CLT) e os demais a cada 3 semanas (Lei 10.101/2000);
+ *     os domingos de folga são escalonados entre as pessoas;
+ *  5. no 5x2, as duas folgas preferencialmente juntas.
+ */
+export function distribuirFolgasAutomaticas(celulas, autos, dias) {
+  if (!autos.length) return;
+  const ausentes = dias.map((d) => Object.values(celulas).filter((l) => l[d.iso] && l[d.iso].tipo !== 'TRABALHO').length);
+
+  // Semanas de segunda a domingo, recortadas ao mês.
+  const semanas = [];
+  dias.forEach((d, i) => {
+    if (i === 0 || d.semana === 1) semanas.push([]);
+    semanas[semanas.length - 1].push(i);
+  });
+
+  autos.forEach((t, ordem) => {
+    const linha = celulas[t.id];
+    const porSemana = folgasPorSemana(t);
+    const descansa = (i) => linha[dias[i].iso].tipo !== 'TRABALHO';
+    const intervalo = intervaloDomingo(t);
+    const ciclo = intervalo / 7;
+    const primeiroDomingo = dias.findIndex((d) => d.semana === 0);
+    // Escalona: cada pessoa tem o domingo obrigatório numa semana diferente do ciclo.
+    let ultimoDomingoFolga = primeiroDomingo - intervalo + 7 * (ordem % ciclo);
+
+    for (const semana of semanas) {
+      // Último descanso antes do dia i (no início do mês, supõe descanso na véspera).
+      const ultimoAntes = (i) => { for (let j = i - 1; j >= 0; j--) if (descansa(j)) return j; return -1; };
+      let precisa = semana.length === 7 ? porSemana : Math.round((semana.length * porSemana) / 7);
+      // Dias sem trabalho já existentes (empresa fechada, férias, afastamento, compensação)
+      // contam como folga da semana; feriado não conta.
+      precisa -= semana.filter((i) => ['FOLGA', 'FERIAS', 'AFAST', 'COMP'].includes(linha[dias[i].iso].tipo)).length;
+      const escolhidos = [];
+      const marcar = (i) => {
+        linha[dias[i].iso] = { tipo: 'FOLGA', auto: true };
+        ausentes[i] += 1;
+        escolhidos.push(i);
+        precisa -= 1;
+      };
+      // Domingo de folga obrigatório nesta semana?
+      const domingo = semana.find((i) => dias[i].semana === 0);
+      if (domingo !== undefined) {
+        if (descansa(domingo)) ultimoDomingoFolga = domingo;
+        else if (domingo - ultimoDomingoFolga >= intervalo) { marcar(domingo); ultimoDomingoFolga = domingo; }
+      }
+
+      for (;;) {
+        // Primeiro dia da semana que seria o 7º seguido de trabalho.
+        const risco = semana.find((i) => !descansa(i) && i - ultimoAntes(i) >= 7);
+        if (precisa <= 0 && risco === undefined) break;
+        let pool = semana.filter((i) => !descansa(i));
+        if (risco !== undefined) {
+          const ini = ultimoAntes(risco);
+          const restrito = pool.filter((i) => i > ini && i <= risco);
+          if (restrito.length) pool = restrito;
+        }
+        if (!pool.length) break;
+        const pontuar = (i) => {
+          let p = ausentes[i] * 10;
+          // Folgas juntas: ao lado de outra folga da semana ou de um dia de empresa fechada.
+          if ([i - 1, i + 1].some((j) => escolhidos.includes(j) || linha[dias[j]?.iso]?.fechado)) p -= 3;
+          return p + ((i + ordem * 3) % 7) * 0.1; // espalha os empates entre as pessoas
+        };
+        const melhor = pool.reduce((x, y) => (pontuar(y) < pontuar(x) ? y : x));
+        marcar(melhor);
+        if (dias[melhor].semana === 0) ultimoDomingoFolga = melhor;
+      }
+    }
+  });
 }

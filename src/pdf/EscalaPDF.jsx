@@ -74,9 +74,9 @@ export default function EscalaPDF({ empresa, setorNome, escala, resultado, emiss
         <View style={s.tabela}>
           <View style={[s.linha, { height: layout.altCabecalhoTabela, backgroundColor: CABECALHO_TABELA }]}>
             {colunas.map((c) => (
-              <View key={c.chave} style={[s.cel, { width: c.largura, alignItems: c.dia ? 'center' : 'flex-start', backgroundColor: c.dia ? (fundoDia(c) === '#FFFFFF' ? CABECALHO_TABELA : '#D5DAE0') : CABECALHO_TABELA }]}>
-                <Text style={{ fontSize: fontes.cabecalho, fontFamily: 'Helvetica-Bold' }}>{c.titulo}</Text>
-                {c.subtitulo ? <Text style={{ fontSize: fontes.cabecalho, fontFamily: 'Helvetica-Bold' }}>{c.subtitulo}</Text> : null}
+              <View key={c.chave} style={[s.cel, { width: c.largura, alignItems: c.dia ? 'center' : 'flex-start', paddingHorizontal: c.dia ? 1 : 3, backgroundColor: c.dia ? (fundoDia(c) === '#FFFFFF' ? CABECALHO_TABELA : '#D5DAE0') : CABECALHO_TABELA }]}>
+                <Text style={{ fontSize: c.dia ? (fontes.cabecalhoDia || fontes.cabecalho) : fontes.cabecalho, fontFamily: 'Helvetica-Bold', textAlign: c.dia ? 'center' : 'left', width: c.dia ? '100%' : undefined }}>{c.titulo}</Text>
+                {c.subtitulo ? <Text style={{ fontSize: c.dia ? (fontes.cabecalhoDia || fontes.cabecalho) : fontes.cabecalho, fontFamily: 'Helvetica-Bold', textAlign: 'center', width: '100%' }}>{c.subtitulo}</Text> : null}
                 {c.dia ? <Marca n={marcas.porDia[c.dia.iso]} embaixo /> : null}
               </View>
             ))}

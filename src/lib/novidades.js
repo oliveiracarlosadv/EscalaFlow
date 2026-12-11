@@ -2,6 +2,18 @@
 // Ao lançar uma versão: atualize "version" no package.json e acrescente a entrada aqui (no topo).
 export const NOVIDADES = [
   {
+    versao: '0.5.0',
+    data: '2026-12-11',
+    itens: [
+      'Folga automática: deixe o trabalhador sem dia de folga marcado e o sistema escolhe as folgas ao gerar a escala (sem 7 dias seguidos, com rodízio de domingos e cobertura equilibrada).',
+      'Trabalho da mulher (CLT): campo Sexo no cadastro. Para mulheres, o domingo de folga é garantido ao menos a cada 2 semanas (art. 386) e há lembrete dos intervalos de amamentação (art. 396).',
+      'Empresa: marque os dias de funcionamento (com "Todos os dias"). Nos dias fechados ninguém é escalado.',
+      'Painel da empresa com botão "Ver escalas" e lista de escalas com botão "Editar".',
+      'PDF: nomes dos dias da semana centralizados no cabeçalho, sem encostar nas linhas.',
+      'Correção: o Assistente de IA não deixa mais a tela branca se o app tiver sido atualizado com a página aberta; ele recarrega sozinho na versão nova.',
+    ],
+  },
+  {
     versao: '0.4.1',
     data: '2026-12-11',
     itens: [

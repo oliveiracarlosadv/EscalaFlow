@@ -141,7 +141,9 @@ function tentar({ papel, nivel, fonte, fonteCelula, quebrar, dias, linhasBase, c
   const wCiencia = ciencia ? Math.max(56, larguraTexto('CIÊNCIA', fCabecalho, true) + 2 * PAD) : 0;
 
   // Largura mínima de cada coluna de dia.
-  let precisaDia = Math.max(larguraTexto('SÁB', fCabecalho, true), larguraTexto('31', fCabecalho, true));
+  // Cabeçalho: o nome mais largo entre os 7 dias (DOM e QUA são mais largos que SÁB).
+  const larguraNomesDias = (f) => Math.max(...DIAS_SEMANA.map((n) => larguraTexto(n, f, true)), larguraTexto('31', f, true));
+  let precisaDia = larguraNomesDias(FONTE_MIN_CELULA) + 1;
   for (const l of linhasBase) for (const c of l.celulas) for (const t of c.linhas) {
     precisaDia = Math.max(precisaDia, larguraTexto(t, fCelula, c.tipo !== 'TRABALHO'));
   }
@@ -150,6 +152,9 @@ function tentar({ papel, nivel, fonte, fonteCelula, quebrar, dias, linhasBase, c
   const restante = W - wNome - wFuncao - wHorario - wCiencia;
   const wDia = restante / dias.length;
   if (wDia < precisaDia) return null;
+  // Fonte do cabeçalho dos dias: a maior que cabe com folga dentro da coluna (centralizada, sem encostar nas linhas).
+  let fCabDia = fCabecalho;
+  while (fCabDia > FONTE_MIN_CELULA && larguraNomesDias(fCabDia) + 2 * PAD_DIA + 1.5 > wDia) fCabDia -= 0.25;
 
   // Alturas de linha.
   let excedeu = false;
@@ -184,7 +189,7 @@ function tentar({ papel, nivel, fonte, fonteCelula, quebrar, dias, linhasBase, c
   if (ciencia) colunas.push({ chave: 'ciencia', titulo: 'CIÊNCIA', largura: wCiencia });
 
   return {
-    papel, nivel, fontes: { nome: fNome, funcao: fFuncao, celula: fCelula, cabecalho: fCabecalho },
+    papel, nivel, fontes: { nome: fNome, funcao: fFuncao, celula: fCelula, cabecalho: fCabecalho, cabecalhoDia: fCabDia },
     pagina: pag, colunas, linhas, altCabecalhoTabela, larguraUtil: W, alturaUtil: H,
   };
 }
@@ -264,6 +269,10 @@ export function diagramar({ escala, trabalhadores, setores, papel = 'A4', cienci
     const wHorario = W * 0.07;
     const wCiencia = ciencia ? 60 : 0;
     const wDia = (W - wNome - wFuncao - wHorario - wCiencia) / dias.length;
+    // Nomes dos dias centralizados e com folga: reduz a fonte do cabeçalho se preciso.
+    let fcDia = fc;
+    const largDias = (t) => Math.max(...DIAS_SEMANA.map((n) => larguraTexto(n, t, true)));
+    while (fcDia > 5 && largDias(fcDia) + 4.5 > wDia) fcDia -= 0.25;
     const alt = Math.max((H - 2 * fc * 1.18 - 4) / Math.max(linhasBase.length, 1), 6);
     const linhas = linhasBase.map((l) => ({
       ...l,
@@ -279,7 +288,7 @@ export function diagramar({ escala, trabalhadores, setores, papel = 'A4', cienci
     ];
     if (ciencia) colunas.push({ chave: 'ciencia', titulo: 'CIÊNCIA', largura: wCiencia });
     return {
-      papel: p, nivel: 2, fontes: { nome: f, funcao: f, celula: fc, cabecalho: fc },
+      papel: p, nivel: 2, fontes: { nome: f, funcao: f, celula: fc, cabecalho: fc, cabecalhoDia: fcDia },
       pagina: pag, colunas, linhas, altCabecalhoTabela: 2 * fc * 1.18 + 4, larguraUtil: W, alturaUtil: H,
     };
   }
