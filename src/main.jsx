@@ -9,6 +9,18 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>,
 );
 
+// Splash screen: fica ao menos 1,4 s desde a abertura da página (para ser vista) e some quando o app está pronto.
+// Um clique dispensa na hora.
+const splash = document.getElementById('splash');
+if (splash) {
+  const fechar = () => {
+    splash.classList.add('saindo');
+    setTimeout(() => splash.remove(), 500);
+  };
+  splash.addEventListener('click', fechar, { once: true });
+  requestAnimationFrame(() => setTimeout(fechar, Math.max(0, 1400 - performance.now())));
+}
+
 // Service worker: habilita instalação e uso offline (somente na versão compilada).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -22,7 +34,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
         const arquivos = performance.getEntriesByType('resource')
           .map((r) => r.name)
           .filter((u) => u.startsWith(window.location.origin) && !u.includes('github'));
-        const cache = await caches.open('escalaflow-v2');
+        const cache = await caches.open('escalaflow-v3');
         await cache.addAll([...new Set(arquivos)]);
       } catch {
         /* uso offline continua possível após a próxima visita */

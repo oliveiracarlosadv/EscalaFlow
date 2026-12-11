@@ -1,5 +1,5 @@
 // Editor da escala: grade trabalhadores x dias, pincel de códigos e alertas trabalhistas.
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { ESQUEMAS, ORDEM_TIPOS, horarioEmpilhado, tiposDoEsquema } from '../lib/codes.js';
 import { DIAS_SEMANA, MESES, diasDoMes, feriadosNacionais } from '../lib/dates.js';
 import { gerarEscala } from '../lib/motor.js';
@@ -7,6 +7,9 @@ import { validarEscala } from '../lib/validacao.js';
 import { Campo, Icone, Modal, Vazio } from '../components/ui.jsx';
 import { nomeSetor, trabalhadoresDaEscala } from './Escalas.jsx';
 import { listarNotas, textoNota } from '../lib/notas.js';
+import { aplicarMudancas } from '../lib/assistente.js';
+
+const AssistenteIA = lazy(() => import('../components/AssistenteIA.jsx'));
 
 export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) {
   const escala = estado.escalas.find((e) => e.id === escalaId);
@@ -16,6 +19,8 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
   const [incluir, setIncluir] = useState(false);
   const [verAlertas, setVerAlertas] = useState(false);
   const [nota, setNota] = useState(null); // { iso, trabalhadorId|null, nome|null, texto }
+  const [ia, setIa] = useState(false);
+  const [desfazerIA, setDesfazerIA] = useState(null); // { celulas, qtd, explicacao }
 
   const trabalhadores = escala ? trabalhadoresDaEscala(estado, escala) : [];
   const alertas = useMemo(() => (escala ? validarEscala(escala, trabalhadores) : []), [escala, trabalhadores]);
@@ -68,6 +73,16 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
     setAviso('Escala montada automaticamente.');
   };
 
+  const aplicarIA = (mudancas, explicacao) => {
+    setDesfazerIA({ celulas: escala.celulas, qtd: mudancas.length, explicacao });
+    salvarEscala({ celulas: aplicarMudancas(escala.celulas, mudancas) });
+  };
+  const desfazer = () => {
+    salvarEscala({ celulas: desfazerIA.celulas });
+    setDesfazerIA(null);
+    setAviso('Alterações da IA desfeitas.');
+  };
+
   const disponiveis = estado.trabalhadores.filter((t) => t.empresaId === escala.empresaId && t.ativo && !escala.trabalhadorIds.includes(t.id));
 
   const adicionar = (t) => {
@@ -91,6 +106,7 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
           <p className="sub">{nomeSetor(estado, escala.setorId)} · Nº {escala.numero}</p>
         </div>
         <div className="acoes-topo">
+          <button className="btn btn-ia" onClick={() => setIa(true)}><Icone nome="ia" tamanho={18} /> Assistente IA</button>
           <button className="btn btn-sec" onClick={() => setGerar({ marcarFeriados: true, preservarAusencias: true })}><Icone nome="gerar" tamanho={18} /> Montar automaticamente</button>
           <a className="btn btn-primario" href={`#/escalas/${escala.id}/visualizar`}><Icone nome="pdf" tamanho={18} /> Visualizar e exportar</a>
         </div>
@@ -110,6 +126,15 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
           Coluna de ciência dos trabalhadores
         </label>
       </div>
+
+      {desfazerIA && (
+        <div className="faixa-ia" role="status">
+          <Icone nome="ia" />
+          <span><strong>{desfazerIA.qtd} alteração(ões) da IA aplicada(s).</strong> {desfazerIA.explicacao}</span>
+          <button className="btn btn-sec" onClick={desfazer}>Desfazer</button>
+          <button className="btn-icone" aria-label="Fechar aviso" onClick={() => setDesfazerIA(null)}><Icone nome="fechar" /></button>
+        </div>
+      )}
 
       <button className={`resumo-alertas ${alertas.length ? 'tem' : 'ok'}`} onClick={() => setVerAlertas(true)} disabled={!alertas.length}>
         <Icone nome={alertas.length ? 'alerta' : 'ok'} />
@@ -265,6 +290,11 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
           ))}
         </ul>
       </Modal>
+      {ia && (
+        <Suspense fallback={null}>
+          <AssistenteIA aberto={ia} aoFechar={() => setIa(false)} escala={escala} trabalhadores={trabalhadores} tipos={TIPOS} aoAplicar={aplicarIA} />
+        </Suspense>
+      )}
     </section>
   );
 }

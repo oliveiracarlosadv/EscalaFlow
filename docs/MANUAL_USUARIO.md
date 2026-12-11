@@ -39,7 +39,10 @@ Guia prático do EscalaFlow para quem vai usar o sistema no dia a dia. Não é p
 
 O EscalaFlow funciona no navegador do computador ou do celular e pode ser instalado como aplicativo.
 
-1. Abra o endereço do EscalaFlow no navegador.
+1. Abra o EscalaFlow em https://oliveiracarlosadv.github.io/EscalaFlow/app/ (a página inicial, com apresentação, fica em https://oliveiracarlosadv.github.io/EscalaFlow/).
+   No computador, uma tela de abertura com o nome do app e o crédito do criador aparece por alguns instantes (um clique a dispensa).
+
+![Tela de abertura](images/tela-splash.jpg)
 2. A tela **Início** mostra os números do cadastro e a lista **Primeiros passos**. Siga essa lista na ordem.
 3. No computador, a navegação fica no menu lateral. No celular, fica na barra inferior; **Backup**, **Manual** e **Sobre** estão em **Mais**.
 
@@ -169,8 +172,22 @@ A montagem automática usa os **dias de folga cadastrados** de cada trabalhador 
 2. Escolha se deseja marcar feriados nacionais e se deseja **manter FÉRIAS, AFAST. e COMP. já lançados**.
 3. Toque em **Montar escala**. Alterações manuais dos demais dias são substituídas.
 
+**Ajustes com o Assistente de IA (Llama)**
+
+Depois de montar, você pode pedir ajustes em português ao assistente de IA:
+
+1. No editor, clique em **Assistente IA**.
+2. Na primeira vez, escolha o modelo (**Recomendado** ou **Leve**) e clique em **Baixar e ativar IA**. O download (0,7 a 1,8 GB) acontece uma única vez; prefira Wi-Fi.
+3. Escreva o pedido, por exemplo *"Faça um rodízio para que cada pessoa tenha ao menos uma folga no domingo"*, ou escolha uma sugestão pronta. Clique em **Pedir sugestão**.
+4. Revise as alterações e a quantidade de alertas trabalhistas antes e depois. Clique em **Aplicar** ou **Descartar**.
+5. Depois de aplicar, a faixa no topo do editor oferece **Desfazer**.
+
+![Assistente de IA](images/tela-ia-ativar.jpg)
+
+A IA roda no seu navegador e **não envia os dados** a nenhum servidor. Requer Chrome ou Edge atualizados no computador (WebGPU). Ela pode errar: sempre revise. Detalhes em [ASSISTENTE_IA.md](ASSISTENTE_IA.md).
+
 > [!IMPORTANT]
-> **FUTURA IMPLEMENTAÇÃO:** escolha automática dos dias de folga para garantir cobertura mínima por dia e rodízio de domingos. Hoje as folgas são as definidas no cadastro de cada trabalhador.
+> **FUTURA IMPLEMENTAÇÃO:** distribuição automática das folgas com garantia de cobertura mínima por dia, sem depender de pedido à IA. Hoje a montagem usa as folgas do cadastro e a IA faz ajustes sob demanda.
 
 [← Anterior](#capítulo-8-criação-de-escalas) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-10-escala-5x2)
 
@@ -370,7 +387,7 @@ Os dados ficam somente no navegador do aparelho em uso. Limpar os dados do naveg
 
 Depois de aberto uma vez com internet, o EscalaFlow fica guardado no aparelho e funciona sem conexão: cadastros, montagem, validação, prévia, PDF e planilhas. Quando houver internet, o aplicativo busca atualizações automaticamente.
 
-Somente a foto do criador, na tela **Sobre**, depende de internet.
+Somente a foto do criador, na tela **Sobre**, e o primeiro download do modelo de IA dependem de internet. Depois de baixado, o assistente de IA também funciona offline.
 
 [← Anterior](#capítulo-21-backup-e-restauração) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-23-solução-de-problemas)
 
@@ -385,6 +402,9 @@ Somente a foto do criador, na tela **Sobre**, depende de internet.
 | Mensagem de espaço insuficiente | Gere um backup e use uma logomarca menor |
 | Os dados sumiram | Restaure o último backup ([Capítulo 21](#capítulo-21-backup-e-restauração)) |
 | Alertas que não se aplicam ao seu caso | Os alertas seguem a regra geral da CLT; confira acordos e convenções coletivas |
+| O Assistente IA diz que não pode rodar | Use Chrome ou Edge atualizados no computador; o navegador precisa de WebGPU |
+| Erro de memória ao ativar a IA | Escolha o modelo **Leve** e feche outras abas |
+| A IA baixa o modelo de novo a cada uso | Falta espaço no computador para guardá-lo: libere espaço em disco ou use o modelo **Leve** |
 | Prévia demora no celular | Aguarde a mensagem "Gerando documento…" desaparecer; escalas grandes levam alguns segundos |
 
 [← Anterior](#capítulo-22-funcionamento-offline) · [↑ Sumário](#sumário) · [Central de documentação](README.md)

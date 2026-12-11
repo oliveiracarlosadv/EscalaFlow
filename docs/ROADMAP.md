@@ -4,7 +4,7 @@
 
 Planejamento do EscalaFlow. Itens marcados como **FUTURA IMPLEMENTAÇÃO** ainda não existem no aplicativo.
 
-## Versão 0.1 (atual)
+## Versão 0.1
 
 - [x] Cadastro multiempresa, setores e trabalhadores
 - [x] Regimes 5x2, 6x1, 6 horas, 12x36 e personalizado
@@ -15,12 +15,17 @@ Planejamento do EscalaFlow. Itens marcados como **FUTURA IMPLEMENTAÇÃO** ainda
 - [x] PWA instalável, offline, responsivo, com manual interno
 - [x] Backup e restauração em JSON
 
+## Versão 0.2
+
+- [x] Splash screen no computador
+- [x] Assistente de IA gratuito (Llama 3.2 no navegador)
+- [x] Página inicial e publicação no GitHub Pages
+
 ## Próximas etapas: FUTURA IMPLEMENTAÇÃO
 
 ### Curto prazo
 
 - [ ] Conferir visualmente o ODS no LibreOffice e ajustar a posição da logomarca, se necessário
-- [ ] Publicação automática (GitHub Pages com HTTPS)
 - [ ] Testes automatizados do motor, da validação e da diagramação
 - [ ] Considerar o mês anterior na validação de dias consecutivos
 

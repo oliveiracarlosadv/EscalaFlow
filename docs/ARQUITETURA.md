@@ -28,6 +28,8 @@ flowchart LR
   PL --> X[XLSX]
   PL --> O[ODS]
   PDF --> PV[Prévia na tela<br/>pdf.js]
+  UI --> IA[Assistente IA<br/>Llama via WebLLM]
+  IA --> VA
   SW[Service worker<br/>public/sw.js] -.cache.-> UI
 ```
 
@@ -40,7 +42,8 @@ flowchart LR
 | Componentes | `src/components/` | Ícones, modal, campos, guia de instalação |
 | Domínio | `src/lib/` | Dados, datas, códigos, motor, validação, anotações, diagramação |
 | Documentos | `src/pdf/`, `src/export/` | PDF, XLSX e ODS |
-| Plataforma | `public/` | Manifest, ícones, service worker |
+| IA | `src/ia/`, `src/lib/assistente.js` | Llama no navegador; sugestões revisáveis |
+| Plataforma | `public/`, `index.html` | Manifest, ícones, service worker, splash screen |
 
 As regras de negócio (`src/lib`) são funções puras, sem dependência de React, o que permite testá-las ou reutilizá-las fora da interface.
 
@@ -68,7 +71,11 @@ A navegação usa o fragmento da URL (`#/pagina/id/sub`), o que funciona em hosp
 | `#/escalas/<id>/visualizar` | Prévia e exportação |
 | `#/backup`, `#/manual`, `#/sobre`, `#/mais` | Telas auxiliares |
 
-A tela de visualização é carregada sob demanda (`React.lazy`), pois concentra as bibliotecas de PDF e planilhas.
+A tela de visualização e o assistente de IA são carregados sob demanda (`React.lazy` e `import()`), pois concentram as bibliotecas de PDF, planilhas e IA.
+
+## Splash screen
+
+No computador (telas a partir de 900 px), uma tela de abertura com o ícone, o nome, o slogan e o crédito "Criado por Carlos A. A. Oliveira" aparece antes de o app carregar. Ela está no próprio `index.html` (aparece instantaneamente), dura ao menos 1,4 s, some com esmaecimento e pode ser dispensada com um clique (`src/main.jsx`).
 
 ## Decisões de projeto
 
@@ -80,6 +87,8 @@ A tela de visualização é carregada sob demanda (`React.lazy`), pois concentra
 | Helvetica no PDF | Fonte padrão do PDF, com métricas compatíveis com Arial, sem embutir arquivo de fonte |
 | ODS escrito diretamente (XML + JSZip) | Controle de estilos, página e logomarca sem dependência extra |
 | Rotas por hash | Compatível com qualquer hospedagem estática e com o modo offline |
+| IA no navegador (WebLLM) em vez de API na nuvem | Gratuita, sem chave de acesso e sem enviar dados pessoais a terceiros |
+| IA apenas sugere | Modelos pequenos erram; o usuário revisa e a validação trabalhista confere |
 
 ## Limitações conhecidas
 

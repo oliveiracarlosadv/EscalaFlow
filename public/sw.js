@@ -1,5 +1,5 @@
 // Service worker do EscalaFlow: guarda o aplicativo no aparelho para uso offline.
-const CACHE = 'escalaflow-v2';
+const CACHE = 'escalaflow-v3';
 const ESSENCIAIS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -9,7 +9,9 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // Remove só versões antigas do próprio app: os caches do modelo de IA
+      // (WebLLM) não podem ser apagados, pois têm 1 a 2 GB.
+      .then((ks) => Promise.all(ks.filter((k) => k.startsWith('escalaflow-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

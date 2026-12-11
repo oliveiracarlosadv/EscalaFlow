@@ -1,117 +1,128 @@
-<p align="center">
-  <img src="docs/images/icone-escalaflow.svg" alt="Ícone do EscalaFlow" width="112" height="112">
-</p>
+<div align="center">
 
-<h1 align="center">EscalaFlow</h1>
+<img src="docs/images/icone-escalaflow.svg" alt="Ícone do EscalaFlow" width="104">
 
-<p align="center"><strong>Gestão inteligente de jornadas</strong></p>
+# EscalaFlow
 
-<p align="center">
-  Aplicativo web instalável (PWA) para montar, validar e imprimir escalas de trabalho mensais em folha única.
-</p>
+### Gestão inteligente de jornadas
 
-<p align="center">
-  <a href="docs/README.md">Central de documentação</a> ·
-  <a href="docs/MANUAL_USUARIO.md">Manual do usuário</a> ·
-  <a href="docs/INSTALACAO.md">Instalação</a> ·
-  <a href="docs/ROADMAP.md">Roadmap</a>
-</p>
+Monte, valide e imprima as escalas de trabalho da sua equipe em **uma única folha**.<br>
+Gratuito, direto no navegador, no computador e no celular. Agora com **assistente de IA Llama**.
 
----
+<br>
 
-## Índice
+<a href="https://oliveiracarlosadv.github.io/EscalaFlow/"><img src="https://img.shields.io/badge/%F0%9F%8F%A0%20%20P%C3%A1gina%20inicial-conhe%C3%A7a%20o%20EscalaFlow-0F766E?style=for-the-badge&labelColor=0B5A54" alt="Página inicial do EscalaFlow" height="46"></a>
+&nbsp;&nbsp;
+<a href="https://oliveiracarlosadv.github.io/EscalaFlow/app/"><img src="https://img.shields.io/badge/%E2%96%B6%20%20Abrir%20o%20app-usar%20agora-1D4ED8?style=for-the-badge&labelColor=1E3A8A" alt="Abrir o app EscalaFlow" height="46"></a>
 
-- [Sobre o projeto](#sobre-o-projeto)
-- [Objetivos](#objetivos)
-- [Público-alvo](#público-alvo)
-- [Funcionalidades](#funcionalidades)
-- [Tecnologias](#tecnologias)
-- [Requisitos](#requisitos)
-- [Instalação](#instalação)
-- [Como utilizar](#como-utilizar)
-- [Manual do usuário](#manual-do-usuário)
-- [Funcionamento offline](#funcionamento-offline)
-- [Organização multiempresa](#organização-multiempresa)
-- [Montagem automática de escalas](#montagem-automática-de-escalas)
-- [Validação trabalhista](#validação-trabalhista)
-- [Exportação de documentos](#exportação-de-documentos)
-- [Armazenamento local e backup](#armazenamento-local-e-backup)
-- [Segurança e privacidade](#segurança-e-privacidade)
-- [Estrutura do projeto](#estrutura-do-projeto)
-- [Documentação técnica](#documentação-técnica)
-- [Roadmap](#roadmap)
-- [Contribuição](#contribuição)
-- [Contato](#contato)
+<sub><b>Página inicial</b>: apresentação, imagens e manuais &nbsp;·&nbsp; <b>Abrir o app</b>: começa a usar na hora, sem cadastro</sub>
+
+<br><br>
+
+![Gratuito](https://img.shields.io/badge/gratuito-sem%20cadastro-0F766E)
+![Offline](https://img.shields.io/badge/funciona-offline-0F766E)
+![PWA](https://img.shields.io/badge/instal%C3%A1vel-computador%20e%20celular-0F766E)
+![IA](https://img.shields.io/badge/IA-Llama%20no%20navegador-1D4ED8)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-0.2.0-555)
+
+<br>
+
+<img src="docs/images/tela-editor.jpg" alt="Editor de escala do EscalaFlow" width="860">
+
+</div>
 
 ---
 
-## Sobre o projeto
+## ⚡ Comece em 3 passos
 
-O **EscalaFlow** é um aplicativo web, em português, que roda inteiramente no navegador. O gestor cadastra empresa, setores e trabalhadores, e o sistema monta a escala do mês conforme o regime de jornada de cada pessoa (5x2, 6x1, 6 horas, 12x36 ou personalizada). A escala pode ser ajustada célula a célula, recebe alertas automáticos de pontos sensíveis da legislação trabalhista e é emitida como documento profissional de **uma única folha em paisagem**, em PDF, Excel (XLSX) ou LibreOffice (ODS).
-
-<p align="center">
-  <img src="docs/images/tela-editor.jpg" alt="Editor da escala com folgas em destaque" width="760">
-</p>
-
-<p align="center">
-  <img src="docs/images/exemplo-escala-a4.png" alt="Documento gerado: escala de dezembro de 2026 em A4 paisagem" width="760">
-  <br><sub>Documento real gerado pelo sistema (dados fictícios).</sub>
-</p>
-
-## Objetivos
-
-- Reduzir o tempo gasto para montar escalas mensais.
-- Produzir um documento de leitura imediata: quem trabalha, em qual função, em qual horário e quando folga.
-- Apontar, ainda na montagem, situações que merecem conferência à luz da CLT.
-- Funcionar no computador e no celular, inclusive sem internet, sem exigir servidor.
-
-## Público-alvo
-
-Gestores de equipes e profissionais de RH de empresas que trabalham com escalas (comércio, serviços, indústria, saúde, condomínios e similares).
-
-## Funcionalidades
-
-| Recurso | Situação |
-|---|---|
-| Cadastro de várias empresas (nome fantasia, razão social, CNPJ, logomarca) | Implementado |
-| Cadastro de setores/equipes | Implementado |
-| Cadastro de trabalhadores com nome completo, função, setor e jornada | Implementado |
-| Regimes 5x2, 6x1, jornada de 6 horas, 12x36 e personalizado | Implementado |
-| Montagem automática da escala mensal, com feriados nacionais | Implementado |
-| Edição célula a célula: TRABALHO, FOLGA, COMP., FERIADO, FÉRIAS, AFAST. | Implementado |
-| Anotações livres por dia ou por trabalhador no dia | Implementado |
-| Esquemas de cores (suave, folgas em destaque, acessível, preto e branco) | Implementado |
-| Alertas de validação trabalhista | Implementado |
-| Documento em página única A4 paisagem, com sugestão de A3 | Implementado |
-| Exportação PDF, XLSX e ODS; impressão; prévia fiel | Implementado |
-| Instalação como aplicativo (PWA) e uso offline | Implementado |
-| Backup e restauração em arquivo JSON | Implementado |
-| Manual do usuário dentro do aplicativo | Implementado |
-| Contas de usuário, login e sincronização em nuvem | FUTURA IMPLEMENTAÇÃO |
-| Distribuição de folgas por cobertura mínima da equipe | FUTURA IMPLEMENTAÇÃO |
-| Banco de horas e controle de compensação | FUTURA IMPLEMENTAÇÃO |
-
-## Tecnologias
-
-| Tecnologia | Versão | Uso |
+| 1️⃣ Cadastre | 2️⃣ Monte | 3️⃣ Imprima |
 |---|---|---|
-| [React](https://react.dev) | 19.3 | Interface |
-| [Vite](https://vite.dev) | 8.4 | Servidor de desenvolvimento e compilação |
-| [@react-pdf/renderer](https://react-pdf.org) | 4.9 | Geração do PDF |
-| [pdfjs-dist](https://mozilla.github.io/pdf.js/) | 6.5 | Desenho da prévia do PDF na tela |
-| [ExcelJS](https://github.com/exceljs/exceljs) | 4.4 | Geração do XLSX |
-| [JSZip](https://stuk.github.io/jszip/) | 3.10 | Empacotamento do ODS |
-| Service Worker + Web App Manifest | — | Instalação e uso offline |
-| `localStorage` do navegador | — | Armazenamento dos dados |
+| Empresa, logomarca, setores e trabalhadores com suas jornadas. | Crie a escala do mês: o EscalaFlow preenche folgas e feriados e aponta o que fere a CLT. | Confira a prévia e baixe em **PDF**, **Excel** ou **LibreOffice**, pronta para assinar. |
 
-Não há back-end, banco de dados em servidor nem serviços pagos.
+<div align="center">
+<a href="https://oliveiracarlosadv.github.io/EscalaFlow/app/"><b>▶ Abrir o EscalaFlow agora</b></a>
+</div>
 
-## Requisitos
+## ✨ O que ele faz
 
-- **Para usar:** navegador moderno (Chrome, Edge, Safari ou Firefox atualizados).
-- **Para desenvolver:** [Node.js](https://nodejs.org) 20.19 ou superior (ou 22.12+) e npm.
+| | |
+|---|---|
+| 🔄 **Montagem automática** | 5x2, 6x1, jornada de 6 horas, 12x36 e personalizada, com feriados nacionais |
+| ⚖️ **Validação trabalhista** | Jornada diária, interjornada de 11h, descanso semanal e limite de 44h, com base na CLT |
+| 📄 **Folha única A4 ou A3** | Ajuste automático de colunas e fontes; avisa quando é melhor usar A3 |
+| 📤 **PDF, XLSX e ODS** | Prévia fiel à impressão e planilhas com a mesma estrutura |
+| 🎨 **Cores e anotações** | Esquemas de cores (inclusive para daltonismo) e anotações livres nos dias |
+| 🤖 **Assistente de IA** | Peça ajustes em português; o Llama sugere e você aprova |
+| 📱 **Computador e celular** | Tela fixa e responsiva, instalável e com funcionamento offline |
+| 🔒 **Privacidade** | Os dados ficam no seu aparelho; backup em um clique |
 
-## Instalação
+## 🤖 Assistente de IA gratuito (Llama)
+
+<table>
+<tr>
+<td width="55%">
+
+Escreva o que precisa e o **Llama** propõe as mudanças na escala:
+
+- *"Faça um rodízio de folgas aos domingos."*
+- *"Corrija os alertas trabalhistas mexendo o mínimo possível."*
+- *"Dê folga à Ana no dia 24 e coloque a Beatriz no lugar."*
+
+A IA roda **dentro do navegador** (WebLLM + WebGPU): sem mensalidade, sem chave de acesso e sem enviar os dados da equipe para a internet. Você vê cada alteração e o efeito nos alertas antes de aplicar, e pode desfazer.
+
+<sub>Requer Chrome ou Edge atualizados, com WebGPU. Na primeira vez o modelo (0,7 a 1,8 GB) é baixado e fica guardado no aparelho.</sub>
+
+</td>
+<td width="45%"><img src="docs/images/tela-ia-ativar.jpg" alt="Assistente de IA do EscalaFlow"></td>
+</tr>
+</table>
+
+## 📄 O documento
+
+<table>
+<tr>
+<td width="60%"><img src="docs/images/exemplo-escala-a4.png" alt="Exemplo de escala de trabalho em A4"></td>
+<td>
+
+- Paisagem, fonte Arial, margens reduzidas
+- Logomarca, razão social, CNPJ, setor e mês
+- Nomes completos, função e horários
+- Legenda, observações numeradas e assinaturas
+- Número de identificação da escala
+
+[Ver o PDF de exemplo](docs/images/exemplo-escala-a4.pdf)
+
+</td>
+</tr>
+</table>
+
+## 📱 No celular
+
+<div align="center">
+<img src="docs/images/celular-inicio.jpg" alt="EscalaFlow no celular" width="230">
+&nbsp;&nbsp;
+<img src="docs/images/celular-editor.jpg" alt="Editor no celular" width="230">
+</div>
+
+**Instalar:** abra o app e toque em **Instalar app**. No iPhone, use o Safari › Compartilhar › *Adicionar à Tela de Início*. [Passo a passo completo](docs/MANUAL_USUARIO.md#capítulo-1-primeiros-passos)
+
+## 📚 Manuais e documentação
+
+| Para quem usa | Para quem desenvolve |
+|---|---|
+| [📘 Manual do usuário (23 capítulos)](docs/MANUAL_USUARIO.md) | [🏗️ Arquitetura](docs/ARQUITETURA.md) |
+| [⚖️ Regras trabalhistas](docs/REGRAS_TRABALHISTAS.md) | [🗂️ Estrutura do projeto](docs/ESTRUTURA_PROJETO.md) |
+| [📤 Exportação de documentos](docs/EXPORTACAO_DOCUMENTOS.md) | [💾 Banco de dados](docs/BANCO_DE_DADOS.md) |
+| [🔒 Segurança e LGPD](docs/SEGURANCA_E_LGPD.md) | [⚙️ Motor de escalas](docs/MOTOR_ESCALAS.md) |
+| [📶 Funcionamento offline](docs/ARMAZENAMENTO_OFFLINE.md) | [🤖 Assistente de IA](docs/ASSISTENTE_IA.md) |
+| [🗺️ Roadmap](docs/ROADMAP.md) · [📝 Changelog](docs/CHANGELOG.md) | [🛠️ Instalação](docs/INSTALACAO.md) · [🤝 Contribuição](docs/CONTRIBUICAO.md) |
+
+Tudo reunido na [central de documentação](docs/README.md).
+
+## 🛠️ Para desenvolvedores
+
+<details>
+<summary><b>Rodar localmente</b> (Node.js 20.19+ ou 22.12+)</summary>
 
 ```bash
 git clone https://github.com/oliveiracarlosadv/EscalaFlow.git
@@ -125,108 +136,65 @@ cd EscalaFlow
 npm install
 ```
 
-Iniciar em modo de desenvolvimento (http://localhost:5173):
-
 ```bash
 npm run dev
 ```
 
-Gerar a versão de produção na pasta `dist/` e testá-la localmente:
-
-```bash
-npm run build
-```
-
-```bash
-npm run preview
-```
-
-> [!NOTE]
-> O service worker (instalação e uso offline) só é registrado na versão de produção (`npm run build`). Detalhes em [docs/INSTALACAO.md](docs/INSTALACAO.md).
-
-## Como utilizar
-
-1. Cadastre a empresa em **Empresa** (nome fantasia, razão social, CNPJ e logomarca).
-2. Cadastre setores, se quiser emitir escalas por equipe.
-3. Cadastre os trabalhadores em **Trabalhadores**, com regime, horários e folgas.
-4. Em **Escalas**, crie a escala do mês: o sistema a monta automaticamente.
-5. Ajuste células, anote ocorrências e confira os alertas.
-6. Em **Visualizar e exportar**, confira a prévia e baixe PDF, XLSX ou ODS, ou imprima.
-
-## Manual do usuário
-
-O passo a passo completo, com imagens reais das telas, está em **[docs/MANUAL_USUARIO.md](docs/MANUAL_USUARIO.md)**. Uma versão resumida está dentro do aplicativo, no menu **Manual**.
-
-## Funcionamento offline
-
-Depois da primeira visita à versão publicada, o aplicativo fica guardado no aparelho pelo service worker e abre sem internet, inclusive a geração de PDF e planilhas. O botão **Instalar app** ensina a instalar no Android, no iPhone/iPad e no computador. Veja [docs/ARMAZENAMENTO_OFFLINE.md](docs/ARMAZENAMENTO_OFFLINE.md).
-
-## Organização multiempresa
-
-Várias empresas podem ser cadastradas no mesmo aparelho. A empresa ativa é escolhida no seletor da barra superior, e setores, trabalhadores e escalas ficam vinculados a ela.
-
-## Montagem automática de escalas
-
-Ao criar a escala, cada trabalhador recebe o mês preenchido conforme seu regime: folgas semanais fixas (5x2, 6x1, 6 horas, personalizada) ou alternância trabalho/descanso a partir da data de início do ciclo (12x36). Feriados nacionais podem ser marcados automaticamente. As regras estão em [docs/MOTOR_ESCALAS.md](docs/MOTOR_ESCALAS.md).
-
-## Validação trabalhista
-
-O sistema aponta: jornada diária acima do limite (art. 59 e 59-A da CLT), intervalo interjornada menor que 11 horas (art. 66), sete dias seguidos sem descanso (art. 67; OJ 410 da SDI-1/TST) e jornada semanal acima de 44 horas (art. 7º, XIII, da Constituição). Os alertas são apoio à conferência e **não substituem análise jurídica**. Veja [docs/REGRAS_TRABALHISTAS.md](docs/REGRAS_TRABALHISTAS.md).
-
-## Exportação de documentos
-
-A escala é diagramada para caber em **uma única folha paisagem**. O motor ajusta colunas e tipografia (preferência por fonte 12, nunca abaixo de limites mínimos de legibilidade). Se não couber legível em A4, o sistema avisa e oferece A3. A prévia na tela é o próprio PDF, e o XLSX e o ODS reproduzem a mesma estrutura. Veja [docs/EXPORTACAO_DOCUMENTOS.md](docs/EXPORTACAO_DOCUMENTOS.md).
-
-## Armazenamento local e backup
-
-Os dados ficam no `localStorage` do navegador, somente no aparelho em uso. Em **Backup** é possível baixar um arquivo `.json` e restaurá-lo em outro aparelho. Veja [docs/BANCO_DE_DADOS.md](docs/BANCO_DE_DADOS.md).
-
-## Segurança e privacidade
-
-Nenhum dado de empresa ou trabalhador é enviado a servidores: tudo é processado no navegador. A única requisição externa é a foto do criador na tela **Sobre**, carregada do GitHub. Veja [docs/SEGURANCA_E_LGPD.md](docs/SEGURANCA_E_LGPD.md).
-
-## Estrutura do projeto
-
-```text
-EscalaFlow/
-├── index.html              Página de entrada
-├── public/                 Ícones, manifest e service worker
-├── src/
-│   ├── App.jsx             Estrutura e navegação
-│   ├── components/         Componentes de interface e guia de instalação
-│   ├── pages/              Telas do aplicativo
-│   ├── lib/                Regras: dados, motor, validação, diagramação
-│   ├── pdf/                Documento PDF
-│   └── export/             Exportação XLSX e ODS
-└── docs/                   Documentação
-```
-
-Descrição arquivo a arquivo em [docs/ESTRUTURA_PROJETO.md](docs/ESTRUTURA_PROJETO.md).
-
-## Documentação técnica
-
-| Documento | Conteúdo |
+| Comando | Ação |
 |---|---|
-| [Arquitetura](docs/ARQUITETURA.md) | Visão geral, camadas e fluxo de dados |
-| [Estrutura do projeto](docs/ESTRUTURA_PROJETO.md) | Pastas e arquivos |
-| [Banco de dados](docs/BANCO_DE_DADOS.md) | Modelo de dados no `localStorage` |
-| [Motor de escalas](docs/MOTOR_ESCALAS.md) | Regras de montagem automática |
-| [Regras trabalhistas](docs/REGRAS_TRABALHISTAS.md) | Validações e fundamentos legais |
-| [Exportação de documentos](docs/EXPORTACAO_DOCUMENTOS.md) | Diagramação em página única, PDF, XLSX e ODS |
-| [Armazenamento offline](docs/ARMAZENAMENTO_OFFLINE.md) | PWA, service worker e cache |
-| [Segurança e LGPD](docs/SEGURANCA_E_LGPD.md) | Privacidade e tratamento de dados |
+| `npm run dev` | Desenvolvimento em `http://localhost:5173` |
+| `npm run build` | Compila o app em `dist/` |
+| `npm run build:site` | Monta o site completo em `_site/` (página inicial + `/app`) |
+| `npm run preview` | Serve a versão compilada |
 
-## Roadmap
+A publicação no GitHub Pages é automática a cada envio ao `main` (`.github/workflows/pages.yml`). Detalhes em [INSTALACAO.md](docs/INSTALACAO.md).
 
-Planejamento em [docs/ROADMAP.md](docs/ROADMAP.md) e histórico em [docs/CHANGELOG.md](docs/CHANGELOG.md).
+</details>
 
-## Contribuição
+<details>
+<summary><b>Tecnologias</b></summary>
 
-Leia [docs/CONTRIBUICAO.md](docs/CONTRIBUICAO.md) antes de propor alterações. Toda mudança de funcionalidade deve vir acompanhada da atualização da documentação.
+| Camada | Tecnologia |
+|---|---|
+| Interface | React 19 + Vite 8 |
+| PDF e prévia | @react-pdf/renderer + pdf.js |
+| Planilhas | ExcelJS (XLSX) e OpenDocument próprio (ODS) |
+| IA | WebLLM (Llama 3.2 no navegador, via WebGPU) |
+| Dados | `localStorage` do navegador |
+| Offline | Service worker + manifesto PWA |
 
-## Contato
+</details>
 
-Projeto criado por **Carlos Alexandre Albuquerque Oliveira**, da Lex Tecnologias.
+## 🗺️ Próximos passos
 
-- GitHub: [@oliveiracarlosadv](https://github.com/oliveiracarlosadv)
-- Site: [oliveiracarlos.adv.br](https://oliveiracarlos.adv.br)
+Distribuição de folgas por cobertura mínima, rodízio de domingos automático, banco de horas, feriados estaduais e municipais, login e sincronização em nuvem são **FUTURA IMPLEMENTAÇÃO**. Veja o [roadmap](docs/ROADMAP.md).
+
+## 🤝 Contribua
+
+Sugestões e correções são bem-vindas: abra uma [issue](https://github.com/oliveiracarlosadv/EscalaFlow/issues) ou leia o [guia de contribuição](docs/CONTRIBUICAO.md).
+
+## 👤 Criador
+
+<table>
+<tr>
+<td><img src="https://github.com/oliveiracarlosadv.png" width="84" alt="Foto de Carlos A. A. Oliveira"></td>
+<td>
+
+**Carlos Alexandre Albuquerque Oliveira**, fundador da Lex Tecnologias<br>
+Advogado em Belém (PA), com atuação cível e trabalhista.<br>
+[GitHub](https://github.com/oliveiracarlosadv) · [oliveiracarlos.adv.br](https://oliveiracarlos.adv.br)
+
+</td>
+</tr>
+</table>
+
+<div align="center">
+
+<br>
+
+<a href="https://oliveiracarlosadv.github.io/EscalaFlow/"><img src="https://img.shields.io/badge/%F0%9F%8F%A0%20%20P%C3%A1gina%20inicial-0F766E?style=for-the-badge" alt="Página inicial"></a>
+<a href="https://oliveiracarlosadv.github.io/EscalaFlow/app/"><img src="https://img.shields.io/badge/%E2%96%B6%20%20Abrir%20o%20app-1D4ED8?style=for-the-badge" alt="Abrir o app"></a>
+
+<sub>Os alertas trabalhistas são apoio à conferência e não substituem a análise jurídica do caso concreto.</sub>
+
+</div>

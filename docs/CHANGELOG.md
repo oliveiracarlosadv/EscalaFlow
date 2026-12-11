@@ -4,6 +4,19 @@
 
 Alterações relevantes do EscalaFlow. Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.2.0] - 2026-12-11
+
+### Adicionado
+
+- Splash screen no computador, com o crédito "Criado por Carlos A. A. Oliveira".
+- Assistente de IA gratuito com Llama 3.2 (3B ou 1B) rodando no navegador (WebLLM/WebGPU): pedidos em português, revisão das alterações com contagem de alertas e opção de desfazer.
+- Página inicial do EscalaFlow e publicação automática no GitHub Pages (página inicial na raiz, app em `/app`).
+- README com botões de acesso à página inicial e ao app.
+
+### Corrigido
+
+- A atualização do service worker não apaga mais caches que não sejam do próprio app (preserva o modelo de IA). Cache renomeado para `escalaflow-v3`.
+
 ## [0.1.0] - 2026-12-11
 
 Primeira versão.

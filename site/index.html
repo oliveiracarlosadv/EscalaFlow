@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EscalaFlow — Gestão inteligente de jornadas</title>
+  <meta name="description" content="Monte, valide e imprima escalas de trabalho em folha única. Gratuito, funciona no navegador, no celular e offline, com assistente de IA Llama." />
+  <meta name="theme-color" content="#0F766E" />
+  <meta property="og:title" content="EscalaFlow — Gestão inteligente de jornadas" />
+  <meta property="og:description" content="Escalas de trabalho com validação trabalhista, PDF em folha única e IA gratuita." />
+  <meta property="og:image" content="img/tela-editor.jpg" />
+  <link rel="icon" type="image/svg+xml" href="app/icon.svg" />
+  <style>
+    :root { --verde: #0F766E; --verde-escuro: #0B5A54; --azul: #1D4ED8; --agua: #5EEAD4; --texto: #1F2933; --suave: #52606D; --fundo: #F5F7FA; --borda: #DDE3EA; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: var(--texto); background: #fff; line-height: 1.55; }
+    a { color: var(--verde); }
+    img { max-width: 100%; display: block; }
+    .largura { width: min(1120px, 100% - 40px); margin: 0 auto; }
+
+    /* Topo */
+    .topo { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--borda); }
+    .topo .largura { display: flex; align-items: center; gap: 18px; height: 60px; }
+    .marca { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--texto); font-weight: 700; font-size: 1.1rem; }
+    .marca img { width: 32px; height: 32px; border-radius: 8px; }
+    .topo nav { display: flex; gap: 18px; margin-left: auto; }
+    .topo nav a { color: var(--suave); text-decoration: none; font-size: .92rem; }
+    .topo nav a:hover { color: var(--verde); }
+    @media (max-width: 760px) { .topo nav { display: none; } .topo .btn { margin-left: auto; } }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 1rem; transition: transform .15s, box-shadow .15s, background .15s; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-app { background: var(--verde); color: #fff; box-shadow: 0 6px 18px rgba(15,118,110,.3); }
+    .btn-app:hover { background: var(--verde-escuro); }
+    .btn-claro { background: #fff; color: var(--verde-escuro); }
+    .btn-contorno { border: 2px solid rgba(255,255,255,.7); color: #fff; }
+    .btn-contorno:hover { background: rgba(255,255,255,.12); }
+    .btn-pequeno { padding: 8px 14px; font-size: .9rem; }
+
+    /* Destaque */
+    .hero { background: radial-gradient(circle at 20% 10%, #14988c 0%, #0F766E 38%, #1D4ED8 100%); color: #fff; padding: 72px 0 0; overflow: hidden; }
+    .hero .largura { display: grid; grid-template-columns: 1fr; gap: 40px; text-align: center; }
+    .hero h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.1; margin: 14px 0 12px; letter-spacing: -.5px; }
+    .hero .slogan { font-size: clamp(1.05rem, 2.2vw, 1.3rem); opacity: .92; max-width: 720px; margin: 0 auto 26px; }
+    .hero .icone { width: 84px; height: 84px; border-radius: 20px; margin: 0 auto; box-shadow: 0 14px 40px rgba(0,0,0,.28); }
+    .acoes { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .selos { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 22px; font-size: .85rem; }
+    .selos span { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); padding: 4px 12px; border-radius: 99px; }
+    .vitrine { margin: 0 auto -1px; width: min(980px, 100%); border-radius: 14px 14px 0 0; overflow: hidden; box-shadow: 0 -10px 60px rgba(0,0,0,.3); border: 6px solid rgba(255,255,255,.18); border-bottom: 0; }
+
+    section { padding: 76px 0; }
+    section.cinza { background: var(--fundo); }
+    h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); margin: 0 0 10px; letter-spacing: -.3px; }
+    .intro { color: var(--suave); max-width: 720px; margin: 0 0 36px; font-size: 1.05rem; }
+    .centro { text-align: center; }
+    .centro .intro { margin-left: auto; margin-right: auto; }
+
+    .cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .cartao { background: #fff; border: 1px solid var(--borda); border-radius: 14px; padding: 22px; }
+    .cartao .simbolo { width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center; background: #E0F2F1; color: var(--verde-escuro); margin-bottom: 12px; }
+    .cartao h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .cartao p { margin: 0; color: var(--suave); font-size: .95rem; }
+    .cartao.ia { background: linear-gradient(135deg, #0F766E, #1D4ED8); color: #fff; border: 0; }
+    .cartao.ia p { color: rgba(255,255,255,.9); }
+    .cartao.ia .simbolo { background: rgba(255,255,255,.18); color: #fff; }
+
+    .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; align-items: center; }
+    .duas.inv > :first-child { order: 2; }
+    @media (max-width: 860px) { .duas { grid-template-columns: 1fr; } .duas.inv > :first-child { order: 0; } }
+    .moldura { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--borda); box-shadow: 0 12px 40px rgba(15,23,42,.12); background: #fff; }
+    .lista-check { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
+    .lista-check li { padding-left: 30px; position: relative; }
+    .lista-check li::before { content: ''; position: absolute; left: 0; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #E0F2F1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B5A54' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 13px no-repeat; }
+    .celulares { display: flex; gap: 18px; justify-content: center; }
+    .celulares img { width: min(220px, 45%); border-radius: 22px; border: 6px solid #1F2933; box-shadow: 0 14px 40px rgba(15,23,42,.2); }
+
+    .passos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; counter-reset: passo; }
+    .passo { background: #fff; border: 1px solid var(--borda); border-radius: 14px; padding: 22px; }
+    .passo h3 { margin: 0 0 8px; font-size: 1.05rem; }
+    .passo ol { margin: 0; padding-left: 20px; color: var(--suave); font-size: .95rem; }
+
+    .docs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .docs a { display: flex; gap: 12px; align-items: flex-start; padding: 16px 18px; border: 1px solid var(--borda); border-radius: 12px; text-decoration: none; color: var(--texto); background: #fff; transition: border-color .15s, box-shadow .15s; }
+    .docs a:hover { border-color: var(--verde); box-shadow: 0 6px 20px rgba(15,118,110,.12); }
+    .docs strong { display: block; }
+    .docs small { color: var(--suave); }
+    .docs .seta { margin-left: auto; color: var(--verde); font-weight: 700; }
+
+    .criador { display: flex; gap: 22px; align-items: center; background: #fff; border: 1px solid var(--borda); border-radius: 16px; padding: 24px; }
+    .criador img { width: 96px; height: 96px; border-radius: 50%; flex-shrink: 0; }
+    .criador p { margin: 4px 0; color: var(--suave); }
+    @media (max-width: 600px) { .criador { flex-direction: column; text-align: center; } }
+
+    .chamada { background: radial-gradient(circle at 80% 0%, #14988c 0%, #0F766E 40%, #1D4ED8 100%); color: #fff; text-align: center; }
+    .chamada .intro { color: rgba(255,255,255,.9); }
+    footer { padding: 28px 0; color: var(--suave); font-size: .88rem; border-top: 1px solid var(--borda); }
+    footer .largura { display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <div class="largura">
+      <a class="marca" href="#"><img src="app/icon.svg" alt="" /> EscalaFlow</a>
+      <nav aria-label="Seções">
+        <a href="#recursos">Recursos</a>
+        <a href="#ia">Assistente IA</a>
+        <a href="#documento">Documento</a>
+        <a href="#instalar">Instalar</a>
+        <a href="#manuais">Manuais</a>
+      </nav>
+      <a class="btn btn-app btn-pequeno" href="app/">Abrir o app</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="largura">
+        <div>
+          <img class="icone" src="app/icon.svg" alt="Ícone do EscalaFlow" />
+          <h1>EscalaFlow</h1>
+          <p class="slogan"><strong>Gestão inteligente de jornadas.</strong> Monte, valide e imprima as escalas de trabalho da sua equipe em uma única folha, direto no navegador.</p>
+          <div class="acoes">
+            <a class="btn btn-claro" href="app/">▶ Abrir o app</a>
+            <a class="btn btn-contorno" href="#manuais">Ver os manuais</a>
+          </div>
+          <div class="selos"><span>Gratuito</span><span>Sem cadastro</span><span>Funciona offline</span><span>Computador e celular</span><span>IA Llama no navegador</span></div>
+        </div>
+        <div class="vitrine"><img src="img/tela-editor.jpg" alt="Editor de escala do EscalaFlow com folgas em destaque" /></div>
+      </div>
+    </div>
+
+    <section id="recursos">
+      <div class="largura">
+        <h2>Tudo o que o gestor e o RH precisam</h2>
+        <p class="intro">Do cadastro da equipe à escala impressa e assinada, sem planilhas complicadas.</p>
+        <div class="cartoes">
+          <div class="cartao"><div class="simbolo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg></div><h3>Montagem automática</h3><p>5x2, 6x1, jornada de 6 horas, 12x36 e personalizada, com feriados nacionais marcados.</p></div>
+          <div class="cartao"><div class="simbolo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"/></svg></div><h3>Validação trabalhista</h3><p>Alertas de jornada diária, interjornada de 11h, descanso semanal e limite de 44h, com base na CLT.</p></div>
+          <div class="cartao"><div class="simbolo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 9h16M8 2.5v3M16 2.5v3M8 13h2M14 13h2M8 17h2M14 17h2"/></svg></div><h3>Folha única A4 ou A3</h3><p>O documento se ajusta sozinho e avisa quando é melhor usar A3. Nomes sempre completos.</p></div>
+          <div class="cartao"><div class="simbolo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 14l2 2 2-2M12 11v5"/></svg></div><h3>PDF, Excel e LibreOffice</h3><p>Prévia fiel à impressão e exportação em PDF, XLSX e ODS com a mesma estrutura.</p></div>
+          <div class="cartao"><div class="simbolo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 3v18"/></svg></div><h3>Cores e anotações</h3><p>Esquemas de cores (inclusive para daltonismo) e anotações livres em qualquer dia.</p></div>
+          <div class="cartao"><div class="simbolo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM9 12l2 2 4-4"/></svg></div><h3>Seus dados com você</h3><p>Tudo fica no seu aparelho. Nada é enviado a servidores. Backup em um clique.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ia" class="cinza">
+      <div class="largura duas">
+        <div>
+          <h2>Assistente de IA gratuito, com Llama</h2>
+          <p class="intro">Peça em português e a IA sugere os ajustes na escala. Ela roda <strong>dentro do seu navegador</strong>: sem mensalidade, sem chave de acesso e sem enviar os dados da equipe para a internet.</p>
+          <ul class="lista-check">
+            <li>"Faça um rodízio de folgas aos domingos."</li>
+            <li>"Corrija os alertas trabalhistas mexendo o mínimo possível."</li>
+            <li>"Dê folga à Ana no dia 24 e coloque a Beatriz no lugar."</li>
+            <li>Você revisa cada alteração e vê os alertas antes de aplicar, e pode desfazer.</li>
+          </ul>
+          <p class="intro" style="margin-top:18px;font-size:.92rem">Requer Google Chrome ou Microsoft Edge atualizados, com WebGPU. Na primeira vez, o modelo (0,7 a 1,8 GB) é baixado e fica guardado no aparelho.</p>
+        </div>
+        <div class="moldura"><img src="img/tela-ia-ativar.jpg" alt="Assistente de IA do EscalaFlow" loading="lazy" /></div>
+      </div>
+    </section>
+
+    <section id="documento">
+      <div class="largura duas inv">
+        <div>
+          <h2>Documento profissional, pronto para assinar</h2>
+          <p class="intro">Cabeçalho com logomarca, razão social e CNPJ; legenda; campos de assinatura do responsável e de ciência dos trabalhadores; número de identificação da escala.</p>
+          <ul class="lista-check">
+            <li>Paisagem, fonte Arial, margens reduzidas</li>
+            <li>Ajuste automático de colunas e fontes, sem perder a leitura</li>
+            <li>Observações numeradas a partir das anotações</li>
+          </ul>
+        </div>
+        <a class="moldura" href="img/exemplo-escala-a4.png"><img src="img/exemplo-escala-a4.png" alt="Exemplo de escala de trabalho em A4" loading="lazy" /></a>
+      </div>
+    </section>
+
+    <section class="cinza">
+      <div class="largura duas">
+        <div>
+          <h2>No computador e no celular</h2>
+          <p class="intro">Tela fixa e responsiva, como um aplicativo. Instale na tela inicial e use até sem internet.</p>
+          <a class="btn btn-app" href="app/">Abrir o app</a>
+        </div>
+        <div class="celulares">
+          <img src="img/celular-inicio.jpg" alt="EscalaFlow no celular: tela inicial" loading="lazy" />
+          <img src="img/celular-editor.jpg" alt="EscalaFlow no celular: editor da escala" loading="lazy" />
+        </div>
+      </div>
+    </section>
+
+    <section id="instalar">
+      <div class="largura">
+        <h2>Como instalar</h2>
+        <p class="intro">Abra o app e toque em <strong>Instalar app</strong>. Se o botão não aparecer, siga o passo a passo:</p>
+        <div class="passos">
+          <div class="passo"><h3>Computador (Chrome ou Edge)</h3><ol><li>Abra o app.</li><li>Clique no ícone de instalar na barra de endereço.</li><li>Confirme em <strong>Instalar</strong>.</li></ol></div>
+          <div class="passo"><h3>Android</h3><ol><li>Abra o app no Chrome.</li><li>Toque no menu ⋮.</li><li>Escolha <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>.</li></ol></div>
+          <div class="passo"><h3>iPhone e iPad</h3><ol><li>Abra o app no Safari.</li><li>Toque em <strong>Compartilhar</strong>.</li><li>Escolha <strong>Adicionar à Tela de Início</strong>.</li></ol></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="manuais" class="cinza">
+      <div class="largura">
+        <h2>Manuais e documentação</h2>
+        <p class="intro">Guias passo a passo com imagens reais do aplicativo. O manual resumido também está dentro do app, no menu <strong>Manual</strong>.</p>
+        <div class="docs">
+          <a href="https://github.com/oliveiracarlosadv/EscalaFlow/blob/main/docs/MANUAL_USUARIO.md"><span><strong>Manual do usuário</strong><small>23 capítulos, do cadastro à impressão</small></span><span class="seta">→</span></a>
+          <a href="https://github.com/oliveiracarlosadv/EscalaFlow/blob/main/docs/MANUAL_USUARIO.md#capítulo-1-primeiros-passos"><span><strong>Primeiros passos</strong><small>Comece por aqui</small></span><span class="seta">→</span></a>
+          <a href="https://github.com/oliveiracarlosadv/EscalaFlow/blob/main/docs/REGRAS_TRABALHISTAS.md"><span><strong>Regras trabalhistas</strong><small>O que o sistema verifica e por quê</small></span><span class="seta">→</span></a>
+          <a href="https://github.com/oliveiracarlosadv/EscalaFlow/blob/main/docs/EXPORTACAO_DOCUMENTOS.md"><span><strong>Exportação de documentos</strong><small>PDF, XLSX, ODS e folha única</small></span><span class="seta">→</span></a>
+          <a href="https://github.com/oliveiracarlosadv/EscalaFlow/blob/main/docs/SEGURANCA_E_LGPD.md"><span><strong>Segurança e LGPD</strong><small>Onde ficam os dados</small></span><span class="seta">→</span></a>
+          <a href="https://github.com/oliveiracarlosadv/EscalaFlow/blob/main/docs/README.md"><span><strong>Central de documentação</strong><small>Toda a documentação técnica</small></span><span class="seta">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="largura">
+        <h2>Quem criou</h2>
+        <div class="criador">
+          <img src="https://github.com/oliveiracarlosadv.png" alt="Foto de Carlos Alexandre Albuquerque Oliveira" loading="lazy" onerror="this.remove()" />
+          <div>
+            <strong>Carlos Alexandre Albuquerque Oliveira</strong>
+            <p>Fundador e responsável pelo produto da Lex Tecnologias. Advogado em Belém (PA), com atuação cível e trabalhista e especialização em Direito e Processo do Trabalho.</p>
+            <p><a href="https://github.com/oliveiracarlosadv">GitHub</a> · <a href="https://oliveiracarlos.adv.br">oliveiracarlos.adv.br</a> · <a href="https://github.com/oliveiracarlosadv/EscalaFlow">Código-fonte</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chamada">
+      <div class="largura">
+        <h2>Comece agora, é gratuito</h2>
+        <p class="intro">Sem cadastro e sem instalar nada. Os dados ficam no seu aparelho.</p>
+        <a class="btn btn-claro" href="app/">▶ Abrir o EscalaFlow</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="largura">
+      <span>EscalaFlow · Gestão inteligente de jornadas · Lex Tecnologias</span>
+      <span>Os alertas trabalhistas são apoio à conferência e não substituem a análise jurídica do caso concreto.</span>
+    </div>
+  </footer>
+</body>
+</html>

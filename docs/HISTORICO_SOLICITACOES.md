@@ -2,7 +2,7 @@
 
 [← Central de documentação](README.md)
 
-Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi executado em cada pedido. Sessão de 11/12/2026.
+Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi executado em cada pedido. Pedidos de 11/12/2026.
 
 ## Índice
 
@@ -21,6 +21,11 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 | 11 | [Pasta nova na pasta Escala Flow](#11-pasta-nova-na-pasta-escala-flow) | Concluída (pasta `Criador/`) |
 | 12 | [Esquemas de cores no calendário](#12-esquemas-de-cores-no-calendário) | Concluída |
 | 13 | [Anotações livres nos dias do calendário](#13-anotações-livres-nos-dias-do-calendário) | Concluída |
+| 14 | [Commit das alterações](#14-commit-das-alterações) | Concluída |
+| 15 | [Lançar no GitHub, splash screen e IA Llama](#15-lançar-no-github-splash-screen-e-ia-llama) | Concluída |
+| 16 | [Botões no README: página inicial e app](#16-botões-no-readme-página-inicial-e-app) | Concluída |
+| 17 | [README CTA, intuitivo e moderno](#17-readme-cta-intuitivo-e-moderno) | Concluída |
+| 18 | [Crédito do criador na splash screen](#18-crédito-do-criador-na-splash-screen) | Concluída |
 
 ---
 
@@ -98,7 +103,7 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 
 **Executado:**
 
-- Tela **Manual** no app, em capítulos expansíveis (13 capítulos).
+- Tela **Manual** no app, em capítulos expansíveis (13 capítulos na versão 0.1; 14 a partir da 0.2, com o capítulo do Assistente de IA).
 - Botão **Instalar app** na barra superior, no menu lateral, no Início e em Mais. Mostra **Instalar agora** quando o navegador permite e o passo a passo para Android, iPhone/iPad e computador.
 - PWA completo: manifesto, ícones e service worker. Testado offline: com o servidor desligado, o app abriu e gerou o PDF.
 
@@ -132,14 +137,49 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 - Marcação com triângulo vermelho na grade e lista **Anotações do mês** com edição.
 - No documento: número da anotação na célula ou no cabeçalho e seção **OBSERVAÇÕES**; o espaço é reservado na diagramação, mantendo a folha única. No XLSX, as anotações individuais também viram comentário da célula.
 
+## 14. Commit das alterações
+
+**Pedido:** fazer commit das alterações com mensagem adequada.
+
+**Executado:** primeiro commit do repositório (`main`), com 79 arquivos. Autoria configurada só neste repositório, com o e-mail oculto do GitHub (escolha do usuário). Pasta `Criador/` mantida fora do Git.
+
+## 15. Lançar no GitHub, splash screen e IA Llama
+
+**Pedido:** "lance tudo no github, na versão para desktop tem que ter uma splash screen e a opção de uma ia gratuita, lhama, para organizar a escala". Respostas às perguntas: versão desktop = o próprio web app; IA rodando no navegador; publicar no GitHub Pages.
+
+**Executado:**
+
+- Código enviado ao GitHub (`origin/main`).
+- **Splash screen** no computador (telas ≥ 900 px): gradiente da marca, ícone, nome, slogan e barra de carregamento; aparece antes do app carregar, dura ao menos 1,4 s e some com um clique.
+- **Assistente de IA** com Llama 3.2 (3B recomendado ou 1B leve) rodando no navegador via WebLLM/WebGPU, sem custo e sem enviar dados. A IA sugere; o usuário revisa as alterações, vê os alertas antes e depois, aplica e pode desfazer. Testado com download real do modelo.
+- Correção no service worker: a atualização do app não apaga mais o modelo de IA baixado.
+- **GitHub Pages**: publicação automática a cada envio ao `main`, com página inicial na raiz e o app em `/app`.
+- Versão 0.2.0; documentação atualizada e novo [ASSISTENTE_IA.md](ASSISTENTE_IA.md).
+
+## 16. Botões no README: página inicial e app
+
+**Pedido:** no README do GitHub, dois botões em destaque: acessar a home do EscalaFlow (informações, imagens, manuais) e acessar diretamente o app.
+
+**Executado:** criada a página inicial (`site/index.html`), com apresentação, recursos, assistente de IA, exemplo do documento, celular, instalação, manuais e criador. O README tem os dois botões no topo e no final.
+
+## 17. README CTA, intuitivo e moderno
+
+**Pedido:** "quero um readme CTA, intuitivo, moderno".
+
+**Executado:** README reescrito no formato de página de apresentação: botões de ação, selos, captura do app, "Comece em 3 passos", recursos com ícones, seção da IA, exemplo do documento, celular, tabela de manuais e seção técnica recolhível.
+
+## 18. Crédito do criador na splash screen
+
+**Pedido:** "na splash screen tem que ter: Criado por Carlos A. A. Oliveira".
+
+**Executado:** rodapé da splash screen com "Criado por **Carlos A. A. Oliveira** · Lex Tecnologias".
+
 ---
 
 ## Pendências e observações
 
 | Item | Situação |
 |---|---|
-| Commit e envio ao GitHub | **Não realizado**: aguarda autorização |
 | Abrir o ODS no LibreOffice | Não conferido visualmente (LibreOffice não instalado nesta máquina) |
-| Publicação em endereço público (HTTPS) | Não realizada; necessária para instalar o app no celular |
 | Pasta `Criador/` | Fora do Git (`.gitignore`) até decisão sobre publicá-la |
 | `node_modules` na pasta do Google Drive | Milhares de arquivos sincronizados; recomenda-se excluir da sincronização ou mover o projeto |

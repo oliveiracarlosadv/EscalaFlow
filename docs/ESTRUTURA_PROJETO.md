@@ -7,6 +7,9 @@ EscalaFlow/
 ├── index.html                  Página de entrada, metadados PWA e ícones
 ├── package.json                Dependências e scripts
 ├── vite.config.js              Configuração do Vite (base relativa './')
+├── site/index.html             Página inicial publicada no GitHub Pages
+├── scripts/montar-site.mjs     Monta _site/ (página inicial + /app)
+├── .github/workflows/pages.yml Publicação automática no GitHub Pages
 ├── public/
 │   ├── manifest.webmanifest    Manifesto do aplicativo instalável
 │   ├── sw.js                   Service worker (cache offline)
@@ -22,7 +25,11 @@ EscalaFlow/
 │   ├── styles.css              Estilos e responsividade
 │   ├── components/
 │   │   ├── ui.jsx              Ícones, Campo, Modal, Vazio, download, aviso
-│   │   └── Instalar.jsx        Botão e guia de instalação por plataforma
+│   │   ├── Instalar.jsx        Botão e guia de instalação por plataforma
+│   │   └── AssistenteIA.jsx    Janela do assistente de IA (Llama)
+│   ├── ia/
+│   │   ├── motor.js            Carregamento e uso do Llama (WebLLM)
+│   │   └── llm.worker.js       Web Worker que executa o modelo
 │   ├── pages/
 │   │   ├── Inicio.jsx          Painel e primeiros passos
 │   │   ├── Empresa.jsx         Empresas, logomarca e setores
@@ -41,6 +48,7 @@ EscalaFlow/
 │   │   ├── motor.js            Montagem automática da escala
 │   │   ├── validacao.js        Alertas trabalhistas
 │   │   ├── notas.js            Anotações por dia e por célula
+│   │   ├── assistente.js       Contexto e interpretação das respostas da IA
 │   │   ├── diagramacao.js      Encaixe em folha única (A4/A3)
 │   │   └── rotas.js            Navegação por hash
 │   ├── pdf/
@@ -59,6 +67,7 @@ EscalaFlow/
 | `npm run dev` | Servidor de desenvolvimento com recarga automática |
 | `npm run build` | Compila para `dist/` |
 | `npm run preview` | Serve a pasta `dist/` localmente |
+| `npm run build:site` | Monta o site do GitHub Pages em `_site/` |
 
 ## Onde alterar o quê
 

@@ -16,7 +16,8 @@
 
 | Camada | Onde fica | Código |
 |---|---|---|
-| Arquivos do aplicativo (HTML, JS, CSS, ícones, worker do pdf.js) | Cache Storage `escalaflow-v2` | `public/sw.js`, `src/main.jsx` |
+| Arquivos do aplicativo (HTML, JS, CSS, ícones, worker do pdf.js) | Cache Storage `escalaflow-v3` | `public/sw.js`, `src/main.jsx` |
+| Modelo de IA Llama (opcional) | Cache Storage `webllm/model`, `webllm/config`, `webllm/wasm` | WebLLM ([ASSISTENTE_IA.md](ASSISTENTE_IA.md)) |
 | Dados (empresas, trabalhadores, escalas) | `localStorage`, chave `escalaflow:v1` | `src/lib/store.js` |
 
 ## Aplicativo instalável (PWA)
@@ -56,7 +57,9 @@ Na primeira visita, os arquivos são baixados antes de o service worker assumir 
 
 ## Atualizações
 
-Ao publicar nova versão, altere o nome do cache (`CACHE` em `public/sw.js` e em `src/main.jsx`) para que os arquivos antigos sejam removidos na ativação.
+Ao publicar nova versão, altere o nome do cache (`CACHE` em `public/sw.js` e em `src/main.jsx`) para que os arquivos antigos sejam removidos na ativação. A limpeza apaga apenas caches com prefixo `escalaflow-`: os caches do modelo de IA (1 a 2 GB) são preservados.
+
+Depois de baixado, o assistente de IA também funciona offline.
 
 ## Testes realizados
 

@@ -1,7 +1,7 @@
 {
   "name": "escalaflow",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "EscalaFlow — Gestão inteligente de jornadas: montagem, validação e impressão de escalas de trabalho.",
   "type": "module",
   "engines": {
@@ -10,9 +10,11 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:site": "vite build && node scripts/montar-site.mjs"
   },
   "dependencies": {
+    "@mlc-ai/web-llm": "^0.2.89",
     "@react-pdf/renderer": "^4.9.2",
     "exceljs": "^4.4.0",
     "jszip": "^3.10.2",

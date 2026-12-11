@@ -63,7 +63,22 @@ O conteúdo de `dist/` pode ser publicado em qualquer hospedagem estática. A co
 > [!IMPORTANT]
 > A instalação como aplicativo e o service worker exigem **HTTPS** (ou `localhost`).
 
-**FUTURA IMPLEMENTAÇÃO:** fluxo de publicação automática (por exemplo, GitHub Actions para GitHub Pages). Ainda não há endereço público oficial.
+### GitHub Pages (publicação oficial)
+
+A cada envio ao branch `main`, o fluxo `.github/workflows/pages.yml` executa `npm run build:site` e publica:
+
+| Endereço | Conteúdo | Origem |
+|---|---|---|
+| https://oliveiracarlosadv.github.io/EscalaFlow/ | Página inicial (apresentação, imagens, manuais) | `site/index.html` |
+| https://oliveiracarlosadv.github.io/EscalaFlow/app/ | O aplicativo | `dist/` |
+
+Para montar o mesmo site localmente:
+
+```bash
+npm run build:site
+```
+
+O resultado fica em `_site/` (o script é `scripts/montar-site.mjs`).
 
 ## Instalação pelo usuário final
 

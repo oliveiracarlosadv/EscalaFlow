@@ -82,7 +82,18 @@ const CAPITULOS = [
     ],
   },
   {
-    titulo: '10. Validação trabalhista',
+    titulo: '10. Assistente de IA (Llama)',
+    passos: [
+      'No editor da escala, toque em "Assistente IA". A IA é gratuita e roda dentro do navegador: os dados da escala não são enviados a nenhum servidor.',
+      'Na primeira vez, escolha o modelo (Recomendado ou Leve) e toque em "Baixar e ativar IA". O download (0,7 a 1,8 GB) acontece uma única vez; prefira Wi-Fi.',
+      'Escreva o que deseja (ex.: "Dê folga à Ana no dia 24 e coloque a Beatriz no lugar") ou escolha uma sugestão pronta, e toque em "Pedir sugestão".',
+      'Revise a lista de alterações e a quantidade de alertas trabalhistas antes e depois. Toque em "Aplicar" para gravar ou em "Descartar".',
+      'Depois de aplicar, a faixa no topo do editor oferece "Desfazer".',
+      'Requer Chrome ou Edge atualizados no computador (WebGPU). A IA pode errar: sempre revise antes de aplicar.',
+    ],
+  },
+  {
+    titulo: '11. Validação trabalhista',
     passos: [
       'O aviso acima da grade mostra a quantidade de alertas. Toque nele para ver os detalhes.',
       'São verificados: jornada diária máxima, intervalo interjornada de 11h, 7 dias seguidos sem descanso e jornada semanal acima de 44h.',
@@ -90,7 +101,7 @@ const CAPITULOS = [
     ],
   },
   {
-    titulo: '11. Visualizar, imprimir e exportar',
+    titulo: '12. Visualizar, imprimir e exportar',
     passos: [
       'No editor, toque em "Visualizar e exportar". A prévia mostra exatamente o documento que será gerado.',
       'O documento é sempre uma folha única em paisagem. Se não couber legível em A4, aparece um aviso com a opção de usar A3.',
@@ -99,7 +110,7 @@ const CAPITULOS = [
     ],
   },
   {
-    titulo: '12. Backup e restauração',
+    titulo: '13. Backup e restauração',
     passos: [
       'Os dados ficam somente neste aparelho. Limpar os dados do navegador apaga as escalas.',
       'Em Mais › Backup, toque em "Baixar backup" e guarde o arquivo .json em local seguro.',
@@ -107,7 +118,7 @@ const CAPITULOS = [
     ],
   },
   {
-    titulo: '13. Solução de problemas',
+    titulo: '14. Solução de problemas',
     passos: [
       'Prévia com aviso de A3: reduza a quantidade de trabalhadores por escala (escala por setor) ou use A3.',
       'Botão "Instalar agora" não aparece: siga o passo a passo manual da sua plataforma; no iPhone, use o Safari.',
