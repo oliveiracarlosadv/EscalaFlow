@@ -45,6 +45,10 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 | 35 | [Boas-vindas: pastas do Diretório](#35-boas-vindas-pastas-do-diretório) | Concluída |
 | 36 | [Todos os dias na grade e rolagem horizontal](#36-todos-os-dias-na-grade-e-rolagem-horizontal) | Concluída |
 | 37 | [Ordem alfabética, por setor e exportação por setor](#37-ordem-alfabética-por-setor-e-exportação-por-setor) | Concluída |
+| 38 | [Arrastar a folga e salvar a escala](#38-arrastar-a-folga-e-salvar-a-escala) | Concluída |
+| 39 | [Importar trabalhadores de planilha](#39-importar-trabalhadores-de-planilha) | Concluída |
+| 40 | [Marcar e excluir todos](#40-marcar-e-excluir-todos) | Concluída |
+| 41 | [12x36 sem empresa descoberta](#41-12x36-sem-empresa-descoberta) | Concluída |
 
 ---
 
@@ -308,6 +312,32 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 **Pedido:** "na escala, os nomes podem ser classificados por ordem alfabética ou por escolha de setor, para serem inclusive exportadas por setor".
 
 **Executado:** opção "Ordenar" (inclusão, nome A–Z, setor e nome) guardada na escala e aplicada ao PDF, planilhas e relatório; filtro de setor no editor; escolha do setor na visualização e no relatório para exportar só aquele setor (testado: PDF com "Setor / equipe: Padaria" e XLSX gravado em `.../Padaria/2026/12 - Dezembro/..._Padaria.xlsx`).
+
+## 38. Arrastar a folga e salvar a escala
+
+**Pedido:** "nessa tela, com clique, poderá alterar a escala, arrastando a folga para o dia desejado e depois, salvando a escala".
+
+**Executado:** arrastar com o mouse troca os dois dias da mesma linha; no celular, modo "⇄ MOVER" (toque na origem e no destino). As mudanças da grade ficam em rascunho, destacadas, com "Salvar escala" e "Descartar". Testado: arrastar 02→04, descartar, mover por toque 02→03 e salvar.
+
+## 39. Importar trabalhadores de planilha
+
+**Pedido:** "ter um modelo de planilha para que o cliente insira os dados dos trabalhadores e após seja possível importar essa planilha para dentro da empresa... considerando que as empresas, maioria, já têm planilhas".
+
+**Executado:** botão "Importar planilha" no painel da empresa, com modelo .xlsx (listas de opções e aba de instruções) e leitura de .xlsx/.csv próprios da empresa (reconhece títulos como Funcionário, Cargo, Departamento, Escala). Conferência linha a linha antes de gravar; setores novos criados; trabalhador com o mesmo nome atualizado. Testado com CSV de colunas próprias: 2 importados, 1 recusado por nome sem sobrenome.
+
+## 40. Marcar e excluir todos
+
+**Pedido:** "na tela de trabalhadores, ter a opção de marcando um por um e botão excluir todos".
+
+**Executado:** caixa em cada trabalhador, "Marcar todos", "Excluir marcados" (com confirmação) e "Excluir todos" (pede para digitar EXCLUIR). Os excluídos saem também das escalas.
+
+## 41. 12x36 sem empresa descoberta
+
+**Pedidos:** "na escala 12x36, quando houver, tem que gerar uma escala em que não deixe a empresa descoberta"; "aqui são três vigias, e eles precisam ficar ininterruptamente na empresa... um seguido do outro" (com imagens: os vigias trabalhavam nos mesmos dias e todos folgavam aos domingos).
+
+**Causa:** os vigias tinham o mesmo início de ciclo, e a empresa estava cadastrada como fechada aos domingos, o que tirava também os vigias.
+
+**Executado:** o gerador alterna os ciclos 12x36 coincidentes do mesmo setor (ordenados por turno), gravando o novo início no cadastro; o 12x36 ignora os dias de empresa fechada; a validação "Cobertura 24h" mostra os turnos sem ninguém. Com 3 vigias (2 diurnos, 1 noturno): nenhum dia sem vigia, mas uma noite a cada 2 dias descoberta. Isso é matemático: 24h contínuas em 12x36 exigem 4 pessoas.
 
 ---
 

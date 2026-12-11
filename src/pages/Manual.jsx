@@ -48,6 +48,8 @@ const CAPITULOS = [
       'Defina entrada, saída e intervalo. Nos regimes semanais, marque os dias de folga fixos ou deixe em "Automática" (nenhum dia marcado): o sistema escolhe as folgas ao gerar a escala. No 12x36, informe o primeiro dia de trabalho do ciclo.',
       'Informe o sexo: para mulheres, o sistema aplica o revezamento quinzenal do domingo (art. 386 da CLT) e, se informado, lembra os intervalos de amamentação (art. 396).',
       'Trabalhadores inativos não entram em novas escalas.',
+      'Para cadastrar muitos de uma vez, toque em "Importar planilha": baixe o modelo ou use a planilha da empresa (.xlsx ou .csv, com uma coluna de nome). Confira a tabela e toque em Importar. Quem já existe com o mesmo nome é atualizado.',
+      'Para excluir vários, marque as caixas e toque em "Excluir marcados", ou use "Excluir todos" (pede para digitar EXCLUIR).',
     ],
   },
   {
@@ -66,6 +68,8 @@ const CAPITULOS = [
     passos: [
       'No editor, escolha um código na barra (TRABALHO, FOLGA, COMP., FERIADO, FÉRIAS, AFAST.).',
       'Toque nas células para aplicar o código escolhido.',
+      'Para mudar a folga de dia, arraste a célula com o mouse até o dia desejado (mesma linha). No celular, escolha "⇄ MOVER", toque na folga e depois no dia.',
+      'As mudanças na grade ficam destacadas em laranja até você tocar em "Salvar escala" (ou "Descartar").',
       'Para TRABALHO com horário diferente, desmarque "Horário do cadastro" e informe entrada e saída.',
       '"Montar automaticamente" refaz a escala; você pode manter férias, afastamentos e compensações já lançados.',
       'Acima da grade: "Mês inteiro" mostra todos os dias na tela; "Detalhada" mostra as células maiores, com os botões "Dias anteriores" e "Próximos dias" e a barra de rolagem horizontal.',

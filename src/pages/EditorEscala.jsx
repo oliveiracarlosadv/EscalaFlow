@@ -1,20 +1,41 @@
 // Editor da escala: grade trabalhadores x dias, pincel de códigos e alertas trabalhistas.
-import { Suspense, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import ProtecaoErro, { lazyComRecarga } from '../components/ProtecaoErro.jsx';
 import { ESQUEMAS, ORDEM_TIPOS, horarioEmpilhado, tiposDoEsquema } from '../lib/codes.js';
 import { DIAS_SEMANA, MESES, diasDoMes, feriadosNacionais } from '../lib/dates.js';
 import { gerarEscala } from '../lib/motor.js';
 import { validarEscala } from '../lib/validacao.js';
 import { Campo, Icone, Modal, Vazio } from '../components/ui.jsx';
-import { ORDENACOES, nomeSetor, setoresDaEscala, trabalhadoresDaEscala } from './Escalas.jsx';
+import { ORDENACOES, aplicarAjustesCiclo, nomeSetor, setoresDaEscala, textoAjustesCiclo, trabalhadoresDaEscala } from './Escalas.jsx';
 import { listarNotas, textoNota } from '../lib/notas.js';
 import { aplicarMudancas } from '../lib/assistente.js';
 
 const AssistenteIA = lazyComRecarga(() => import('../components/AssistenteIA.jsx'));
 
 export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) {
-  const escala = estado.escalas.find((e) => e.id === escalaId);
+  const escalaSalva = estado.escalas.find((e) => e.id === escalaId);
+  // Rascunho: mudanças feitas na grade (toques e arrastes) ficam aqui até o gestor tocar em "Salvar escala".
+  const [rascunho, setRascunho] = useState(null);
+  const escala = escalaSalva && rascunho ? { ...escalaSalva, celulas: rascunho } : escalaSalva;
   const [pincel, setPincel] = useState('FOLGA');
+  const [origemMover, setOrigemMover] = useState(null); // { tid, iso } no modo MOVER (toque)
+  const [arraste, setArraste] = useState(null); // { tid, iso, alvo, x, y, rotulo }
+  const arrasteRef = useRef(null);
+  const ignorarClique = useRef(false);
+
+  // Ao sair do editor com alterações pendentes, elas são salvas para não se perderem.
+  const pendenteRef = useRef(null);
+  pendenteRef.current = rascunho && escalaSalva ? { id: escalaSalva.id, celulas: rascunho } : null;
+  useEffect(() => () => {
+    const p = pendenteRef.current;
+    if (p) atualizar((st) => ({ escalas: st.escalas.map((e) => (e.id === p.id ? { ...e, celulas: p.celulas } : e)) }));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!rascunho) return undefined;
+    const aviso = (e) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', aviso);
+    return () => window.removeEventListener('beforeunload', aviso);
+  }, [rascunho]);
   const [horario, setHorario] = useState({ usarPadrao: true, entrada: '08:00', saida: '17:00' });
   const [gerar, setGerar] = useState(null);
   const [incluir, setIncluir] = useState(false);
@@ -65,9 +86,73 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
     setNota(null);
   };
 
-  const salvarEscala = (mudancas) => atualizar((s) => ({ escalas: s.escalas.map((e) => (e.id === escala.id ? { ...e, ...mudancas } : e)) }));
+  const salvarEscala = (mudancas) => {
+    if (mudancas.celulas) setRascunho(null);
+    atualizar((s) => ({ escalas: s.escalas.map((e) => (e.id === escala.id ? { ...e, ...mudancas } : e)) }));
+  };
+  const mudarCelulas = (fn) => setRascunho((atual) => fn(atual || escalaSalva.celulas));
+  const qtdAlteracoes = rascunho
+    ? Object.keys(rascunho).reduce((n, tid) => n + Object.keys(rascunho[tid] || {}).filter((iso) => JSON.stringify(rascunho[tid][iso]) !== JSON.stringify(escalaSalva.celulas[tid]?.[iso])).length, 0)
+    : 0;
+  const salvarRascunho = () => {
+    salvarEscala({ celulas: rascunho });
+    setAviso('Escala salva.');
+  };
+  const descartarRascunho = () => { setRascunho(null); setOrigemMover(null); };
+
+  /** Troca o conteúdo de dois dias do mesmo trabalhador (move a folga para o dia desejado). */
+  const trocarDias = (tid, de, para) => {
+    if (de === para) return;
+    mudarCelulas((cel) => {
+      const linha = { ...(cel[tid] || {}) };
+      const a = linha[de];
+      linha[de] = linha[para];
+      linha[para] = a;
+      return { ...cel, [tid]: linha };
+    });
+  };
+
+  // Arrastar com o mouse (ou caneta): segura a célula e solta no dia desejado da mesma linha.
+  const alvoNoPonto = (x, y) => {
+    const td = document.elementFromPoint(x, y)?.closest('td[data-tid]');
+    return td ? { tid: td.dataset.tid, iso: td.dataset.iso } : null;
+  };
+  const iniciarArraste = (e, t, iso, rotulo) => {
+    if (e.pointerType === 'touch' || e.button !== 0 || pincel === 'NOTA') return;
+    arrasteRef.current = { tid: t.id, iso, x0: e.clientX, y0: e.clientY, ativo: false, rotulo };
+    const mover = (ev) => {
+      const a = arrasteRef.current;
+      if (!a) return;
+      if (!a.ativo && Math.hypot(ev.clientX - a.x0, ev.clientY - a.y0) < 6) return;
+      a.ativo = true;
+      const alvo = alvoNoPonto(ev.clientX, ev.clientY);
+      setArraste({ tid: a.tid, iso: a.iso, rotulo: a.rotulo, x: ev.clientX, y: ev.clientY, alvo: alvo && alvo.tid === a.tid ? alvo.iso : null });
+    };
+    const soltar = (ev) => {
+      window.removeEventListener('pointermove', mover);
+      window.removeEventListener('pointerup', soltar);
+      const a = arrasteRef.current;
+      arrasteRef.current = null;
+      setArraste(null);
+      if (!a?.ativo) return;
+      ignorarClique.current = true;
+      setTimeout(() => { ignorarClique.current = false; }, 0);
+      const alvo = alvoNoPonto(ev.clientX, ev.clientY);
+      if (alvo && alvo.tid === a.tid && alvo.iso !== a.iso) trocarDias(a.tid, a.iso, alvo.iso);
+    };
+    window.addEventListener('pointermove', mover);
+    window.addEventListener('pointerup', soltar);
+  };
 
   const aplicar = (t, iso) => {
+    if (ignorarClique.current) return;
+    if (pincel === 'MOVER') {
+      // Toque: primeiro a folga (origem), depois o dia desejado.
+      if (!origemMover || origemMover.tid !== t.id) { setOrigemMover({ tid: t.id, iso }); return; }
+      trocarDias(t.id, origemMover.iso, iso);
+      setOrigemMover(null);
+      return;
+    }
     if (pincel === 'NOTA') {
       abrirNota(iso, t);
       return;
@@ -75,15 +160,17 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
     const cel = pincel === 'TRABALHO'
       ? { tipo: 'TRABALHO', entrada: horario.usarPadrao ? t.entrada : horario.entrada, saida: horario.usarPadrao ? t.saida : horario.saida }
       : { tipo: pincel };
-    salvarEscala({ celulas: { ...escala.celulas, [t.id]: { ...(escala.celulas[t.id] || {}), [iso]: cel } } });
+    mudarCelulas((c) => ({ ...c, [t.id]: { ...(c[t.id] || {}), [iso]: cel } }));
   };
 
   const empresaEscala = estado.empresas.find((e) => e.id === escala.empresaId);
   const executarGeracao = () => {
-    const celulas = gerarEscala(escala, trabalhadores, { ...gerar, funcionamento: empresaEscala?.diasFuncionamento });
+    const ajustes = [];
+    const celulas = gerarEscala(escala, trabalhadores, { ...gerar, funcionamento: empresaEscala?.diasFuncionamento, ajustes }); // escala já inclui o rascunho
     salvarEscala({ celulas });
+    if (ajustes.length) atualizar((s) => ({ trabalhadores: aplicarAjustesCiclo(s, ajustes) }));
     setGerar(null);
-    setAviso('Escala montada automaticamente.');
+    setAviso(`Escala montada automaticamente.${textoAjustesCiclo(ajustes)}`);
   };
 
   const aplicarIA = (mudancas, explicacao) => {
@@ -160,12 +247,15 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
       <div className="pincel" role="toolbar" aria-label="Código a aplicar">
         <span className="pincel-rotulo">Toque nas células para aplicar:</span>
         {ORDEM_TIPOS.map((k) => (
-          <button key={k} className={`chip-tipo${pincel === k ? ' ativo' : ''}`} style={{ '--cor': TIPOS[k].cor, '--texto': TIPOS[k].texto }} onClick={() => setPincel(k)} aria-pressed={pincel === k}>
+          <button key={k} className={`chip-tipo${pincel === k ? ' ativo' : ''}`} style={{ '--cor': TIPOS[k].cor, '--texto': TIPOS[k].texto }} onClick={() => { setPincel(k); setOrigemMover(null); }} aria-pressed={pincel === k}>
             {TIPOS[k].rotulo}
           </button>
         ))}
-        <button className={`chip-tipo chip-nota${pincel === 'NOTA' ? ' ativo' : ''}`} onClick={() => setPincel('NOTA')} aria-pressed={pincel === 'NOTA'}>
+        <button className={`chip-tipo chip-nota${pincel === 'NOTA' ? ' ativo' : ''}`} onClick={() => { setPincel('NOTA'); setOrigemMover(null); }} aria-pressed={pincel === 'NOTA'}>
           <Icone nome="editar" tamanho={14} /> ANOTAR
+        </button>
+        <button className={`chip-tipo chip-nota${pincel === 'MOVER' ? ' ativo' : ''}`} onClick={() => { setPincel('MOVER'); setOrigemMover(null); }} aria-pressed={pincel === 'MOVER'} title="Toque na folga e depois no dia desejado">
+          ⇄ MOVER
         </button>
         {pincel === 'TRABALHO' ? (
           <span className="pincel-horario">
@@ -184,6 +274,18 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
         <Vazio titulo="Escala sem trabalhadores" texto="Adicione trabalhadores a esta escala." />
       ) : (
         <>
+        {pincel === 'MOVER' ? (
+          <p className="dica-mover" role="status">{origemMover ? 'Agora toque no dia para onde a folga vai (mesma linha).' : 'Toque na folga (ou em qualquer dia) que quer mover.'} No computador, você também pode arrastar com o mouse.</p>
+        ) : null}
+        {rascunho ? (
+          <div className="barra-salvar" role="status">
+            <Icone nome="alerta" />
+            <span><strong>{qtdAlteracoes} alteração(ões) não salva(s).</strong> Confira e salve a escala.</span>
+            <button className="btn btn-sec" onClick={descartarRascunho}>Descartar</button>
+            <button className="btn btn-primario" onClick={salvarRascunho}><Icone nome="ok" tamanho={18} /> Salvar escala</button>
+          </div>
+        ) : null}
+        {arraste ? <div className="fantasma-arraste" style={{ left: arraste.x + 12, top: arraste.y + 12 }}>{arraste.rotulo || 'Dia'} → {arraste.alvo ? Number(arraste.alvo.slice(8)) : '…'}</div> : null}
         <div className="grade-barra">
           <label className="grade-opcao">Ordenar
             <select value={escala.ordenacao || 'escala'} onChange={(e) => salvarEscala({ ordenacao: e.target.value })}>
@@ -239,11 +341,14 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
                     return (
                       <td
                         key={d.iso}
-                        className={`${alertasPorCelula.has(`${t.id}|${d.iso}`) ? 'com-alerta' : ''}${d.semana === 0 || d.semana === 6 ? ' fds' : ''}${notas.porCelula[`${t.id}|${d.iso}`] ? ' com-nota' : ''}`}
+                        data-tid={t.id}
+                        data-iso={d.iso}
+                        className={`${arraste?.tid === t.id && arraste.alvo === d.iso ? 'alvo-arraste ' : ''}${(arraste?.tid === t.id && arraste.iso === d.iso) || (origemMover?.tid === t.id && origemMover.iso === d.iso) ? 'origem-arraste ' : ''}${rascunho && JSON.stringify(cel) !== JSON.stringify(escalaSalva.celulas[t.id]?.[d.iso]) ? 'alterada ' : ''}${alertasPorCelula.has(`${t.id}|${d.iso}`) ? 'com-alerta' : ''}${d.semana === 0 || d.semana === 6 ? ' fds' : ''}${notas.porCelula[`${t.id}|${d.iso}`] ? ' com-nota' : ''}`}
                         title={[mesInteiro && tipo ? tipo.rotulo : '', escala.notasCel?.[t.id]?.[d.iso]].filter(Boolean).join(' · ') || undefined}
                         style={cel && cel.tipo !== 'TRABALHO' ? { background: tipo.cor, color: tipo.texto } : undefined}
                       >
-                        <button onClick={() => aplicar(t, d.iso)} aria-label={`${t.nome}, dia ${d.dia}: ${tipo?.rotulo || 'vazio'}. ${pincel === 'NOTA' ? 'Anotar' : `Aplicar ${TIPOS[pincel].rotulo}`}`}>
+                        <button onClick={() => aplicar(t, d.iso)} onPointerDown={(e) => iniciarArraste(e, t, d.iso, tipo?.rotulo || '')}
+                          aria-label={`${t.nome}, dia ${d.dia}: ${tipo?.rotulo || 'vazio'}. ${pincel === 'NOTA' ? 'Anotar' : pincel === 'MOVER' ? (origemMover ? 'Mover para este dia' : 'Escolher para mover') : `Aplicar ${TIPOS[pincel].rotulo}`}`}>
                           {linhas.map((l, i) => <span key={i}>{l}</span>)}
                         </button>
                       </td>

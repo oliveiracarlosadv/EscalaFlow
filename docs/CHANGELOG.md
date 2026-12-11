@@ -4,6 +4,19 @@
 
 Alterações relevantes do EscalaFlow. Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.8.0] - 2026-12-11
+
+### Adicionado
+
+- **Arrastar folga** para outro dia no editor (mouse) e modo **⇄ MOVER** (toque); alterações em rascunho com **Salvar escala** e **Descartar**.
+- **Importação de trabalhadores** por planilha (.xlsx/.csv), com modelo, reconhecimento de colunas de planilhas próprias, conferência linha a linha, criação de setores e atualização por nome.
+- **Seleção** de trabalhadores com **Excluir marcados** e **Excluir todos**.
+- Validação **Cobertura 24h** para setores com 12x36 diurno e noturno.
+
+### Alterado
+
+- 12x36: ciclos coincidentes no mesmo setor são alternados para não deixar dia descoberto; o ciclo segue nos dias em que a empresa fecha.
+
 ## [0.7.0] - 2026-12-11
 
 ### Adicionado

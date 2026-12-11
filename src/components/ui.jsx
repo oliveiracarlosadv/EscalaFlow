@@ -46,7 +46,7 @@ export function Campo({ rotulo, dica, children, largo }) {
   );
 }
 
-export function Modal({ titulo, aberto, aoFechar, children, rodape }) {
+export function Modal({ titulo, aberto, aoFechar, children, rodape, largo }) {
   useEffect(() => {
     if (!aberto) return undefined;
     const esc = (e) => e.key === 'Escape' && aoFechar();
@@ -56,7 +56,7 @@ export function Modal({ titulo, aberto, aoFechar, children, rodape }) {
   if (!aberto) return null;
   return (
     <div className="modal-fundo" onClick={aoFechar}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label={titulo} onClick={(e) => e.stopPropagation()}>
+      <div className={`modal${largo ? ' modal-largo' : ''}`} role="dialog" aria-modal="true" aria-label={titulo} onClick={(e) => e.stopPropagation()}>
         <div className="modal-topo">
           <h2>{titulo}</h2>
           <button className="btn-icone" onClick={aoFechar} aria-label="Fechar"><Icone nome="fechar" /></button>

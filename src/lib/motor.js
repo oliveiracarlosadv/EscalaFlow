@@ -15,8 +15,8 @@ function diffDias(a, b) {
 export function celulaPadrao(trab, dia, feriados, opcoes) {
   const trabalho = { tipo: 'TRABALHO', entrada: trab.entrada, saida: trab.saida };
 
-  // Dia em que a empresa não funciona: ninguém trabalha.
-  if (opcoes.funcionamento && !opcoes.funcionamento.includes(dia.semana)) return { tipo: 'FOLGA', fechado: true };
+  // 12x36 é um ciclo contínuo (vigias, portaria, plantões): segue mesmo nos dias em que a empresa fecha.
+  if (trab.regime !== '12x36' && opcoes.funcionamento && !opcoes.funcionamento.includes(dia.semana)) return { tipo: 'FOLGA', fechado: true };
 
   if (trab.regime === '12x36') {
     // Alterna trabalho/descanso a partir da data de início do ciclo.
@@ -42,8 +42,11 @@ export function gerarEscala(escala, trabalhadores, opcoes = {}) {
   const dias = diasDoMes(escala.ano, escala.mes);
   const feriados = feriadosNacionais(escala.ano);
   const celulas = {};
+  const ciclos = ciclos12x36(trabalhadores, dias);
+  if (opcoes.ajustes) opcoes.ajustes.push(...ciclos.ajustes);
 
-  for (const t of trabalhadores) {
+  for (const t0 of trabalhadores) {
+    const t = ciclos.inicio[t0.id] ? { ...t0, inicioCiclo: ciclos.inicio[t0.id] } : t0;
     const anteriores = escala.celulas?.[t.id] || {};
     const linha = {};
     for (const dia of dias) {
@@ -58,6 +61,41 @@ export function gerarEscala(escala, trabalhadores, opcoes = {}) {
   }
   distribuirFolgasAutomaticas(celulas, trabalhadores.filter(folgaAutomatica), dias);
   return celulas;
+}
+
+/**
+ * 12x36 sem dia descoberto: em cada setor, se os ciclos dos trabalhadores 12x36 coincidem
+ * (todos trabalham nos mesmos dias e folgam juntos), alterna os ciclos para que todo dia
+ * tenha alguém. Ordena por horário de entrada (diurno e noturno) e alterna dia sim, dia não,
+ * de modo que, com 2 diurnos e 2 noturnos, há cobertura 24h; com 1 diurno e 1 noturno, todo dia
+ * tem um deles. Devolve { inicio: {id: novaData}, ajustes: [{ id, nome, inicioCiclo }] }.
+ */
+export function ciclos12x36(trabalhadores, dias) {
+  const inicio = {};
+  const ajustes = [];
+  const primeiro = dias[0].iso;
+  const fase = (t) => (((diffDias(primeiro, t.inicioCiclo || primeiro) % 2) + 2) % 2); // 0 = trabalha no dia 1
+  const grupos = {};
+  trabalhadores.filter((t) => t.regime === '12x36' && t.ativo !== false).forEach((t) => {
+    (grupos[t.setorId || 'sem'] ||= []).push(t);
+  });
+  for (const grupo of Object.values(grupos)) {
+    if (grupo.length < 2) continue;
+    const porTurno = {};
+    grupo.forEach((t) => { (porTurno[t.entrada] ||= []).push(t); });
+    const descobre = new Set(grupo.map(fase)).size < 2
+      || Object.values(porTurno).some((tt) => tt.length >= 2 && new Set(tt.map(fase)).size < 2);
+    if (!descobre) continue;
+    const ordem = [...grupo].sort((a, b) => (a.entrada || '').localeCompare(b.entrada || '') || grupo.indexOf(a) - grupo.indexOf(b));
+    ordem.forEach((t, k) => {
+      const desejada = k % 2;
+      if (fase(t) === desejada) return;
+      const data = desejada === 0 ? dias[0].iso : dias[1].iso;
+      inicio[t.id] = data;
+      ajustes.push({ id: t.id, nome: t.nome, inicioCiclo: data });
+    });
+  }
+  return { inicio, ajustes };
 }
 
 /** Sem nenhum dia de folga marcado (fora do 12x36), o sistema escolhe as folgas. */

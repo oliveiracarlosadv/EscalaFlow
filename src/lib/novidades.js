@@ -2,6 +2,16 @@
 // Ao lançar uma versão: atualize "version" no package.json e acrescente a entrada aqui (no topo).
 export const NOVIDADES = [
   {
+    versao: '0.8.0',
+    data: '2026-12-11',
+    itens: [
+      'Editor da escala: arraste a folga (ou qualquer dia) para o dia desejado da mesma linha, ou use o botão "⇄ MOVER" no celular. As mudanças ficam marcadas até você tocar em "Salvar escala" (ou "Descartar").',
+      'Importar trabalhadores de planilha: no painel da empresa, "Importar planilha". Baixe o modelo ou use a planilha que a empresa já tem (.xlsx ou .csv). Você confere tudo antes de gravar.',
+      'Lista de trabalhadores com caixas para marcar, "Excluir marcados" e "Excluir todos".',
+      '12x36: o gerador alterna os ciclos para não deixar dia sem ninguém (um vigia seguido do outro), e o 12x36 segue mesmo nos dias em que a empresa fecha. A validação avisa os turnos sem cobertura: 24h contínuas no 12x36 exigem 4 trabalhadores.',
+    ],
+  },
+  {
     versao: '0.7.0',
     data: '2026-12-11',
     itens: [

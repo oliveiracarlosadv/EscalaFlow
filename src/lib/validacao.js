@@ -116,5 +116,37 @@ export function validarEscala(escala, trabalhadores) {
         `Em período de amamentação até ${formatBr(t.amamentacaoAte)}: garanta 2 descansos especiais de 30 minutos por jornada, além do intervalo comum (art. 396 da CLT).`);
     }
   }
+  alertas.push(...coberturaContinua(escala, trabalhadores, dias));
+  return alertas;
+}
+
+/** Diurno: entrada entre 05:00 e 16:59; noturno: demais. */
+const ehNoturno = (entrada) => { const h = Number(String(entrada || '').slice(0, 2)); return h >= 17 || h < 5; };
+
+/**
+ * Cobertura 12x36: num setor com trabalhadores 12x36 diurnos e noturnos (cobertura 24h),
+ * avisa os turnos em que ninguém está escalado.
+ */
+export function coberturaContinua(escala, trabalhadores, dias = diasDoMes(escala.ano, escala.mes)) {
+  const alertas = [];
+  const grupos = {};
+  trabalhadores.filter((t) => t.regime === '12x36' && t.ativo !== false).forEach((t) => { (grupos[t.setorId || 'sem'] ||= []).push(t); });
+  for (const grupo of Object.values(grupos)) {
+    const turnos = { diurno: grupo.filter((t) => !ehNoturno(t.entrada)), noturno: grupo.filter((t) => ehNoturno(t.entrada)) };
+    if (grupo.length < 2 || !turnos.diurno.length || !turnos.noturno.length) continue;
+    for (const [nome, membros] of Object.entries(turnos)) {
+      const vazios = dias.filter((d) => !grupo.some((t) => {
+        const c = escala.celulas?.[t.id]?.[d.iso];
+        return c?.tipo === 'TRABALHO' && ehNoturno(c.entrada) === (nome === 'noturno');
+      }));
+      if (!vazios.length) continue;
+      const ref = membros[0];
+      const lista = vazios.slice(0, 6).map((d) => String(d.dia).padStart(2, '0')).join(', ') + (vazios.length > 6 ? '…' : '');
+      alertas.push({
+        trabalhadorId: ref.id, nome: ref.nome, nivel: 'aviso', regra: 'Cobertura 24h',
+        mensagem: `Turno ${nome} sem ninguém em ${vazios.length} dia(s) (${lista}). No 12x36, a cobertura contínua (24h) exige 4 trabalhadores: 2 diurnos e 2 noturnos. Com ${grupo.length}, um turno a cada 2 dias fica descoberto.`,
+      });
+    }
+  }
   return alertas;
 }

@@ -39,6 +39,16 @@ export function setoresDaEscala(estado, escala) {
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
+/** Grava no cadastro os ciclos 12x36 ajustados pelo gerador (para os próximos meses seguirem iguais). */
+export function aplicarAjustesCiclo(s, ajustes) {
+  if (!ajustes?.length) return s.trabalhadores;
+  const mapa = Object.fromEntries(ajustes.map((a) => [a.id, a.inicioCiclo]));
+  return s.trabalhadores.map((t) => (mapa[t.id] ? { ...t, inicioCiclo: mapa[t.id] } : t));
+}
+export const textoAjustesCiclo = (ajustes) => (ajustes?.length
+  ? ` Ciclos 12x36 alternados para não deixar dia descoberto: ${ajustes.map((a) => a.nome.split(' ')[0]).join(', ')}.`
+  : '');
+
 export function nomeSetor(estado, setorId) {
   return setorId ? estado.setores.find((s) => s.id === setorId)?.nome || 'Setor removido' : 'Todos os setores';
 }
@@ -122,10 +132,11 @@ export default function Escalas({ estado, atualizar, empresa: empresaAtiva, setA
       trabalhadorIds: trabalhadores.map((t) => t.id),
       celulas: {},
     };
-    escala.celulas = gerarEscala(escala, trabalhadores, { marcarFeriados: nova.marcarFeriados, funcionamento: empresa.diasFuncionamento });
-    atualizar((s) => ({ escalas: [...s.escalas, escala] }));
+    const ajustes = [];
+    escala.celulas = gerarEscala(escala, trabalhadores, { marcarFeriados: nova.marcarFeriados, funcionamento: empresa.diasFuncionamento, ajustes });
+    atualizar((s) => ({ escalas: [...s.escalas, escala], trabalhadores: aplicarAjustesCiclo(s, ajustes) }));
     setNova(null);
-    setAviso(`Escala ${escala.numero} criada.`);
+    setAviso(`Escala ${escala.numero} criada.${textoAjustesCiclo(ajustes)}`);
     ir(`escalas/${escala.id}`);
   };
 
@@ -138,9 +149,10 @@ export default function Escalas({ estado, atualizar, empresa: empresaAtiva, setA
     const prox = e.mes === 12 ? { mes: 1, ano: e.ano + 1 } : { mes: e.mes + 1, ano: e.ano };
     const trabalhadores = trabalhadoresDaEscala(estado, e).filter((t) => t.ativo);
     const copia = { ...e, ...prox, id: uid(), numero: proximoNumeroEscala(estado.escalas, empresa.id, prox.ano, prox.mes), criadaEm: hojeIso(), trabalhadorIds: trabalhadores.map((t) => t.id), celulas: {} };
-    copia.celulas = gerarEscala(copia, trabalhadores, { funcionamento: empresa.diasFuncionamento });
-    atualizar((s) => ({ escalas: [...s.escalas, copia] }));
-    setAviso(`Escala ${copia.numero} criada para ${MESES[prox.mes - 1]}/${prox.ano}.`);
+    const ajustes = [];
+    copia.celulas = gerarEscala(copia, trabalhadores, { funcionamento: empresa.diasFuncionamento, ajustes });
+    atualizar((s) => ({ escalas: [...s.escalas, copia], trabalhadores: aplicarAjustesCiclo(s, ajustes) }));
+    setAviso(`Escala ${copia.numero} criada para ${MESES[prox.mes - 1]}/${prox.ano}.${textoAjustesCiclo(ajustes)}`);
   };
 
   return (

@@ -5,6 +5,7 @@ import { REGIMES } from '../lib/codes.js';
 import { DIAS_SEMANA, duracao, hojeIso } from '../lib/dates.js';
 import { folgaAutomatica, folgasPorSemana } from '../lib/motor.js';
 import { Campo, Icone, Modal, Vazio } from '../components/ui.jsx';
+import ImportarTrabalhadores from '../components/ImportarTrabalhadores.jsx';
 
 const ORDEM_SEMANA = [1, 2, 3, 4, 5, 6, 0];
 
@@ -30,6 +31,8 @@ export default function Equipe({ estado, atualizar, empresa, setAviso, embutido 
   const [erro, setErro] = useState('');
   const [filtro, setFiltro] = useState('');
   const [busca, setBusca] = useState('');
+  const [importando, setImportando] = useState(false);
+  const [marcados, setMarcados] = useState(() => new Set());
 
   const setores = estado.setores.filter((s) => s.empresaId === empresa?.id);
   const lista = useMemo(() => estado.trabalhadores
@@ -69,6 +72,39 @@ export default function Equipe({ estado, atualizar, empresa, setAviso, embutido 
     return undefined;
   };
 
+  const removerVarios = (ids) => {
+    const set = new Set(ids);
+    atualizar((s) => ({
+      trabalhadores: s.trabalhadores.filter((x) => !set.has(x.id)),
+      escalas: s.escalas.map((e) => {
+        const celulas = { ...(e.celulas || {}) };
+        ids.forEach((id) => delete celulas[id]);
+        return { ...e, trabalhadorIds: (e.trabalhadorIds || []).filter((id) => !set.has(id)), celulas };
+      }),
+    }));
+    setMarcados(new Set());
+  };
+  const alternarMarcado = (id) => setMarcados((m) => { const n = new Set(m); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const todosMarcados = lista.length > 0 && lista.every((t) => marcados.has(t.id));
+  const marcarTodos = () => setMarcados(todosMarcados ? new Set() : new Set(lista.map((t) => t.id)));
+  const marcadosVisiveis = lista.filter((t) => marcados.has(t.id));
+  const excluirMarcados = () => {
+    const n = marcadosVisiveis.length;
+    if (!n) return;
+    const nomes = marcadosVisiveis.slice(0, 5).map((t) => t.nome).join(', ') + (n > 5 ? ` e mais ${n - 5}` : '');
+    if (!window.confirm(`Excluir ${n} trabalhador(es)? ${nomes}.\n\nEles serão removidos também das escalas. Esta ação não pode ser desfeita (faça um backup antes, se quiser).`)) return;
+    removerVarios(marcadosVisiveis.map((t) => t.id));
+    setAviso(`${n} trabalhador(es) excluído(s).`);
+  };
+  const excluirTodos = () => {
+    const todos = estado.trabalhadores.filter((t) => t.empresaId === empresa.id);
+    if (!todos.length) return;
+    const resp = window.prompt(`Excluir TODOS os ${todos.length} trabalhadores de ${empresa.nomeFantasia}? Eles serão removidos também das escalas e isto não pode ser desfeito.\n\nPara confirmar, digite EXCLUIR:`);
+    if ((resp || '').trim().toUpperCase() !== 'EXCLUIR') return;
+    removerVarios(todos.map((t) => t.id));
+    setAviso(`${todos.length} trabalhador(es) excluído(s).`);
+  };
+
   const excluir = (t) => {
     if (!window.confirm(`Excluir ${t.nome}? Ele será removido também das escalas.`)) return;
     atualizar((s) => ({
@@ -84,9 +120,14 @@ export default function Equipe({ estado, atualizar, empresa, setAviso, embutido 
           {embutido ? <h2>Trabalhadores ({estado.trabalhadores.filter((t) => t.empresaId === empresa.id).length})</h2> : <h1>Trabalhadores</h1>}
           <p className="sub">{embutido ? 'Cadastro, função, setor e jornada.' : `${empresa.nomeFantasia}: cadastro, função, setor e jornada.`}</p>
         </div>
-        <button className="btn btn-primario" onClick={() => { setErro(''); setEdicao(novoTrabalhador(empresa.id, filtro && filtro !== 'sem' ? filtro : null)); }}>
-          <Icone nome="mais2" /> Inserir trabalhador
-        </button>
+        <div className="acoes-equipe">
+          <button className="btn btn-sec" onClick={() => setImportando(true)}>
+            <Icone nome="pasta" /> Importar planilha
+          </button>
+          <button className="btn btn-primario" onClick={() => { setErro(''); setEdicao(novoTrabalhador(empresa.id, filtro && filtro !== 'sem' ? filtro : null)); }}>
+            <Icone nome="mais2" /> Inserir trabalhador
+          </button>
+        </div>
       </div>
 
       <div className="filtros">
@@ -101,9 +142,17 @@ export default function Equipe({ estado, atualizar, empresa, setAviso, embutido 
       {lista.length === 0 ? (
         <Vazio titulo="Nenhum trabalhador encontrado" texto="Cadastre os trabalhadores com nome completo, função e jornada." />
       ) : (
+        <>
+        <div className="barra-selecao">
+          <label className="check"><input type="checkbox" checked={todosMarcados} onChange={marcarTodos} /> Marcar todos{busca || filtro ? ' (da lista filtrada)' : ''}</label>
+          <span className="sub">{marcadosVisiveis.length ? `${marcadosVisiveis.length} marcado(s)` : 'Marque para excluir vários de uma vez'}</span>
+          <button className="btn btn-sec btn-peq perigo" onClick={excluirMarcados} disabled={!marcadosVisiveis.length}><Icone nome="lixo" tamanho={16} /> Excluir marcados</button>
+          <button className="btn btn-sec btn-peq perigo" onClick={excluirTodos}><Icone nome="lixo" tamanho={16} /> Excluir todos</button>
+        </div>
         <ul className="lista-trab">
           {lista.map((t) => (
-            <li key={t.id} className={t.ativo ? '' : 'inativo'}>
+            <li key={t.id} className={`${t.ativo ? '' : 'inativo'}${marcados.has(t.id) ? ' marcado' : ''}`}>
+              <input type="checkbox" className="marca-trab" checked={marcados.has(t.id)} onChange={() => alternarMarcado(t.id)} aria-label={`Marcar ${t.nome}`} />
               <div className="trab-info">
                 <strong>{t.nome}</strong>
                 <span>{t.funcao}{t.setorId ? ` · ${setores.find((s) => s.id === t.setorId)?.nome || ''}` : ''}{t.ativo ? '' : ' · inativo'}</span>
@@ -116,7 +165,10 @@ export default function Equipe({ estado, atualizar, empresa, setAviso, embutido 
             </li>
           ))}
         </ul>
+        </>
       )}
+
+      <ImportarTrabalhadores aberto={importando} aoFechar={() => setImportando(false)} estado={estado} atualizar={atualizar} empresa={empresa} setAviso={setAviso} />
 
       <Modal
         titulo={estado.trabalhadores.some((x) => x.id === edicao?.id) ? 'Editar trabalhador' : 'Inserir trabalhador'}

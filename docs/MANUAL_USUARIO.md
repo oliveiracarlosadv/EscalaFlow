@@ -130,6 +130,29 @@ Os trabalhadores ficam **dentro da empresa** (não há mais o item Trabalhadores
 
 Cada pessoa da lista tem os botões **Editar** e **Excluir**.
 
+**Excluir vários:** marque as caixas ao lado dos nomes (ou **Marcar todos**) e toque em **Excluir marcados**. **Excluir todos** apaga todos os trabalhadores da empresa e pede que você digite EXCLUIR para confirmar. As exclusões não podem ser desfeitas: faça um backup antes.
+
+### Importar trabalhadores de planilha
+
+Para não cadastrar um por um:
+
+1. No painel da empresa, toque em **Importar planilha**.
+2. Toque em **Baixar planilha modelo** e preencha uma pessoa por linha (a aba **Instruções** explica cada coluna). Se a empresa já tem uma planilha, use-a: basta ter uma coluna de nome. O EscalaFlow reconhece títulos como Nome, Funcionário, Colaborador, Cargo, Função, Setor, Departamento, Escala, Entrada, Saída, Intervalo, Folga e Sexo.
+3. Toque em **Escolher planilha** (.xlsx ou .csv). Arquivos .xls e .ods devem ser salvos antes como .xlsx.
+4. Confira a tabela: cada linha aparece como **Novo**, **Atualizar** (já existe alguém com o mesmo nome), **Ignorar** ou **Erro** (por exemplo, nome sem sobrenome ou horário inválido). Linhas com erro não são importadas.
+5. Toque em **Importar**. Setores que não existem são criados.
+
+| Coluna | Se ficar vazia |
+|---|---|
+| Função | "Não informada" |
+| Regime | 5x2 |
+| Entrada, saída, intervalo | Padrão do regime |
+| Dias de folga | Folga automática |
+| Início do ciclo 12x36 | Data da importação |
+| Situação | Ativo |
+
+![Importar trabalhadores](images/tela-importar-trabalhadores.jpg)
+
 ![Cadastro de trabalhador](images/tela-novo-trabalhador.jpg)
 
 A lista mostra o resumo da jornada de cada pessoa e permite buscar por nome ou função e filtrar por setor.
@@ -263,6 +286,17 @@ Doze horas de trabalho seguidas de 36 horas de descanso.
 1. Escolha o regime **12x36**. O sistema sugere 07:00 às 19:00.
 2. Informe o **primeiro dia de trabalho do ciclo**. A partir dessa data o sistema alterna um dia de trabalho e um de descanso, inclusive entre meses.
 3. Feriados não são marcados automaticamente para quem está em 12x36, pois o art. 59-A da CLT considera compensados os feriados trabalhados nesse regime.
+4. O 12x36 segue o ciclo mesmo nos dias em que a empresa está fechada (vigias e portaria guardam a empresa fechada).
+
+**Cobertura sem dia descoberto.** Quando há dois ou mais trabalhadores 12x36 no mesmo setor e os ciclos coincidem (todos folgam nos mesmos dias), o gerador alterna os ciclos, um seguido do outro, e grava o novo primeiro dia do ciclo no cadastro. O aviso aparece ao montar a escala.
+
+| Trabalhadores 12x36 | Resultado |
+|---|---|
+| 2 (1 diurno e 1 noturno) | Todo dia tem um deles; os turnos se alternam |
+| 3 (ex.: 2 diurnos e 1 noturno) | Dia e noite, depois dia; um turno de 12h a cada 2 dias fica descoberto |
+| 4 (2 diurnos e 2 noturnos) | Cobertura contínua, 24h todos os dias |
+
+A conta é fixa: cada pessoa trabalha 12h a cada 48h, então a cobertura de 24h exige 4 pessoas. A validação avisa, em **Cobertura 24h**, os turnos sem ninguém.
 
 [← Anterior](#capítulo-12-jornada-de-seis-horas) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-14-jornadas-personalizadas)
 
@@ -330,6 +364,10 @@ Acima da grade ficam as opções de exibição:
 ![Grade no modo Mês inteiro](images/tela-grade-mes-inteiro.jpg)
 
 **Exportar por setor:** em **Visualizar e exportar** (ou no **Relatório**), escolha **Setor: …**. O PDF e as planilhas saem só com aquele setor, com o nome do setor no cabeçalho e no arquivo, gravados na subpasta do setor.
+
+**Arrastar a folga para outro dia**
+
+No computador, segure a célula (por exemplo, a FOLGA) e arraste até o dia desejado na mesma linha: os dois dias trocam de lugar. No celular, escolha **⇄ MOVER**, toque na folga e depois no dia. As células alteradas ficam com borda laranja e aparece a barra **alterações não salvas**: toque em **Salvar escala** para gravar ou **Descartar** para voltar. Se você sair do editor sem salvar, as alterações são salvas automaticamente para não se perderem.
 
 **Aplicar códigos**
 
