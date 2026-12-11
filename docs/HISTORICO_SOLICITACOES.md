@@ -39,6 +39,8 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 | 29 | [Tela branca no Assistente de IA](#29-tela-branca-no-assistente-de-ia) | Corrigida |
 | 30 | [Dias da semana no PDF](#30-dias-da-semana-no-pdf) | Corrigida |
 | 31 | [Dias de funcionamento, Ver escalas e Editar](#31-dias-de-funcionamento-ver-escalas-e-editar) | Concluída |
+| 32 | [Botão 12x36 e lançamento automático](#32-botão-12x36-e-lançamento-automático) | Concluída |
+| 33 | [Um fim de semana de folga por mês](#33-um-fim-de-semana-de-folga-por-mês) | Concluída |
 
 ---
 
@@ -266,6 +268,18 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 **Pedidos:** "quando clicar no nome da empresa que for pra tela de trabalhadores, ter botão de ir pra escalas"; "no cadastro da empresa, tem que informar com botão quais dias da semana a empresa funciona, com box para marcar todos os dias da semana"; "na rotina escala, o gestor tem que ter a opção de editar a escala".
 
 **Executado:** botão "Ver escalas" no painel da empresa; caixas de dias de funcionamento com "Todos os dias" (nos dias fechados ninguém é escalado; testado com a empresa fechada aos domingos); botão "Editar" em cada escala da lista.
+
+## 32. Botão 12x36 e lançamento automático
+
+**Pedidos:** "quando não for marcado a escala do trabalhador, ele será lançado automático pelo sistema"; "tem que ter um botão escala 12x36 no cadastro do trabalhador".
+
+**Executado:** regime de jornada em botões (5x2, 6x1, 6 horas, 12x36, Personalizada). Trabalhador novo começa com a folga "Automática", lançada pelo sistema ao gerar a escala.
+
+## 33. Um fim de semana de folga por mês
+
+**Pedido:** "o sistema tem que prever que, pelo menos um fim de semana por mês, o trabalhador tem que folgar sábado e domingo".
+
+**Executado:** a folga automática reserva um sábado e domingo de folga por mês para cada trabalhador, escalonando os fins de semana entre as pessoas. A validação avisa quem ficar sem (exceto 12x36). Testado em 6 meses, com e sem funcionamento aos domingos: todos com fim de semana, sem 7 dias seguidos e sem alertas.
 
 ---
 

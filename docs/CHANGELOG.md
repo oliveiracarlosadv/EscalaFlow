@@ -4,6 +4,17 @@
 
 Alterações relevantes do EscalaFlow. Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.5.1] - 2026-12-11
+
+### Adicionado
+
+- Regime de jornada em botões no cadastro do trabalhador (com 12x36 em destaque).
+- Folga automática reserva **um fim de semana completo de folga por mês** para cada trabalhador, escalonado entre as pessoas; a validação avisa quem ficar sem (exceto 12x36).
+
+### Alterado
+
+- Trabalhador novo começa com a folga em "Automática"; trocar de regime mantém a folga automática.
+
 ## [0.5.0] - 2026-12-11
 
 ### Adicionado

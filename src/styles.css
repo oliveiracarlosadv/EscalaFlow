@@ -440,3 +440,9 @@ input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px 
 .caixa-dia input { width: 18px; height: 18px; accent-color: var(--verde); margin: 0; }
 .caixa-dia.ativo { border-color: var(--verde); background: #F0FDFA; }
 .caixa-todos { font-weight: bold; background: #F8FAFC; }
+.botoes-regime { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.botao-regime { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border: 1px solid var(--borda); border-radius: 10px; background: var(--superficie); font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.botao-regime strong { font-size: 1rem; }
+.botao-regime small { color: var(--suave); font-size: .75rem; }
+.botao-regime.ativo { border-color: var(--verde); background: #F0FDFA; box-shadow: 0 0 0 1px var(--verde) inset; }
+.botao-regime.ativo strong { color: var(--verde); }

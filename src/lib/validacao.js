@@ -101,6 +101,15 @@ export function validarEscala(escala, trabalhadores) {
       anterior = { dia, cel };
     });
 
+    // 7. Ao menos um fim de semana completo (sábado e domingo) de folga no mês (regra da empresa).
+    if (t.regime !== '12x36') {
+      const fds = dias.filter((d, i) => d.semana === 6 && dias[i + 1]?.semana === 0);
+      const livre = (iso) => linha[iso] && linha[iso].tipo !== 'TRABALHO';
+      if (fds.length && !fds.some((d) => { const dom = dias[dias.indexOf(d) + 1]; return livre(d.iso) && livre(dom.iso); })) {
+        add('aviso', 'Fim de semana', 'Nenhum fim de semana completo (sábado e domingo) de folga no mês. Previsto: ao menos um por mês.');
+      }
+    }
+
     // 6. Amamentação: dois descansos especiais de 30 min por jornada até o filho completar 6 meses (art. 396 da CLT).
     if (mulher && t.amamentacaoAte && t.amamentacaoAte >= dias[0].iso) {
       add('aviso', 'Amamentação',

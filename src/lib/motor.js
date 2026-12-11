@@ -91,7 +91,9 @@ export function folgasPorSemana(t) {
  *  4. rodízio de domingos obrigatório: mulheres folgam ao menos um domingo a cada
  *     2 semanas (art. 386 da CLT) e os demais a cada 3 semanas (Lei 10.101/2000);
  *     os domingos de folga são escalonados entre as pessoas;
- *  5. no 5x2, as duas folgas preferencialmente juntas.
+ *  5. no 5x2, as duas folgas preferencialmente juntas;
+ *  6. ao menos um fim de semana completo (sábado e domingo) de folga no mês,
+ *     escalonado entre as pessoas para não esvaziar o mesmo fim de semana.
  */
 export function distribuirFolgasAutomaticas(celulas, autos, dias) {
   if (!autos.length) return;
@@ -104,8 +106,27 @@ export function distribuirFolgasAutomaticas(celulas, autos, dias) {
     semanas[semanas.length - 1].push(i);
   });
 
+  // Fins de semana completos do mês (sábado e domingo dentro do mês).
+  const finsDeSemana = [];
+  dias.forEach((d, i) => { if (d.semana === 6 && dias[i + 1]?.semana === 0) finsDeSemana.push([i, i + 1]); });
+
   autos.forEach((t, ordem) => {
     const linha = celulas[t.id];
+    // 6. Fim de semana completo de folga: se ainda não houver, reserva um.
+    const temFimDeSemana = finsDeSemana.some(([s, d]) => linha[dias[s].iso].tipo !== 'TRABALHO' && linha[dias[d].iso].tipo !== 'TRABALHO');
+    if (!temFimDeSemana && finsDeSemana.length) {
+      // Escalona entre as pessoas e, no empate, escolhe o fim de semana com menos ausentes.
+      const n = finsDeSemana.length;
+      const ordemFds = finsDeSemana.map((_, k) => (k + ordem) % n);
+      const custo = (k) => ausentes[finsDeSemana[k][0]] + ausentes[finsDeSemana[k][1]];
+      const k = ordemFds.reduce((a, b) => (custo(b) < custo(a) ? b : a), ordemFds[0]);
+      for (const i of finsDeSemana[k]) {
+        if (linha[dias[i].iso].tipo === 'TRABALHO') {
+          linha[dias[i].iso] = { tipo: 'FOLGA', auto: true };
+          ausentes[i] += 1;
+        }
+      }
+    }
     const porSemana = folgasPorSemana(t);
     const descansa = (i) => linha[dias[i].iso].tipo !== 'TRABALHO';
     const intervalo = intervaloDomingo(t);

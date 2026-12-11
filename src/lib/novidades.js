@@ -2,6 +2,15 @@
 // Ao lançar uma versão: atualize "version" no package.json e acrescente a entrada aqui (no topo).
 export const NOVIDADES = [
   {
+    versao: '0.5.1',
+    data: '2026-12-11',
+    itens: [
+      'Regime de jornada em botões no cadastro do trabalhador: 5x2, 6x1, 6 horas, 12x36 e Personalizada.',
+      'Trabalhador novo já vem com folga "Automática": sem dia marcado, o sistema lança as folgas ao gerar a escala.',
+      'Fim de semana garantido: na folga automática, cada trabalhador tem ao menos um sábado e domingo de folga no mês. A validação avisa quem ficar sem.',
+    ],
+  },
+  {
     versao: '0.5.0',
     data: '2026-12-11',
     itens: [

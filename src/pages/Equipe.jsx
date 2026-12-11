@@ -20,7 +20,8 @@ function novoTrabalhador(empresaId, setorId) {
   const r = REGIMES['5x2'];
   return {
     id: uid(), empresaId, nome: '', funcao: '', setorId: setorId || null, regime: '5x2',
-    entrada: r.entrada, saida: r.saida, intervalo: r.intervalo, folgas: [...r.folgasPadrao], inicioCiclo: hojeIso(), ativo: true,
+    // Sem dia de folga marcado: o sistema lança as folgas automaticamente ao gerar a escala.
+    entrada: r.entrada, saida: r.saida, intervalo: r.intervalo, folgas: [], inicioCiclo: hojeIso(), ativo: true,
   };
 }
 
@@ -43,7 +44,9 @@ export default function Equipe({ estado, atualizar, empresa, setAviso, embutido 
 
   const mudarRegime = (regime) => {
     const r = REGIMES[regime];
-    setEdicao({ ...edicao, regime, entrada: r.entrada, saida: r.saida, intervalo: r.intervalo, folgas: [...r.folgasPadrao] });
+    // Folga automática continua automática ao trocar de regime.
+    const folgas = edicao.folgas.length ? [...r.folgasPadrao] : [];
+    setEdicao({ ...edicao, regime, entrada: r.entrada, saida: r.saida, intervalo: r.intervalo, folgas, inicioCiclo: edicao.inicioCiclo || hojeIso() });
   };
 
   const alternarFolga = (d) => {
@@ -147,11 +150,19 @@ export default function Equipe({ estado, atualizar, empresa, setAviso, embutido 
                 {setores.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}
               </select>
             </Campo>
-            <Campo rotulo="Regime de jornada" largo dica={REGIMES[edicao.regime].descricao}>
-              <select value={edicao.regime} onChange={(e) => mudarRegime(e.target.value)}>
-                {Object.entries(REGIMES).map(([k, r]) => <option key={k} value={k}>{r.nome}</option>)}
-              </select>
-            </Campo>
+            <div className="campo campo-largo">
+              <span className="campo-rotulo">Regime de jornada (escala)</span>
+              <div className="botoes-regime" role="radiogroup" aria-label="Regime de jornada">
+                {Object.entries(REGIMES).map(([k, r]) => (
+                  <button type="button" key={k} role="radio" aria-checked={edicao.regime === k}
+                    className={`botao-regime${edicao.regime === k ? ' ativo' : ''}`} onClick={() => mudarRegime(k)}>
+                    <strong>{r.nome === 'Jornada de 6 horas' ? '6 horas' : r.nome}</strong>
+                    <small>{k === '12x36' ? '12h trabalho / 36h descanso' : k === '5x2' ? '5 dias / 2 folgas' : k === '6x1' ? '6 dias / 1 folga' : k === '6h' ? '36h semanais' : 'livre'}</small>
+                  </button>
+                ))}
+              </div>
+              <span className="campo-dica">{REGIMES[edicao.regime].descricao}</span>
+            </div>
             <Campo rotulo="Entrada *"><input type="time" value={edicao.entrada} onChange={(e) => setEdicao({ ...edicao, entrada: e.target.value })} /></Campo>
             <Campo rotulo="Saída *"><input type="time" value={edicao.saida} onChange={(e) => setEdicao({ ...edicao, saida: e.target.value })} /></Campo>
             <Campo rotulo="Intervalo (minutos)" dica="Descontado do cálculo das horas trabalhadas.">

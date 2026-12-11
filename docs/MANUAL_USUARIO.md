@@ -153,7 +153,7 @@ No cadastro do trabalhador:
 
 | Campo | Função |
 |---|---|
-| Regime de jornada | 5x2, 6x1, Jornada de 6 horas, 12x36 ou Personalizada. Ao trocar, o sistema sugere horários e folgas |
+| Regime de jornada | Botões 5x2, 6x1, 6 horas, 12x36 e Personalizada. Ao trocar, o sistema sugere os horários |
 | Entrada e Saída | Horário padrão do trabalhador. Saída menor que a entrada indica jornada que vira a noite |
 | Intervalo (minutos) | Descontado do cálculo das horas trabalhadas na validação |
 | Sexo | Feminino aplica as regras do trabalho da mulher (CLT, arts. 372 a 401) |
@@ -168,7 +168,10 @@ No cadastro do trabalhador:
 2. a quantidade de folgas de cada semana (segunda a domingo), descontando os dias em que a empresa fecha, férias e afastamentos;
 3. folgas nos dias com menos gente ausente (cobertura equilibrada);
 4. rodízio de domingos: mulheres folgam ao menos um domingo a cada 2 semanas (art. 386 da CLT) e os demais a cada 3 semanas (Lei 10.101/2000, art. 6º, parágrafo único);
-5. no 5x2, as duas folgas preferencialmente juntas.
+5. no 5x2, as duas folgas preferencialmente juntas;
+6. ao menos **um fim de semana completo (sábado e domingo) de folga por mês**, escalonado entre as pessoas.
+
+O trabalhador novo já vem com a folga em **Automática**.
 
 **Trabalho da mulher.** Com o sexo **Feminino**, a validação avisa quando há dois domingos seguidos de trabalho (revezamento quinzenal, art. 386 da CLT) e, se houver data de amamentação, lembra os dois descansos especiais de 30 minutos por jornada até o filho completar 6 meses (art. 396 da CLT).
 
@@ -297,6 +300,7 @@ O sistema verifica:
 | Jornada semanal | 44h por semana (segunda a domingo) | Art. 7º, XIII, CF |
 | Domingo (mulher) | Não trabalhar dois domingos seguidos | Art. 386 da CLT |
 | Amamentação | Dois descansos de 30 min por jornada até 6 meses | Art. 396 da CLT |
+| Fim de semana | Ao menos um sábado e domingo de folga no mês (exceto 12x36) | Regra do EscalaFlow |
 
 > [!WARNING]
 > Os alertas são apoio à conferência. Não substituem a análise jurídica do caso concreto nem as regras de convenções e acordos coletivos.
