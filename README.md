@@ -55,6 +55,7 @@ Gratuito, direto no navegador, no computador e no celular. Agora com **assistent
 | 🤖 **Assistente de IA** | Peça ajustes em português; o Llama sugere e você aprova |
 | 📱 **Computador e celular** | Tela fixa e responsiva, instalável e com funcionamento offline |
 | 👤 **Perfil do Gestor** | Gestor pessoa ou empresa: nome, CPF/CNPJ, e-mail, telefone, endereço e logo |
+| 📊 **Relatório de horas** | Horas por semana e no mês de cada trabalhador, faltas marcadas no fim do mês e exportação em Excel |
 | 📁 **Diretório** | PDFs gravados em pastas por cliente, rotina, mês e semana; lembrete de backup a cada 7 dias |
 | 🔔 **Novidades** | Atualiza sozinho ao abrir e mostra o que mudou |
 | 🔒 **Privacidade** | Os dados ficam no seu aparelho; backup em um clique |

@@ -17,9 +17,11 @@ import Perfil, { iniciais } from './pages/Perfil.jsx';
 import Novidades from './components/Novidades.jsx';
 import Diretorio from './pages/Diretorio.jsx';
 import LembreteBackup from './components/LembreteBackup.jsx';
+import BoasVindasDiretorio from './components/BoasVindasDiretorio.jsx';
 
 // O módulo de PDF/planilhas é carregado sob demanda (abre mais rápido no celular).
 const Visualizar = lazyComRecarga(() => import('./pages/Visualizar.jsx'));
+const Relatorio = lazyComRecarga(() => import('./pages/Relatorio.jsx'));
 
 const NAV = [
   { rota: 'inicio', rotulo: 'Início', icone: 'inicio' },
@@ -44,6 +46,7 @@ export default function App() {
   const [rota, setRota] = useState(lerRota);
   const [guiaAberto, setGuiaAberto] = useState(false);
   const [novidadesAbertas, setNovidadesAbertas] = useState(false);
+  const [boasVindasAberta, setBoasVindasAberta] = useState(false);
   const [aviso, setAviso] = useAviso();
   const instalacao = useInstalacao();
   const { estado, atualizar } = store;
@@ -66,6 +69,7 @@ export default function App() {
     case 'equipe': pagina = <Empresa {...ctx} empresaId={estado.empresaAtivaId || undefined} />; break; // endereço antigo
     case 'escalas':
       if (rota.id && rota.sub === 'visualizar') pagina = <Visualizar {...ctx} escalaId={rota.id} />;
+      else if (rota.id && rota.sub === 'relatorio') pagina = <Relatorio {...ctx} escalaId={rota.id} />;
       else if (rota.id === 'empresa') pagina = <Escalas {...ctx} empresaId={rota.sub} />;
       else if (rota.id) pagina = <EditorEscala {...ctx} escalaId={rota.id} />;
       else pagina = <Escalas {...ctx} />;
@@ -141,7 +145,8 @@ export default function App() {
 
       <GuiaInstalacao aberto={guiaAberto} aoFechar={() => setGuiaAberto(false)} instalacao={instalacao} />
       <Novidades temDados={estado.empresas.length > 0 || Boolean(estado.perfil)} aoMudar={setNovidadesAbertas} />
-      <LembreteBackup estado={estado} setAviso={setAviso} bloqueado={novidadesAbertas} />
+      <BoasVindasDiretorio bloqueado={novidadesAbertas} aoMudar={setBoasVindasAberta} />
+      <LembreteBackup estado={estado} setAviso={setAviso} bloqueado={novidadesAbertas || boasVindasAberta} />
       {aviso ? <div className="toast" role="status">{aviso}</div> : null}
     </div>
   );

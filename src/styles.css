@@ -446,3 +446,40 @@ input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px 
 .botao-regime small { color: var(--suave); font-size: .75rem; }
 .botao-regime.ativo { border-color: var(--verde); background: #F0FDFA; box-shadow: 0 0 0 1px var(--verde) inset; }
 .botao-regime.ativo strong { color: var(--verde); }
+
+/* Relatório de horas */
+.tabela-rolagem { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tabela-relatorio, .grade-faltas { border-collapse: collapse; width: 100%; font-size: .85rem; }
+.tabela-relatorio th, .tabela-relatorio td { border: 1px solid var(--borda); padding: 6px 8px; text-align: center; white-space: nowrap; }
+.tabela-relatorio thead th { background: #EEF2F6; font-size: .78rem; }
+.tabela-relatorio th small { display: block; font-weight: normal; color: var(--suave); font-size: .7rem; }
+.tabela-relatorio .col-nome, .grade-faltas .col-nome { text-align: left; position: sticky; left: 0; background: var(--superficie); z-index: 1; min-width: 170px; white-space: normal; }
+.tabela-relatorio thead .col-nome { background: #EEF2F6; }
+.tabela-relatorio tfoot th, .tabela-relatorio tfoot td { background: #EEF2F6; font-weight: bold; }
+.tabela-relatorio td.forte { font-weight: bold; }
+.tabela-relatorio td.acima { color: var(--perigo); font-weight: bold; }
+.tabela-relatorio td.com-falta { color: var(--perigo); font-weight: bold; }
+.grade-faltas th, .grade-faltas td { border: 1px solid var(--borda); padding: 2px; text-align: center; }
+.grade-faltas thead th { font-size: .7rem; background: #EEF2F6; min-width: 30px; }
+.grade-faltas thead th span { display: block; color: var(--suave); }
+.grade-faltas tbody .col-nome { font-size: .8rem; font-weight: normal; padding: 4px 8px; }
+.dia-falta { width: 28px; height: 28px; border: 1px solid var(--borda); border-radius: 6px; background: #fff; cursor: pointer; font-weight: bold; color: var(--suave); }
+.dia-falta.marcado { background: #FEE2E2; border-color: #DC2626; color: #B91C1C; }
+.dia-falta.marcado.j { background: #FEF3C7; border-color: #D97706; color: #92400E; }
+.dia-off { color: #CBD2D9; }
+.falta-ex { display: inline-block; padding: 0 6px; border-radius: 4px; background: #FEE2E2; color: #B91C1C; font-weight: bold; }
+.falta-ex.j { background: #FEF3C7; color: #92400E; }
+@media print {
+  body.imprimindo-relatorio .topo, body.imprimindo-relatorio .lateral, body.imprimindo-relatorio .inferior,
+  body.imprimindo-relatorio .sem-impressao, body.imprimindo-relatorio .toast { display: none !important; }
+  body.imprimindo-relatorio .app { display: block !important; height: auto !important; }
+  body.imprimindo-relatorio .conteudo { overflow: visible !important; padding: 0 !important; height: auto !important; }
+  body.imprimindo-relatorio .tabela-rolagem { overflow: visible; }
+  body.imprimindo-relatorio .tabela-relatorio { font-size: 9pt; }
+  body.imprimindo-relatorio .bloco { border: 0; padding: 0; }
+  @page { size: A4 landscape; margin: 10mm; }
+}
+.boas-vindas-dir h3 { margin: 14px 0 6px; font-size: 1rem; }
+.boas-vindas-dir ul { padding-left: 18px; margin: 0 0 10px; }
+.boas-vindas-dir li { margin-bottom: 6px; }
+.dica-dir { display: flex; gap: 8px; align-items: flex-start; background: #F0FDFA; border: 1px solid #99F6E4; border-radius: 8px; padding: 8px 10px; font-size: .9rem; }

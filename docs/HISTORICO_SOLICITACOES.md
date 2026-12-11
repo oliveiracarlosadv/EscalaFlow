@@ -41,6 +41,8 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 | 31 | [Dias de funcionamento, Ver escalas e Editar](#31-dias-de-funcionamento-ver-escalas-e-editar) | Concluída |
 | 32 | [Botão 12x36 e lançamento automático](#32-botão-12x36-e-lançamento-automático) | Concluída |
 | 33 | [Um fim de semana de folga por mês](#33-um-fim-de-semana-de-folga-por-mês) | Concluída |
+| 34 | [Relatório de horas e faltas](#34-relatório-de-horas-e-faltas) | Concluída |
+| 35 | [Boas-vindas: pastas do Diretório](#35-boas-vindas-pastas-do-diretório) | Concluída |
 
 ---
 
@@ -280,6 +282,18 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 **Pedido:** "o sistema tem que prever que, pelo menos um fim de semana por mês, o trabalhador tem que folgar sábado e domingo".
 
 **Executado:** a folga automática reserva um sábado e domingo de folga por mês para cada trabalhador, escalonando os fins de semana entre as pessoas. A validação avisa quem ficar sem (exceto 12x36). Testado em 6 meses, com e sem funcionamento aos domingos: todos com fim de semana, sem 7 dias seguidos e sem alertas.
+
+## 34. Relatório de horas e faltas
+
+**Pedido:** "tem que ter um botão relatório, para mostrar quantas horas por mês os trabalhadores vão trabalhar, total de horas por semana, total de horas por mês, e no fim do mês quando exportar o relatório, ter a opção de marcar faltas dos trabalhadores".
+
+**Executado:** botão "Relatório" no editor e na lista de escalas. Tabela com horas por semana e no mês, dias de trabalho, faltas e horas trabalhadas, com totais. Marcação de faltas (F/J) por dia, com recálculo. Exportação em Excel (abas Horas e Faltas) e impressão/PDF. Testado: semanas de 40h no 5x2 e 44h/33h no 12x36; duas faltas de 8h reduziram o total em 16h; planilha conferida.
+
+## 35. Boas-vindas: pastas do Diretório
+
+**Pedido:** "no primeiro uso tem que ter no splash screen a importância de definir as pastas do diretório, com a explicação do motivo".
+
+**Executado:** no primeiro uso (e para quem ainda não definiu as pastas), logo após a tela de abertura, aparece a janela "Antes de começar: defina as pastas", explicando que os dados ficam só no aparelho, o backup semanal e a organização dos documentos, com dica de pasta sincronizada na nuvem e botões para escolher as pastas ali mesmo. Aparece uma vez.
 
 ---
 

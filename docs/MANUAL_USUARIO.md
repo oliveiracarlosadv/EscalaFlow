@@ -43,8 +43,11 @@ O EscalaFlow funciona no navegador do computador ou do celular e pode ser instal
    No computador, uma tela de abertura com o nome do app e o crédito do criador aparece por alguns instantes (um clique a dispensa).
 
 ![Tela de abertura](images/tela-splash.jpg)
-2. A tela **Início** mostra os números do cadastro e a lista **Primeiros passos**. Siga essa lista na ordem.
-3. No computador, a navegação fica no menu lateral. No celular, fica na barra inferior; **Backup**, **Manual** e **Sobre** estão em **Mais**.
+2. No primeiro uso, a janela **Antes de começar: defina as pastas** explica por que escolher as pastas do Diretório: os dados ficam só no aparelho, e a pasta de backup (de preferência sincronizada com Google Drive, OneDrive ou Dropbox) evita perder o trabalho. Escolha as pastas ali mesmo, ou toque em **Agora não** e faça depois no menu **Diretório**.
+
+![Boas-vindas: pastas do Diretório](images/tela-boas-vindas-diretorio.jpg)
+3. A tela **Início** mostra os números do cadastro e a lista **Primeiros passos**. Siga essa lista na ordem.
+4. No computador, a navegação fica no menu lateral. No celular, fica na barra inferior; **Backup**, **Manual** e **Sobre** estão em **Mais**.
 
 ![Tela inicial](images/tela-inicio.jpg)
 
@@ -355,6 +358,20 @@ No celular, a grade rola para os lados e a coluna com os nomes fica fixa.
 [← Anterior](#capítulo-16-validação-trabalhista) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-18-exportação-em-pdf)
 
 ## Capítulo 18: Exportação em PDF
+
+### Relatório de horas e faltas
+
+No editor (ou na lista de escalas), toque em **Relatório**. Para cada trabalhador aparecem as horas de cada semana (segunda a domingo, dentro do mês), o total do mês, os dias de trabalho, as faltas e as horas trabalhadas, além dos totais da equipe. Semana acima de 44h fica em vermelho.
+
+![Relatório de horas](images/tela-relatorio.jpg)
+
+**Marcar faltas:** toque em **Marcar faltas** e no dia de trabalho. Um toque marca **F** (falta), outro marca **J** (falta justificada), o terceiro desmarca. Dias de folga ficam bloqueados. As horas trabalhadas são o total escalado menos as faltas.
+
+![Marcação de faltas](images/tela-relatorio-faltas.jpg)
+
+**Exportar:** **Exportar Excel** gera uma planilha com as abas **Horas** e **Faltas** (data, dia, tipo e horas não trabalhadas), gravada na pasta do Diretório. **Imprimir / PDF** imprime a tabela em A4 paisagem.
+
+### PDF da escala
 
 1. No editor, toque em **Visualizar e exportar**.
 2. Confira a prévia. Ela é o próprio PDF desenhado na tela, portanto a impressão sai igual.

@@ -2,6 +2,16 @@
 // Ao lançar uma versão: atualize "version" no package.json e acrescente a entrada aqui (no topo).
 export const NOVIDADES = [
   {
+    versao: '0.6.0',
+    data: '2026-12-11',
+    itens: [
+      'Novo botão "Relatório" (no editor e na lista de escalas): horas de cada trabalhador por semana e no mês, dias de trabalho e totais da equipe. Semana acima de 44h aparece em vermelho.',
+      'Faltas: no relatório, toque em "Marcar faltas" e no dia para registrar falta (F) ou falta justificada (J). As horas trabalhadas são recalculadas.',
+      'Exporte o relatório em Excel (abas Horas e Faltas) ou imprima/salve em PDF. O arquivo vai para a pasta do Diretório.',
+      'Primeiro uso: janela explicando por que definir as pastas do Diretório, com os botões para escolhê-las.',
+    ],
+  },
+  {
     versao: '0.5.1',
     data: '2026-12-11',
     itens: [

@@ -4,6 +4,15 @@
 
 Alterações relevantes do EscalaFlow. Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.6.0] - 2026-12-11
+
+### Adicionado
+
+- **Relatório de horas** por escala: horas por semana e no mês de cada trabalhador, dias de trabalho, totais da equipe e destaque para semana acima de 44h.
+- **Marcação de faltas** (falta e falta justificada) no relatório, com recálculo das horas trabalhadas; faltas guardadas na escala.
+- Exportação do relatório em **Excel** (abas Horas e Faltas) e impressão/PDF.
+- **Boas-vindas do primeiro uso** explicando a importância das pastas do Diretório, com escolha das pastas na própria janela.
+
 ## [0.5.1] - 2026-12-11
 
 ### Adicionado

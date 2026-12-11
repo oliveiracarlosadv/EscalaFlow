@@ -17,8 +17,8 @@
 | Titular | Dados |
 |---|---|
 | Empresa | Nome fantasia, razão social, CNPJ, logomarca |
-| Trabalhador | Nome completo, função, setor, horários, folgas, situação (ativo/inativo) |
-| Escala | Marcações por dia (incluindo FÉRIAS e AFAST.) e anotações livres |
+| Trabalhador | Nome completo, função, setor, horários, folgas, situação (ativo/inativo), sexo e data de amamentação (opcionais) |
+| Escala | Marcações por dia (incluindo FÉRIAS e AFAST.), anotações livres e faltas (falta ou falta justificada) |
 | Responsável | Nome do responsável pela elaboração |
 | Pastas (Diretório) | Referência às pastas escolhidas, no IndexedDB do aparelho; os arquivos gravados ficam no computador do usuário |
 | Gestor (Perfil do Gestor) | Tipo (pessoa ou empresa), nome completo, CPF ou CNPJ, e-mail, telefone, endereço e logo ou foto |

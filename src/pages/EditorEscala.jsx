@@ -110,6 +110,7 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
         <div className="acoes-topo">
           <button className="btn btn-ia" onClick={() => setIa(true)}><Icone nome="ia" tamanho={18} /> Assistente IA</button>
           <button className="btn btn-sec" onClick={() => setGerar({ marcarFeriados: true, preservarAusencias: true })}><Icone nome="gerar" tamanho={18} /> Montar automaticamente</button>
+          <a className="btn btn-sec" href={`#/escalas/${escala.id}/relatorio`}><Icone nome="relatorio" tamanho={18} /> Relatório</a>
           <a className="btn btn-primario" href={`#/escalas/${escala.id}/visualizar`}><Icone nome="pdf" tamanho={18} /> Visualizar e exportar</a>
         </div>
       </div>

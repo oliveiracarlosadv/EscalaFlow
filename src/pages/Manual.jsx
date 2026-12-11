@@ -6,6 +6,7 @@ const CAPITULOS = [
     titulo: '1. Primeiros passos',
     passos: [
       'Abra o EscalaFlow no navegador ou pelo ícone do app instalado.',
+      'No primeiro uso, defina as pastas do Diretório na janela de boas-vindas: como os dados ficam só no aparelho, a pasta de backup (de preferência sincronizada com a nuvem) evita perder o trabalho.',
       'Siga a lista "Primeiros passos" da tela Início: empresa, setores, trabalhadores e escala.',
       'No computador, use o menu lateral. No celular, use a barra inferior; Backup, Manual e Sobre ficam em "Mais".',
     ],
@@ -114,6 +115,15 @@ const CAPITULOS = [
       'O documento é sempre uma folha única em paisagem. Se não couber legível em A4, aparece um aviso com a opção de usar A3.',
       'Use "Baixar PDF", "Imprimir", "Excel (XLSX)" ou "LibreOffice (ODS)". No celular, use "Ampliar prévia" para ler os detalhes.',
       'Na impressão, mantenha a escala em 100% (tamanho real) e o papel indicado na prévia.',
+    ],
+  },
+  {
+    titulo: '12a. Relatório de horas e faltas',
+    passos: [
+      'No editor da escala (ou na lista de escalas), toque em "Relatório".',
+      'A tabela mostra, para cada trabalhador, as horas de cada semana (segunda a domingo), o total do mês, os dias de trabalho e os totais da equipe. Semana acima de 44h fica em vermelho.',
+      'No fim do mês, toque em "Marcar faltas" e no dia de trabalho: um toque marca Falta (F), outro marca Falta justificada (J), o terceiro desmarca. As horas trabalhadas são recalculadas.',
+      'Use "Exportar Excel" (abas Horas e Faltas) ou "Imprimir / PDF".',
     ],
   },
   {

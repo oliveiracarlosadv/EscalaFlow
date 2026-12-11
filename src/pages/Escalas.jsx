@@ -143,6 +143,7 @@ export default function Escalas({ estado, atualizar, empresa: empresaAtiva, setA
               </a>
               <div className="cartao-acoes">
                 <a className="btn btn-primario" href={`#/escalas/${e.id}`} aria-label={`Editar escala ${e.numero}`}><Icone nome="editar" tamanho={18} /> <span>Editar</span></a>
+                <a className="btn btn-sec" href={`#/escalas/${e.id}/relatorio`} aria-label={`Relatório de horas da escala ${e.numero}`}><Icone nome="relatorio" tamanho={18} /> <span className="so-largo">Relatório</span></a>
                 <a className="btn btn-sec" href={`#/escalas/${e.id}/visualizar`}><Icone nome="pdf" tamanho={18} /> <span className="so-largo">Visualizar</span></a>
                 <button className="btn btn-sec" onClick={() => duplicar(e)} title="Criar a escala do mês seguinte com os mesmos trabalhadores"><span>Próximo mês</span></button>
                 <button className="btn-icone perigo" aria-label={`Excluir escala ${e.numero}`} onClick={() => excluir(e)}><Icone nome="lixo" /></button>
