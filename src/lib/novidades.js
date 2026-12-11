@@ -2,6 +2,17 @@
 // Ao lançar uma versão: atualize "version" no package.json e acrescente a entrada aqui (no topo).
 export const NOVIDADES = [
   {
+    versao: '0.4.0',
+    data: '2026-12-11',
+    itens: [
+      'Diretório (no menu): escolha as pastas do computador onde ficam os PDFs, as planilhas e os backups.',
+      'Os documentos são organizados em subpastas por cliente, por rotina (setor), por ano, por mês e, se quiser, por semana.',
+      'Backup semanal: a cada 7 dias, ao abrir o EscalaFlow, uma janela pergunta se você deseja fazer o backup, gravado na pasta dos backups.',
+      'Trabalhadores agora ficam dentro da empresa: em Empresas, toque na empresa para inserir, editar e excluir trabalhadores. O item Trabalhadores saiu do menu.',
+      'Escalas: primeiro aparecem as empresas cadastradas; toque na empresa para ver as escalas dela.',
+    ],
+  },
+  {
     versao: '0.3.0',
     data: '2026-12-11',
     itens: [

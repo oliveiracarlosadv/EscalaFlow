@@ -22,23 +22,24 @@ const CAPITULOS = [
   {
     titulo: '3. Cadastrar a empresa',
     passos: [
-      'Acesse Empresa e toque em "Nova empresa".',
+      'Acesse Empresas e toque em "Nova empresa".',
       'Preencha nome fantasia (obrigatório), razão social, CNPJ e responsável pela elaboração.',
       'Envie a logomarca em PNG ou JPG; ela aparece no cabeçalho dos documentos.',
-      'Toque em Salvar. Para trabalhar com outra empresa, cadastre-a e selecione-a no seletor da barra superior.',
+      'Toque em Salvar. O painel da empresa abre em seguida. Para voltar a ele, toque na empresa na lista de Empresas.',
     ],
   },
   {
     titulo: '4. Setores e equipes',
     passos: [
-      'Na tela Empresa, em "Setores e equipes", digite o nome e toque em Adicionar.',
+      'Em Empresas, toque na empresa e, no painel dela, em "Setores e equipes", digite o nome e toque em Adicionar.',
       'Setores são opcionais, mas permitem emitir uma escala por equipe.',
     ],
   },
   {
     titulo: '5. Cadastrar trabalhadores e jornadas',
     passos: [
-      'Acesse Trabalhadores e toque em "Novo trabalhador".',
+      'Os trabalhadores ficam dentro da empresa: em Empresas, toque na empresa para abrir o painel dela.',
+      'Toque em "Inserir trabalhador". Em cada pessoa da lista há os botões "Editar" e "Excluir".',
       'Informe o nome completo (nome e sobrenome), a função e o setor.',
       'Escolha o regime: 5x2, 6x1, Jornada de 6 horas, 12x36 ou Personalizada. O sistema sugere horários e folgas, que podem ser ajustados.',
       'Defina entrada, saída e intervalo. Nos regimes semanais, marque os dias de folga. No 12x36, informe o primeiro dia de trabalho do ciclo.',
@@ -48,6 +49,7 @@ const CAPITULOS = [
   {
     titulo: '6. Criar e montar uma escala',
     passos: [
+      'Em Escalas aparecem as empresas cadastradas. Toque na empresa para ver as escalas dela.',
       'Acesse Escalas e toque em "Nova escala".',
       'Escolha mês, ano e setor (ou todos), confirme o responsável e as opções de feriados e de coluna de ciência.',
       'Toque em "Criar e montar": o sistema preenche o mês conforme o regime de cada trabalhador.',
@@ -128,14 +130,23 @@ const CAPITULOS = [
     ],
   },
   {
-    titulo: '15. Atualizações',
+    titulo: '15. Diretório: pastas e backup semanal',
+    passos: [
+      'Abra Diretório no menu (no celular: Mais › Diretório).',
+      'Em "Pasta dos documentos", escolha onde gravar os PDFs e planilhas; em "Pasta dos backups", onde gravar os backups. Funciona no Chrome ou Edge do computador; nos outros navegadores e no celular, os arquivos vão para downloads.',
+      'Marque a organização: por cliente, por rotina (setor), por ano, por mês e por semana. O exemplo mostra o caminho final.',
+      'A cada 7 dias, ao abrir o EscalaFlow, uma janela pergunta se você deseja fazer o backup. "Lembrar amanhã" adia por um dia.',
+    ],
+  },
+  {
+    titulo: '16. Atualizações',
     passos: [
       'O EscalaFlow se atualiza sozinho quando é aberto com internet. Depois de uma atualização, uma janela mostra o que mudou.',
       'O histórico de versões fica em Sobre › Novidades. Seus dados continuam no aparelho.',
     ],
   },
   {
-    titulo: '16. Solução de problemas',
+    titulo: '17. Solução de problemas',
     passos: [
       'Prévia com aviso de A3: reduza a quantidade de trabalhadores por escala (escala por setor) ou use A3.',
       'Botão "Instalar agora" não aparece: siga o passo a passo manual da sua plataforma; no iPhone, use o Safari.',

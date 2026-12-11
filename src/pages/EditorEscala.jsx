@@ -101,7 +101,7 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
     <section className="editor">
       <div className="pagina-topo">
         <div>
-          <a href="#/escalas" className="voltar"><Icone nome="voltar" tamanho={18} /> Escalas</a>
+          <a href={`#/escalas/empresa/${escala.empresaId}`} className="voltar"><Icone nome="voltar" tamanho={18} /> Escalas</a>
           <h1>{MESES[escala.mes - 1]} de {escala.ano}</h1>
           <p className="sub">{nomeSetor(estado, escala.setorId)} · Nº {escala.numero}</p>
         </div>

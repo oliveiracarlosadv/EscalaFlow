@@ -31,6 +31,9 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 | 21 | [Aviso: mesmo uso no celular e no PC](#21-aviso-mesmo-uso-no-celular-e-no-pc) | Concluída |
 | 22 | [Janela de atualização com novidades](#22-janela-de-atualização-com-novidades) | Concluída |
 | 23 | [Perfil do Gestor](#23-perfil-do-gestor) | Concluída |
+| 24 | [Diretório e backup semanal](#24-diretório-e-backup-semanal) | Concluída |
+| 25 | [Trabalhadores dentro da empresa](#25-trabalhadores-dentro-da-empresa) | Concluída |
+| 26 | [Escalas organizadas por empresa](#26-escalas-organizadas-por-empresa) | Concluída |
 
 ---
 
@@ -208,6 +211,24 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 **Pedido:** "tem que ter no menu direito a opção: Perfil do Gestor, para cadastrar o Gestor, que pode ser trabalhador ou empresa: nome completo, CPF/CNPJ, e-mail, logo, endereço e telefone".
 
 **Executado:** botão do perfil no canto superior direito e item "Perfil do Gestor" no menu. Cadastro com tipo (pessoa ou empresa), nome completo, CPF ou CNPJ com máscara, e-mail, telefone com máscara, endereço e logo. O nome é sugerido como responsável nas novas escalas.
+
+## 24. Diretório e backup semanal
+
+**Pedido:** "precisa também ter uma opção no menu à direita chamada Diretório, que será o local onde o usuário vai informar as pastas onde serão salvos os PDFs por clientes, por rotina, por mês, por semana, e os backups automáticos dos arquivos, que serão semanais. A cada sete dias, ao abrir o EscalaFlow, aparecerá o pop-up perguntando se o usuário deseja fazer backup".
+
+**Executado:** tela Diretório com a pasta dos documentos e a pasta dos backups, e a escolha da organização (cliente, rotina/setor, ano, mês, semana). PDFs e planilhas passam a ser gravados direto na pasta, nas subpastas certas. Janela "Hora do backup semanal" a cada 7 dias. Testado: PDF e XLSX gravados em `Mercado Bom Preço/Todos os setores/2026/12 - Dezembro/`, backup em `2026/` e lembrete exibido após 7 dias, sem repetir depois do backup.
+
+## 25. Trabalhadores dentro da empresa
+
+**Pedido:** "não precisa ter o menu Trabalhadores do lado, esse menu vai para dentro da opção Empresas; ao cadastrar empresa, ela poderá ser clicada nesse painel, e ao abrir aparecerá a opção inserir, excluir e editar trabalhador".
+
+**Executado:** item Trabalhadores removido do menu (computador e celular). Em Empresas, cada cartão é clicável e abre o painel da empresa com "Editar empresa", a lista de trabalhadores com "Inserir trabalhador", "Editar" e "Excluir", e os setores. Ao cadastrar uma empresa nova, o painel abre automaticamente. Também foi corrigida a barra superior, que ficava larga demais em celulares de 375 px.
+
+## 26. Escalas organizadas por empresa
+
+**Pedido:** "nas escalas, aparecerão as empresas cadastradas, e então as escalas".
+
+**Executado:** a tela Escalas mostra primeiro as empresas (com a quantidade de escalas e a última); ao tocar em uma, aparecem as escalas dela, com "Nova escala". O "voltar" do editor retorna às escalas da mesma empresa.
 
 ---
 

@@ -8,7 +8,7 @@ export default function Inicio({ estado, empresa, abrirInstalacao, instalacao })
   const passos = [
     { feito: Boolean(empresa), texto: 'Cadastrar a empresa (nome, CNPJ e logomarca)', link: '#/empresa' },
     { feito: estado.setores.some((s) => s.empresaId === empresa?.id), texto: 'Cadastrar setores ou equipes (opcional)', link: '#/empresa' },
-    { feito: trabalhadores.length > 0, texto: 'Cadastrar trabalhadores e suas jornadas', link: '#/equipe' },
+    { feito: trabalhadores.length > 0, texto: 'Cadastrar trabalhadores e suas jornadas', link: estado.empresaAtivaId ? `#/empresa/${estado.empresaAtivaId}` : '#/empresa' },
     { feito: escalas.length > 0, texto: 'Criar e montar a primeira escala', link: '#/escalas' },
   ];
   const ultima = [...escalas].sort((a, b) => (b.ano - a.ano) || (b.mes - a.mes))[0];

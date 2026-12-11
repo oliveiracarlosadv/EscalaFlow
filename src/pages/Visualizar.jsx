@@ -10,7 +10,8 @@ import { ESQUEMAS } from '../lib/codes.js';
 import { listarNotas } from '../lib/notas.js';
 import { gerarXlsx } from '../export/xlsx.js';
 import { gerarOds } from '../export/ods.js';
-import { Icone, Vazio, baixar } from '../components/ui.jsx';
+import { Icone, Vazio } from '../components/ui.jsx';
+import { NIVEIS_PADRAO, caminhoEscala, salvarArquivo } from '../lib/diretorio.js';
 import { nomeSetor, trabalhadoresDaEscala } from './Escalas.jsx';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -103,10 +104,12 @@ export default function Visualizar({ estado, atualizar, empresa, escalaId, setAv
 
   const exportar = async (tipo) => {
     try {
-      if (tipo === 'pdf') baixar(blob, `${nomeArquivo}.pdf`);
-      if (tipo === 'xlsx') baixar(await gerarXlsx(dados), `${nomeArquivo}.xlsx`);
-      if (tipo === 'ods') baixar(await gerarOds(dados), `${nomeArquivo}.ods`);
-      setAviso(`Arquivo ${tipo.toUpperCase()} gerado.`);
+      const arquivo = tipo === 'pdf' ? blob : tipo === 'xlsx' ? await gerarXlsx(dados) : await gerarOds(dados);
+      const subpastas = caminhoEscala(estado.diretorio?.niveis || NIVEIS_PADRAO, {
+        cliente: empresa.nomeFantasia || empresa.razaoSocial, rotina: dados.setorNome, ano: escala.ano, mes: escala.mes,
+      });
+      const r = await salvarArquivo('documentos', subpastas, `${nomeArquivo}.${tipo}`, arquivo);
+      setAviso(r.gravado ? `${tipo.toUpperCase()} salvo em ${r.local}.` : `Arquivo ${tipo.toUpperCase()} gerado.`);
     } catch (e) {
       setErro(`Falha ao exportar: ${e.message}`);
     }

@@ -6,7 +6,6 @@ import { Icone, useAviso } from './components/ui.jsx';
 import { GuiaInstalacao, useInstalacao } from './components/Instalar.jsx';
 import Inicio from './pages/Inicio.jsx';
 import Empresa from './pages/Empresa.jsx';
-import Equipe from './pages/Equipe.jsx';
 import Escalas from './pages/Escalas.jsx';
 import EditorEscala from './pages/EditorEscala.jsx';
 import Backup from './pages/Backup.jsx';
@@ -15,18 +14,20 @@ import Sobre from './pages/Sobre.jsx';
 import Mais from './pages/Mais.jsx';
 import Perfil, { iniciais } from './pages/Perfil.jsx';
 import Novidades from './components/Novidades.jsx';
+import Diretorio from './pages/Diretorio.jsx';
+import LembreteBackup from './components/LembreteBackup.jsx';
 
 // O módulo de PDF/planilhas é carregado sob demanda (abre mais rápido no celular).
 const Visualizar = lazy(() => import('./pages/Visualizar.jsx'));
 
 const NAV = [
   { rota: 'inicio', rotulo: 'Início', icone: 'inicio' },
-  { rota: 'empresa', rotulo: 'Empresa', icone: 'empresa' },
-  { rota: 'equipe', rotulo: 'Trabalhadores', curto: 'Equipe', icone: 'equipe' },
+  { rota: 'empresa', rotulo: 'Empresas', icone: 'empresa' },
   { rota: 'escalas', rotulo: 'Escalas', icone: 'escala' },
 ];
 const NAV_SECUNDARIA = [
   { rota: 'perfil', rotulo: 'Perfil do Gestor', icone: 'perfil' },
+  { rota: 'diretorio', rotulo: 'Diretório', icone: 'pasta' },
   { rota: 'backup', rotulo: 'Backup', icone: 'backup' },
   { rota: 'manual', rotulo: 'Manual', icone: 'manual' },
   { rota: 'sobre', rotulo: 'Sobre', icone: 'sobre' },
@@ -41,6 +42,7 @@ export default function App() {
   const store = useStore();
   const [rota, setRota] = useState(lerRota);
   const [guiaAberto, setGuiaAberto] = useState(false);
+  const [novidadesAbertas, setNovidadesAbertas] = useState(false);
   const [aviso, setAviso] = useAviso();
   const instalacao = useInstalacao();
   const { estado, atualizar } = store;
@@ -59,10 +61,11 @@ export default function App() {
 
   let pagina;
   switch (rota.pagina) {
-    case 'empresa': pagina = <Empresa {...ctx} />; break;
-    case 'equipe': pagina = <Equipe {...ctx} />; break;
+    case 'empresa': pagina = <Empresa {...ctx} empresaId={rota.id} />; break;
+    case 'equipe': pagina = <Empresa {...ctx} empresaId={estado.empresaAtivaId || undefined} />; break; // endereço antigo
     case 'escalas':
       if (rota.id && rota.sub === 'visualizar') pagina = <Visualizar {...ctx} escalaId={rota.id} />;
+      else if (rota.id === 'empresa') pagina = <Escalas {...ctx} empresaId={rota.sub} />;
       else if (rota.id) pagina = <EditorEscala {...ctx} escalaId={rota.id} />;
       else pagina = <Escalas {...ctx} />;
       break;
@@ -70,11 +73,12 @@ export default function App() {
     case 'manual': pagina = <Manual {...ctx} />; break;
     case 'sobre': pagina = <Sobre {...ctx} />; break;
     case 'perfil': pagina = <Perfil {...ctx} />; break;
+    case 'diretorio': pagina = <Diretorio {...ctx} />; break;
     case 'mais': pagina = <Mais {...ctx} itens={NAV_SECUNDARIA} />; break;
     default: pagina = <Inicio {...ctx} />;
   }
 
-  const ativa = (r) => rota.pagina === r || (r === 'mais' && ['backup', 'manual', 'sobre', 'mais', 'perfil'].includes(rota.pagina));
+  const ativa = (r) => rota.pagina === r || (r === 'empresa' && rota.pagina === 'equipe') || (r === 'mais' && ['backup', 'manual', 'sobre', 'mais', 'perfil', 'diretorio'].includes(rota.pagina));
 
   return (
     <div className="app">
@@ -133,7 +137,8 @@ export default function App() {
       </nav>
 
       <GuiaInstalacao aberto={guiaAberto} aoFechar={() => setGuiaAberto(false)} instalacao={instalacao} />
-      <Novidades temDados={estado.empresas.length > 0 || Boolean(estado.perfil)} />
+      <Novidades temDados={estado.empresas.length > 0 || Boolean(estado.perfil)} aoMudar={setNovidadesAbertas} />
+      <LembreteBackup estado={estado} setAviso={setAviso} bloqueado={novidadesAbertas} />
       {aviso ? <div className="toast" role="status">{aviso}</div> : null}
     </div>
   );

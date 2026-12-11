@@ -386,3 +386,42 @@ input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px 
 .novidade h3 small { color: var(--suave); font-weight: normal; margin-left: 6px; }
 .novidade ul { margin: 0; padding-left: 20px; }
 .novidade li { margin: 3px 0; }
+
+/* Diretório */
+.lista-pastas { display: grid; gap: 10px; }
+.pasta-item { display: flex; align-items: center; gap: 12px; border: 1px solid var(--borda); border-radius: 12px; padding: 12px; }
+.pasta-texto { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pasta-texto .sub { margin: 0; overflow-wrap: anywhere; }
+.pasta-acoes { display: flex; gap: 6px; align-items: center; }
+.niveis { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin: 10px 0; }
+.nivel { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--borda); border-radius: 10px; padding: 10px; cursor: pointer; }
+.nivel.ativo { border-color: var(--verde); background: #F0FDFA; }
+.nivel input { margin-top: 3px; accent-color: var(--verde); }
+.nivel span { display: flex; flex-direction: column; }
+.nivel small { color: var(--suave); }
+.caminho-exemplo code { overflow-wrap: anywhere; }
+@media (max-width: 600px) { .pasta-item { flex-wrap: wrap; } .pasta-acoes { width: 100%; justify-content: flex-end; } }
+
+/* Empresas: cartão clicável e painel da empresa */
+.cartao-clicavel { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.cartao-clicavel:hover, .cartao-clicavel:focus-visible { border-color: var(--verde); box-shadow: 0 2px 10px rgba(15,118,110,.12); }
+.cartao-info small svg { vertical-align: -2px; }
+.abrir-seta { color: var(--verde); font-weight: bold; font-size: .9rem; white-space: nowrap; }
+.painel-empresa { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 6px 0 4px; }
+.painel-empresa h1 { margin: 0; }
+.painel-empresa .cartao-info { flex: 1; min-width: 200px; }
+.painel-empresa .cartao-acoes { display: flex; gap: 8px; align-items: center; }
+.btn-peq { padding: 6px 10px; font-size: .82rem; min-height: 0; gap: 4px; }
+.btn.perigo { color: var(--perigo); }
+@media (max-width: 600px) { .lista-trab .btn-peq span { display: none; } }
+.lista-trab li { min-width: 0; }
+.lista-trab .trab-info { min-width: 0; flex: 1; }
+.lista-trab .cartao-acoes { flex-shrink: 0; display: flex; gap: 6px; }
+@media (max-width: 600px) {
+  .topo { gap: 8px; }
+  .marca strong { font-size: 1rem; }
+  .seletor-empresa { max-width: none; min-width: 0; flex: 1 1 auto; width: 100%; }
+  .topo-acoes { flex: 1 1 auto; justify-content: flex-end; }
+  .topo-acoes .btn-instalar { padding: 6px 8px; }
+}
+@media (max-width: 340px) { .marca span { display: none; } }

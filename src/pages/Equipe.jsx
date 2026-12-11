@@ -23,7 +23,7 @@ function novoTrabalhador(empresaId, setorId) {
   };
 }
 
-export default function Equipe({ estado, atualizar, empresa, setAviso }) {
+export default function Equipe({ estado, atualizar, empresa, setAviso, embutido }) {
   const [edicao, setEdicao] = useState(null);
   const [erro, setErro] = useState('');
   const [filtro, setFiltro] = useState('');
@@ -74,14 +74,14 @@ export default function Equipe({ estado, atualizar, empresa, setAviso }) {
   };
 
   return (
-    <section>
+    <section className={embutido ? 'bloco' : ''}>
       <div className="pagina-topo">
         <div>
-          <h1>Trabalhadores</h1>
-          <p className="sub">{empresa.nomeFantasia}: cadastro, função, setor e jornada.</p>
+          {embutido ? <h2>Trabalhadores ({estado.trabalhadores.filter((t) => t.empresaId === empresa.id).length})</h2> : <h1>Trabalhadores</h1>}
+          <p className="sub">{embutido ? 'Cadastro, função, setor e jornada.' : `${empresa.nomeFantasia}: cadastro, função, setor e jornada.`}</p>
         </div>
         <button className="btn btn-primario" onClick={() => { setErro(''); setEdicao(novoTrabalhador(empresa.id, filtro && filtro !== 'sem' ? filtro : null)); }}>
-          <Icone nome="mais2" /> Novo trabalhador
+          <Icone nome="mais2" /> Inserir trabalhador
         </button>
       </div>
 
@@ -106,8 +106,8 @@ export default function Equipe({ estado, atualizar, empresa, setAviso }) {
                 <small>{resumoJornada(t)}</small>
               </div>
               <div className="cartao-acoes">
-                <button className="btn-icone" aria-label={`Editar ${t.nome}`} onClick={() => { setErro(''); setEdicao({ ...t, folgas: [...(t.folgas || [])] }); }}><Icone nome="editar" /></button>
-                <button className="btn-icone perigo" aria-label={`Excluir ${t.nome}`} onClick={() => excluir(t)}><Icone nome="lixo" /></button>
+                <button className="btn btn-sec btn-peq" aria-label={`Editar ${t.nome}`} onClick={() => { setErro(''); setEdicao({ ...t, folgas: [...(t.folgas || [])] }); }}><Icone nome="editar" tamanho={16} /> <span>Editar</span></button>
+                <button className="btn btn-sec btn-peq perigo" aria-label={`Excluir ${t.nome}`} onClick={() => excluir(t)}><Icone nome="lixo" tamanho={16} /> <span>Excluir</span></button>
               </div>
             </li>
           ))}
@@ -115,7 +115,7 @@ export default function Equipe({ estado, atualizar, empresa, setAviso }) {
       )}
 
       <Modal
-        titulo={estado.trabalhadores.some((x) => x.id === edicao?.id) ? 'Editar trabalhador' : 'Novo trabalhador'}
+        titulo={estado.trabalhadores.some((x) => x.id === edicao?.id) ? 'Editar trabalhador' : 'Inserir trabalhador'}
         aberto={Boolean(edicao)}
         aoFechar={() => setEdicao(null)}
         rodape={<><button className="btn btn-sec" onClick={() => setEdicao(null)}>Cancelar</button><button className="btn btn-primario" onClick={salvar}>Salvar</button></>}

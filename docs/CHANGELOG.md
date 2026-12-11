@@ -4,6 +4,21 @@
 
 Alterações relevantes do EscalaFlow. Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.4.0] - 2026-12-11
+
+### Alterado
+
+- O item **Trabalhadores** saiu do menu; o cadastro fica dentro do painel de cada empresa (o endereço antigo `#/equipe` abre o painel da empresa ativa).
+- Barra superior ajustada para telas estreitas de celular.
+
+### Adicionado
+
+- **Diretório** (menu): pasta dos documentos e pasta dos backups escolhidas no computador (File System Access API, Chrome e Edge). As pastas ficam guardadas no IndexedDB do aparelho.
+- PDFs, XLSX e ODS gravados em subpastas por cliente, rotina (setor), ano, mês e semana, conforme a escolha. Sem suporte a pastas, o arquivo é baixado com o caminho no nome.
+- **Painel da empresa**: em Empresas, cada cartão abre o painel com dados, trabalhadores (Inserir, Editar, Excluir) e setores.
+- **Escalas por empresa**: a tela Escalas lista as empresas e, ao tocar em uma, mostra as escalas dela.
+- **Backup semanal**: a cada 7 dias, ao abrir o app, a janela "Hora do backup semanal" pergunta se o usuário deseja fazer o backup ("Lembrar amanhã" adia um dia). O backup manual também conta.
+
 ## [0.3.0] - 2026-12-11
 
 ### Adicionado

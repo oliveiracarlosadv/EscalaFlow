@@ -1,5 +1,6 @@
 // Cadastro de empresas (multiempresa) e de setores/equipes.
 import { useState } from 'react';
+import Equipe from './Equipe.jsx';
 import { uid } from '../lib/store.js';
 import { Campo, Icone, Modal, Vazio } from '../components/ui.jsx';
 
@@ -41,7 +42,10 @@ export function lerLogo(arquivo) {
 
 const EMPRESA_VAZIA = { nomeFantasia: '', razaoSocial: '', cnpj: '', responsavel: '', logo: null };
 
-export default function Empresa({ estado, atualizar, empresa, setAviso }) {
+export default function Empresa(props) {
+  const { estado, atualizar, empresa: empresaAtiva, setAviso, empresaId } = props;
+  // Painel aberto: a empresa clicada na lista (rota #/empresa/<id>).
+  const empresa = empresaId ? estado.empresas.find((e) => e.id === empresaId) || null : empresaAtiva;
   const [edicao, setEdicao] = useState(null);
   const [erro, setErro] = useState('');
   const [novoSetor, setNovoSetor] = useState('');
@@ -57,8 +61,10 @@ export default function Empresa({ estado, atualizar, empresa, setAviso }) {
       const empresas = existe ? s.empresas.map((e) => (e.id === edicao.id ? edicao : e)) : [...s.empresas, edicao];
       return { empresas, empresaAtivaId: edicao.id };
     });
+    const nova = !estado.empresas.some((e) => e.id === edicao.id);
     setEdicao(null);
     setAviso('Empresa salva.');
+    if (nova) window.location.hash = `#/empresa/${edicao.id}`;
   };
 
   const excluir = (e) => {
@@ -73,6 +79,7 @@ export default function Empresa({ estado, atualizar, empresa, setAviso }) {
         empresaAtivaId: s.empresaAtivaId === e.id ? empresas[0]?.id || null : s.empresaAtivaId,
       };
     });
+    if (empresaId) window.location.hash = '#/empresa';
   };
 
   const addSetor = (ev) => {
@@ -92,64 +99,8 @@ export default function Empresa({ estado, atualizar, empresa, setAviso }) {
     }));
   };
 
-  return (
-    <section>
-      <div className="pagina-topo">
-        <div>
-          <h1>Empresas</h1>
-          <p className="sub">Dados que aparecem no cabeçalho das escalas.</p>
-        </div>
-        <button className="btn btn-primario" onClick={() => { setErro(''); setEdicao({ ...EMPRESA_VAZIA, id: uid() }); }}>
-          <Icone nome="mais2" /> Nova empresa
-        </button>
-      </div>
-
-      {estado.empresas.length === 0 ? (
-        <Vazio titulo="Nenhuma empresa cadastrada" texto="Cadastre a primeira empresa para começar a montar escalas." />
-      ) : (
-        <div className="cartoes">
-          {estado.empresas.map((e) => (
-            <article key={e.id} className={`cartao cartao-empresa${e.id === empresa?.id ? ' selecionado' : ''}`}>
-              <div className="cartao-logo">{e.logo ? <img src={e.logo} alt="" /> : <span>{(e.nomeFantasia || '?')[0]}</span>}</div>
-              <div className="cartao-info">
-                <strong>{e.nomeFantasia}</strong>
-                <small>{e.razaoSocial || 'Razão social não informada'}</small>
-                <small>{e.cnpj ? `CNPJ ${e.cnpj}` : 'CNPJ não informado'}</small>
-              </div>
-              <div className="cartao-acoes">
-                {e.id !== empresa?.id ? (
-                  <button className="btn btn-sec" onClick={() => atualizar(() => ({ empresaAtivaId: e.id }))}>Selecionar</button>
-                ) : <span className="selo">Ativa</span>}
-                <button className="btn-icone" aria-label="Editar" onClick={() => { setErro(''); setEdicao({ ...e }); }}><Icone nome="editar" /></button>
-                <button className="btn-icone perigo" aria-label="Excluir" onClick={() => excluir(e)}><Icone nome="lixo" /></button>
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
-
-      {empresa ? (
-        <div className="bloco">
-          <h2>Setores e equipes de {empresa.nomeFantasia}</h2>
-          <form className="linha-form" onSubmit={addSetor}>
-            <input value={novoSetor} onChange={(e) => setNovoSetor(e.target.value)} placeholder="Ex.: Atendimento, Cozinha, Enfermagem" aria-label="Nome do setor" />
-            <button className="btn btn-primario" type="submit">Adicionar</button>
-          </form>
-          {setores.length ? (
-            <ul className="lista-simples">
-              {setores.map((s) => (
-                <li key={s.id}>
-                  <span>{s.nome}</span>
-                  <small>{estado.trabalhadores.filter((t) => t.setorId === s.id).length} trabalhador(es)</small>
-                  <button className="btn-icone perigo" aria-label={`Remover ${s.nome}`} onClick={() => removerSetor(s)}><Icone nome="lixo" /></button>
-                </li>
-              ))}
-            </ul>
-          ) : <p className="sub">Nenhum setor cadastrado. Setores são opcionais.</p>}
-        </div>
-      ) : null}
-
-      <Modal
+  const modal = (
+    <Modal
         titulo={estado.empresas.some((e) => e.id === edicao?.id) ? 'Editar empresa' : 'Nova empresa'}
         aberto={Boolean(edicao)}
         aoFechar={() => setEdicao(null)}
@@ -188,6 +139,91 @@ export default function Empresa({ estado, atualizar, empresa, setAviso }) {
           </div>
         ) : null}
       </Modal>
+  );
+
+  const abrir = (e) => {
+    if (e.id !== estado.empresaAtivaId) atualizar(() => ({ empresaAtivaId: e.id }));
+    window.location.hash = `#/empresa/${e.id}`;
+  };
+  const qtdTrab = (id) => estado.trabalhadores.filter((t) => t.empresaId === id).length;
+
+  // ---------- Painel da empresa: dados, setores e trabalhadores ----------
+  if (empresaId) {
+    if (!empresa) return <Vazio titulo="Empresa não encontrada" texto="" acao={<a className="btn btn-primario" href="#/empresa">Voltar às empresas</a>} />;
+    return (
+      <section>
+        <a href="#/empresa" className="voltar"><Icone nome="voltar" tamanho={18} /> Empresas</a>
+        <div className="painel-empresa">
+          <div className="cartao-logo">{empresa.logo ? <img src={empresa.logo} alt="" /> : <span>{(empresa.nomeFantasia || '?')[0]}</span>}</div>
+          <div className="cartao-info">
+            <h1>{empresa.nomeFantasia}</h1>
+            <small>{empresa.razaoSocial || 'Razão social não informada'} · {empresa.cnpj ? `CNPJ ${empresa.cnpj}` : 'CNPJ não informado'}</small>
+          </div>
+          <div className="cartao-acoes">
+            <button className="btn btn-sec" onClick={() => { setErro(''); setEdicao({ ...empresa }); }}><Icone nome="editar" tamanho={18} /> Editar empresa</button>
+            <button className="btn-icone perigo" aria-label="Excluir empresa" title="Excluir empresa" onClick={() => excluir(empresa)}><Icone nome="lixo" /></button>
+          </div>
+        </div>
+
+        <Equipe {...props} empresa={empresa} embutido />
+
+        <div className="bloco">
+          <h2>Setores e equipes</h2>
+          <form className="linha-form" onSubmit={addSetor}>
+            <input value={novoSetor} onChange={(e) => setNovoSetor(e.target.value)} placeholder="Ex.: Atendimento, Cozinha, Enfermagem" aria-label="Nome do setor" />
+            <button className="btn btn-primario" type="submit">Adicionar</button>
+          </form>
+          {setores.length ? (
+            <ul className="lista-simples">
+              {setores.map((s) => (
+                <li key={s.id}>
+                  <span>{s.nome}</span>
+                  <small>{estado.trabalhadores.filter((t) => t.setorId === s.id).length} trabalhador(es)</small>
+                  <button className="btn-icone perigo" aria-label={`Remover ${s.nome}`} onClick={() => removerSetor(s)}><Icone nome="lixo" /></button>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="sub">Nenhum setor cadastrado. Setores são opcionais.</p>}
+        </div>
+        {modal}
+      </section>
+    );
+  }
+
+  // ---------- Lista de empresas (cada cartão abre o painel) ----------
+  return (
+    <section>
+      <div className="pagina-topo">
+        <div>
+          <h1>Empresas</h1>
+          <p className="sub">Toque em uma empresa para ver os dados, os setores e os trabalhadores.</p>
+        </div>
+        <button className="btn btn-primario" onClick={() => { setErro(''); setEdicao({ ...EMPRESA_VAZIA, id: uid() }); }}>
+          <Icone nome="mais2" /> Nova empresa
+        </button>
+      </div>
+
+      {estado.empresas.length === 0 ? (
+        <Vazio titulo="Nenhuma empresa cadastrada" texto="Cadastre a primeira empresa para começar a montar escalas." />
+      ) : (
+        <div className="cartoes">
+          {estado.empresas.map((e) => (
+            <button key={e.id} type="button" className={`cartao cartao-empresa cartao-clicavel${e.id === empresaAtiva?.id ? ' selecionado' : ''}`} onClick={() => abrir(e)}>
+              <div className="cartao-logo">{e.logo ? <img src={e.logo} alt="" /> : <span>{(e.nomeFantasia || '?')[0]}</span>}</div>
+              <div className="cartao-info">
+                <strong>{e.nomeFantasia}</strong>
+                <small>{e.cnpj ? `CNPJ ${e.cnpj}` : 'CNPJ não informado'}</small>
+                <small><Icone nome="equipe" tamanho={14} /> {qtdTrab(e.id)} trabalhador(es)</small>
+              </div>
+              <div className="cartao-acoes">
+                {e.id === empresaAtiva?.id ? <span className="selo">Ativa</span> : null}
+                <span className="abrir-seta">Abrir ›</span>
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
+      {modal}
     </section>
   );
 }

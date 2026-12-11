@@ -1,8 +1,8 @@
 // Backup e restauração dos dados (arquivo JSON).
 import { useRef, useState } from 'react';
 import { exportarBackup, validarEstado } from '../lib/store.js';
-import { hojeIso } from '../lib/dates.js';
-import { Icone, baixar } from '../components/ui.jsx';
+import { Icone } from '../components/ui.jsx';
+import { fazerBackup } from '../lib/diretorio.js';
 
 export default function Backup({ estado, substituir, setAviso }) {
   const entrada = useRef(null);
@@ -42,8 +42,8 @@ export default function Backup({ estado, substituir, setAviso }) {
 
       <div className="bloco">
         <h2>Gerar backup</h2>
-        <p>Baixa um arquivo <code>.json</code> com o Perfil do Gestor, empresas, setores, trabalhadores e escalas.</p>
-        <button className="btn btn-primario" onClick={() => { baixar(exportarBackup(estado), `EscalaFlow_backup_${hojeIso()}.json`); setAviso('Backup gerado.'); }}>
+        <p>Grava na pasta dos backups escolhida em <a href="#/diretorio">Diretório</a> (ou baixa) um arquivo <code>.json</code> com o Perfil do Gestor, empresas, setores, trabalhadores e escalas.</p>
+        <button className="btn btn-primario" onClick={async () => { const r = await fazerBackup(estado, exportarBackup); setAviso(`Backup salvo em ${r.local}.`); }}>
           <Icone nome="backup" /> Baixar backup
         </button>
       </div>

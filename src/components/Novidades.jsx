@@ -8,8 +8,9 @@ import pacote from '../../package.json';
  * Ao abrir o app depois de uma atualização, mostra o que mudou.
  * Quem abre pela primeira vez (sem dados) não vê a janela.
  */
-export default function Novidades({ temDados }) {
+export default function Novidades({ temDados, aoMudar }) {
   const [lista, setLista] = useState([]);
+  useEffect(() => { aoMudar?.(lista.length > 0); }, [lista.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     let vista = null;

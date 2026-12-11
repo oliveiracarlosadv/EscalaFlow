@@ -20,6 +20,7 @@
 | Trabalhador | Nome completo, função, setor, horários, folgas, situação (ativo/inativo) |
 | Escala | Marcações por dia (incluindo FÉRIAS e AFAST.) e anotações livres |
 | Responsável | Nome do responsável pela elaboração |
+| Pastas (Diretório) | Referência às pastas escolhidas, no IndexedDB do aparelho; os arquivos gravados ficam no computador do usuário |
 | Gestor (Perfil do Gestor) | Tipo (pessoa ou empresa), nome completo, CPF ou CNPJ, e-mail, telefone, endereço e logo ou foto |
 
 O sistema não pede CPF, endereço, dados de saúde ou documentos. Mesmo assim, marcações de **afastamento** e o texto livre das **anotações** podem revelar informações sensíveis (por exemplo, motivo médico). Recomenda-se não registrar diagnósticos ou detalhes de saúde nas anotações.

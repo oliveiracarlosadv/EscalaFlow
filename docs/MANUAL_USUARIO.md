@@ -104,19 +104,26 @@ Esses dados formam o cabeçalho de todos os documentos.
 
 ![Tela de empresas](images/tela-empresas.jpg)
 
-**Várias empresas:** cadastre quantas quiser. A empresa ativa aparece em destaque e pode ser trocada no seletor da barra superior ou pelo botão **Selecionar**. Trabalhadores, setores e escalas pertencem à empresa ativa.
+**Painel da empresa:** em **Empresas**, cada empresa aparece num cartão com a quantidade de trabalhadores. Toque no cartão para abrir o painel dela, com os dados (botão **Editar empresa**), os **trabalhadores** e os **setores**.
 
-**Excluir:** o ícone de lixeira apaga a empresa com seus setores, trabalhadores e escalas, após confirmação. A ação não pode ser desfeita; faça um backup antes.
+**Várias empresas:** cadastre quantas quiser. A empresa aberta passa a ser a ativa, que também pode ser trocada no seletor da barra superior.
+
+**Excluir:** no painel da empresa, o ícone de lixeira apaga a empresa com seus setores, trabalhadores e escalas, após confirmação. A ação não pode ser desfeita; faça um backup antes.
 
 [← Anterior](#capítulo-3-configuração-inicial) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-5-cadastro-de-trabalhadores)
 
 ## Capítulo 5: Cadastro de trabalhadores
 
-1. Abra **Trabalhadores** e toque em **Novo trabalhador**.
-2. Informe o **nome completo**. O sistema exige nome e sobrenome, porque a escala não apresenta trabalhadores só pelo primeiro nome.
-3. Informe a **função ou cargo** e, se houver, o **setor**.
-4. Configure a jornada ([Capítulo 7](#capítulo-7-configuração-das-jornadas)).
-5. Toque em **Salvar**.
+Os trabalhadores ficam **dentro da empresa** (não há mais o item Trabalhadores no menu).
+
+1. Abra **Empresas** e toque na empresa para abrir o painel dela.
+2. Toque em **Inserir trabalhador**.
+3. Informe o **nome completo**. O sistema exige nome e sobrenome, porque a escala não apresenta trabalhadores só pelo primeiro nome.
+4. Informe a **função ou cargo** e, se houver, o **setor**.
+5. Configure a jornada ([Capítulo 7](#capítulo-7-configuração-das-jornadas)).
+6. Toque em **Salvar**.
+
+Cada pessoa da lista tem os botões **Editar** e **Excluir**.
 
 ![Cadastro de trabalhador](images/tela-novo-trabalhador.jpg)
 
@@ -130,8 +137,8 @@ A lista mostra o resumo da jornada de cada pessoa e permite buscar por nome ou f
 
 ## Capítulo 6: Cadastro de equipes e setores
 
-1. Abra **Empresa**.
-2. Em **Setores e equipes**, digite o nome (ex.: Atendimento, Padaria) e toque em **Adicionar**.
+1. Abra **Empresas** e toque na empresa.
+2. No painel, em **Setores e equipes**, digite o nome (ex.: Atendimento, Padaria) e toque em **Adicionar**.
 3. Para remover, use a lixeira ao lado do setor. Os trabalhadores daquele setor ficam "sem setor".
 
 Com setores, é possível emitir uma escala por equipe, o que ajuda a manter o documento legível em folha A4.
@@ -154,13 +161,14 @@ No cadastro do trabalhador:
 
 ## Capítulo 8: Criação de escalas
 
-1. Abra **Escalas** e toque em **Nova escala**.
-2. Escolha **mês**, **ano** e **setor** (ou "Todos os setores").
-3. Confira o **responsável pela elaboração** e o **esquema de cores**.
-4. Marque, se desejar:
+1. Abra **Escalas**. Aparecem as empresas cadastradas, com a quantidade de escalas de cada uma.
+2. Toque na empresa para ver as escalas dela e toque em **Nova escala**.
+3. Escolha **mês**, **ano** e **setor** (ou "Todos os setores").
+4. Confira o **responsável pela elaboração** e o **esquema de cores**.
+5. Marque, se desejar:
    - **Marcar feriados nacionais como FERIADO** (exceto 12x36);
    - **Incluir coluna de ciência/assinatura dos trabalhadores**.
-5. Toque em **Criar e montar**. O editor da escala abre já preenchido.
+6. Toque em **Criar e montar**. O editor da escala abre já preenchido.
 
 ![Nova escala](images/tela-nova-escala.jpg)
 
@@ -386,6 +394,26 @@ Os dados ficam somente no navegador do aparelho em uso. Limpar os dados do naveg
 
 1. Em **Backup**, toque em **Escolher arquivo** e selecione o backup.
 2. Confira o resumo e confirme. Os dados atuais do aparelho são **substituídos**.
+
+**Diretório: pastas e backup semanal**
+
+Em **Diretório** (no celular: **Mais › Diretório**) você escolhe onde o EscalaFlow grava os arquivos:
+
+| Opção | Função |
+|---|---|
+| Pasta dos documentos | Onde ficam os PDFs e as planilhas das escalas |
+| Pasta dos backups | Onde ficam os backups (`.json`), em subpastas por ano |
+| Organização | Subpastas por cliente (empresa), por rotina (setor), por ano, por mês e por semana (semana em que o arquivo foi gerado) |
+
+Exemplo: `Escalas Clientes / Mercado Bom Preço / Padaria / 2026 / 12 - Dezembro / Escala_EF-202612-001_Dezembro_2026.pdf`.
+
+A escolha de pastas funciona no **Google Chrome** e no **Microsoft Edge** do computador. Nos outros navegadores e no celular, os arquivos vão para a pasta de downloads, com a organização no nome do arquivo. Na primeira gravação de cada sessão, o navegador pode pedir para confirmar o acesso à pasta.
+
+**Backup semanal:** a cada 7 dias, ao abrir o EscalaFlow, aparece a janela **"Hora do backup semanal"** perguntando se você deseja fazer o backup. **Sim, fazer backup** grava na pasta dos backups; **Lembrar amanhã** adia por um dia.
+
+![Diretório](images/tela-diretorio.jpg)
+
+![Lembrete semanal de backup](images/tela-lembrete-backup.jpg)
 
 **Mesmos dados no computador e no celular**
 

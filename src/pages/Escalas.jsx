@@ -17,14 +17,50 @@ export function nomeSetor(estado, setorId) {
   return setorId ? estado.setores.find((s) => s.id === setorId)?.nome || 'Setor removido' : 'Todos os setores';
 }
 
-export default function Escalas({ estado, atualizar, empresa, setAviso }) {
+export default function Escalas({ estado, atualizar, empresa: empresaAtiva, setAviso, empresaId }) {
+  const empresa = empresaId ? estado.empresas.find((e) => e.id === empresaId) || null : null;
   const hoje = new Date();
   const proximo = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 1);
   const [nova, setNova] = useState(null);
   const [erro, setErro] = useState('');
 
-  if (!empresa) {
+  if (!estado.empresas.length) {
     return <Vazio titulo="Cadastre uma empresa primeiro" texto="As escalas pertencem a uma empresa." acao={<a className="btn btn-primario" href="#/empresa">Ir para Empresas</a>} />;
+  }
+
+  // ---------- 1º passo: escolher a empresa ----------
+  if (!empresa) {
+    const abrir = (e) => {
+      if (e.id !== estado.empresaAtivaId) atualizar(() => ({ empresaAtivaId: e.id }));
+      ir(`escalas/empresa/${e.id}`);
+    };
+    return (
+      <section>
+        <div className="pagina-topo">
+          <div>
+            <h1>Escalas</h1>
+            <p className="sub">Escolha a empresa para ver e criar as escalas.</p>
+          </div>
+        </div>
+        <div className="cartoes">
+          {estado.empresas.map((e) => {
+            const lista = estado.escalas.filter((x) => x.empresaId === e.id);
+            const ultima = [...lista].sort((a, b) => (b.ano - a.ano) || (b.mes - a.mes))[0];
+            return (
+              <button key={e.id} type="button" className={`cartao cartao-empresa cartao-clicavel${e.id === empresaAtiva?.id ? ' selecionado' : ''}`} onClick={() => abrir(e)}>
+                <div className="cartao-logo">{e.logo ? <img src={e.logo} alt="" /> : <span>{(e.nomeFantasia || '?')[0]}</span>}</div>
+                <div className="cartao-info">
+                  <strong>{e.nomeFantasia}</strong>
+                  <small><Icone nome="escala" tamanho={14} /> {lista.length} escala(s)</small>
+                  <small>{ultima ? `Última: ${MESES[ultima.mes - 1]}/${ultima.ano}` : 'Nenhuma escala ainda'}</small>
+                </div>
+                <div className="cartao-acoes"><span className="abrir-seta">Ver escalas ›</span></div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+    );
   }
 
   const setores = estado.setores.filter((s) => s.empresaId === empresa.id);
@@ -83,10 +119,11 @@ export default function Escalas({ estado, atualizar, empresa, setAviso }) {
 
   return (
     <section>
+      <a href="#/escalas" className="voltar"><Icone nome="voltar" tamanho={18} /> Empresas</a>
       <div className="pagina-topo">
         <div>
-          <h1>Escalas</h1>
-          <p className="sub">Escalas mensais de {empresa.nomeFantasia}.</p>
+          <h1>Escalas de {empresa.nomeFantasia}</h1>
+          <p className="sub">Escalas mensais da empresa.</p>
         </div>
         <button className="btn btn-primario" onClick={abrirNova}><Icone nome="mais2" /> Nova escala</button>
       </div>
