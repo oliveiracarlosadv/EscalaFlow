@@ -7,10 +7,36 @@ import { ir } from '../lib/rotas.js';
 import { ESQUEMAS } from '../lib/codes.js';
 import { Campo, Icone, Modal, Vazio } from '../components/ui.jsx';
 
-export function trabalhadoresDaEscala(estado, escala) {
-  return (escala.trabalhadorIds || [])
+export const ORDENACOES = { escala: 'Ordem de inclusão', nome: 'Nome (A–Z)', setor: 'Setor e nome' };
+export const SEM_SETOR = 'sem';
+
+const porNome = (a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR', { sensitivity: 'base' });
+
+/**
+ * Trabalhadores da escala, na ordem escolhida (escala.ordenacao).
+ * Com setorId, só os daquele setor ('sem' = sem setor). Vale para tela, PDF, planilhas e relatório.
+ */
+export function trabalhadoresDaEscala(estado, escala, { setorId } = {}) {
+  let lista = (escala.trabalhadorIds || [])
     .map((id) => estado.trabalhadores.find((t) => t.id === id))
     .filter(Boolean);
+  if (setorId) lista = lista.filter((t) => (setorId === SEM_SETOR ? !t.setorId : t.setorId === setorId));
+  const ordem = escala.ordenacao || 'escala';
+  if (ordem === 'nome') lista = [...lista].sort(porNome);
+  if (ordem === 'setor') {
+    const nomeS = (t) => estado.setores.find((s) => s.id === t.setorId)?.nome || '\uffff';
+    lista = [...lista].sort((a, b) => nomeS(a).localeCompare(nomeS(b), 'pt-BR', { sensitivity: 'base' }) || porNome(a, b));
+  }
+  return lista;
+}
+
+/** Setores presentes entre os trabalhadores da escala (para filtrar e exportar por setor). */
+export function setoresDaEscala(estado, escala) {
+  const todos = trabalhadoresDaEscala(estado, { ...escala, ordenacao: 'escala' });
+  const ids = [...new Set(todos.map((t) => t.setorId || SEM_SETOR))];
+  return ids
+    .map((id) => ({ id, nome: id === SEM_SETOR ? 'Sem setor' : estado.setores.find((s) => s.id === id)?.nome || 'Setor removido' }))
+    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
 export function nomeSetor(estado, setorId) {

@@ -2,6 +2,15 @@
 // Ao lançar uma versão: atualize "version" no package.json e acrescente a entrada aqui (no topo).
 export const NOVIDADES = [
   {
+    versao: '0.7.0',
+    data: '2026-12-11',
+    itens: [
+      'Editor da escala: modo "Mês inteiro" mostra todos os dias do mês na tela. No modo "Detalhada", use os botões "Dias anteriores" e "Próximos dias" ou a barra de rolagem horizontal, agora sempre visível.',
+      'Ordene os trabalhadores por nome (A–Z), por setor e nome ou pela ordem de inclusão. A ordem vale também para o PDF, as planilhas e o relatório.',
+      'Filtro por setor no editor, e exportação por setor na visualização e no relatório: o arquivo sai só com o setor escolhido, na subpasta do setor.',
+    ],
+  },
+  {
     versao: '0.6.0',
     data: '2026-12-11',
     itens: [

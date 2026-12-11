@@ -12,7 +12,7 @@ import { gerarXlsx } from '../export/xlsx.js';
 import { gerarOds } from '../export/ods.js';
 import { Icone, Vazio } from '../components/ui.jsx';
 import { NIVEIS_PADRAO, caminhoEscala, salvarArquivo } from '../lib/diretorio.js';
-import { nomeSetor, trabalhadoresDaEscala } from './Escalas.jsx';
+import { ORDENACOES, nomeSetor, setoresDaEscala, trabalhadoresDaEscala } from './Escalas.jsx';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 // Garante que o worker do pdf.js entre no cache offline.
@@ -27,15 +27,17 @@ export default function Visualizar({ estado, atualizar, empresa, escalaId, setAv
   const [gerando, setGerando] = useState(true);
   const [erro, setErro] = useState('');
   const [zoom, setZoom] = useState(1);
+  const [setorExp, setSetorExp] = useState(''); // '' = todos; exporta só um setor quando escolhido
   const emissao = hojeIso();
 
   const dados = useMemo(() => {
     if (!escala || !empresa) return null;
-    const trabalhadores = trabalhadoresDaEscala(estado, escala);
+    const trabalhadores = trabalhadoresDaEscala(estado, escala, { setorId: setorExp || undefined });
     const notas = listarNotas(escala, trabalhadores);
     const resultado = diagramar({ escala, trabalhadores, setores: estado.setores, papel: escala.papel || 'A4', ciencia: Boolean(escala.ciencia), notas: notas.lista });
-    return { empresa, setorNome: nomeSetor(estado, escala.setorId), escala, resultado, emissao, trabalhadores, notas };
-  }, [estado, escala, empresa, emissao]);
+    const setorNome = setorExp ? setoresDaEscala(estado, escala).find((s) => s.id === setorExp)?.nome || nomeSetor(estado, escala.setorId) : nomeSetor(estado, escala.setorId);
+    return { empresa, setorNome, escala, resultado, emissao, trabalhadores, notas };
+  }, [estado, escala, empresa, emissao, setorExp]);
 
   // Gera o PDF e desenha a página na tela (a prévia é o próprio arquivo).
   useEffect(() => {
@@ -75,7 +77,9 @@ export default function Visualizar({ estado, atualizar, empresa, escalaId, setAv
   if (!empresa) return null;
 
   const { resultado } = dados;
-  const nomeArquivo = `Escala_${escala.numero}_${MESES[escala.mes - 1]}_${escala.ano}`;
+  const setoresEscala = setoresDaEscala(estado, escala);
+  const sufixoSetor = setorExp ? `_${dados.setorNome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '_')}` : '';
+  const nomeArquivo = `Escala_${escala.numero}_${MESES[escala.mes - 1]}_${escala.ano}${sufixoSetor}`;
   const mudarPapel = (papel) => atualizar((s) => ({ escalas: s.escalas.map((e) => (e.id === escala.id ? { ...e, papel } : e)) }));
 
   const imprimir = () => {
@@ -126,6 +130,15 @@ export default function Visualizar({ estado, atualizar, empresa, escalaId, setAv
           <p className="sub">Papel {layout.pagina.nome} paisagem · página única · fonte {layout.fontes.nome.toString().replace('.', ',')} pt nos nomes · {NIVEIS[layout.nivel]}</p>
         </div>
         <div className="opcoes-doc">
+        <select className="seletor-cores" aria-label="Ordem dos trabalhadores" value={escala.ordenacao || 'escala'} onChange={(e) => atualizar((s) => ({ escalas: s.escalas.map((x) => (x.id === escala.id ? { ...x, ordenacao: e.target.value } : x)) }))}>
+          {Object.entries(ORDENACOES).map(([k, v]) => <option key={k} value={k}>Ordem: {v}</option>)}
+        </select>
+        {setoresEscala.length > 1 ? (
+          <select className="seletor-cores" aria-label="Setor a exportar" value={setorExp} onChange={(e) => setSetorExp(e.target.value)}>
+            <option value="">Setor: todos</option>
+            {setoresEscala.map((s) => <option key={s.id} value={s.id}>Setor: {s.nome}</option>)}
+          </select>
+        ) : null}
         <select className="seletor-cores" aria-label="Esquema de cores" value={escala.esquema || 'suave'} onChange={(e) => atualizar((s) => ({ escalas: s.escalas.map((x) => (x.id === escala.id ? { ...x, esquema: e.target.value } : x)) }))}>
           {Object.entries(ESQUEMAS).map(([k, v]) => <option key={k} value={k}>Cores: {v.nome}</option>)}
         </select>

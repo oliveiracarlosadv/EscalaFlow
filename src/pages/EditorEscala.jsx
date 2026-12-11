@@ -1,12 +1,12 @@
 // Editor da escala: grade trabalhadores x dias, pincel de códigos e alertas trabalhistas.
-import { Suspense, useMemo, useState } from 'react';
+import { Suspense, useMemo, useRef, useState } from 'react';
 import ProtecaoErro, { lazyComRecarga } from '../components/ProtecaoErro.jsx';
 import { ESQUEMAS, ORDEM_TIPOS, horarioEmpilhado, tiposDoEsquema } from '../lib/codes.js';
 import { DIAS_SEMANA, MESES, diasDoMes, feriadosNacionais } from '../lib/dates.js';
 import { gerarEscala } from '../lib/motor.js';
 import { validarEscala } from '../lib/validacao.js';
 import { Campo, Icone, Modal, Vazio } from '../components/ui.jsx';
-import { nomeSetor, trabalhadoresDaEscala } from './Escalas.jsx';
+import { ORDENACOES, nomeSetor, setoresDaEscala, trabalhadoresDaEscala } from './Escalas.jsx';
 import { listarNotas, textoNota } from '../lib/notas.js';
 import { aplicarMudancas } from '../lib/assistente.js';
 
@@ -23,7 +23,18 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
   const [ia, setIa] = useState(false);
   const [desfazerIA, setDesfazerIA] = useState(null); // { celulas, qtd, explicacao }
 
-  const trabalhadores = escala ? trabalhadoresDaEscala(estado, escala) : [];
+  const [filtroSetor, setFiltroSetor] = useState('');
+  const [mesInteiro, setMesInteiroEstado] = useState(() => {
+    try { const v = localStorage.getItem('escalaflow:grade-mes-inteiro'); return v === null ? window.innerWidth >= 900 : v === '1'; } catch { return true; }
+  });
+  const setMesInteiro = (v) => { setMesInteiroEstado(v); try { localStorage.setItem('escalaflow:grade-mes-inteiro', v ? '1' : '0'); } catch { /* */ } };
+  const gradeRef = useRef(null);
+  const rolar = (sentido) => { const g = gradeRef.current; if (g) g.scrollBy({ left: sentido * (g.clientWidth - 200), behavior: 'smooth' }); };
+
+  const todosDaEscala = escala ? trabalhadoresDaEscala(estado, escala) : [];
+  const trabalhadores = todosDaEscala;
+  const setoresEscala = escala ? setoresDaEscala(estado, escala) : [];
+  const visiveis = filtroSetor ? trabalhadoresDaEscala(estado, escala, { setorId: filtroSetor }) : trabalhadores;
   const alertas = useMemo(() => (escala ? validarEscala(escala, trabalhadores) : []), [escala, trabalhadores]);
 
   if (!escala) return <Vazio titulo="Escala não encontrada" texto="Ela pode ter sido excluída." acao={<a className="btn btn-primario" href="#/escalas">Voltar às escalas</a>} />;
@@ -172,7 +183,33 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
       {trabalhadores.length === 0 ? (
         <Vazio titulo="Escala sem trabalhadores" texto="Adicione trabalhadores a esta escala." />
       ) : (
-        <div className="grade-wrap">
+        <>
+        <div className="grade-barra">
+          <label className="grade-opcao">Ordenar
+            <select value={escala.ordenacao || 'escala'} onChange={(e) => salvarEscala({ ordenacao: e.target.value })}>
+              {Object.entries(ORDENACOES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select>
+          </label>
+          {setoresEscala.length > 1 ? (
+            <label className="grade-opcao">Setor
+              <select value={filtroSetor} onChange={(e) => setFiltroSetor(e.target.value)}>
+                <option value="">Todos ({trabalhadores.length})</option>
+                {setoresEscala.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}
+              </select>
+            </label>
+          ) : null}
+          <div className="seg" role="radiogroup" aria-label="Visualização da grade">
+            <button role="radio" aria-checked={mesInteiro} className={mesInteiro ? 'ativo' : ''} onClick={() => setMesInteiro(true)}>Mês inteiro</button>
+            <button role="radio" aria-checked={!mesInteiro} className={!mesInteiro ? 'ativo' : ''} onClick={() => setMesInteiro(false)}>Detalhada</button>
+          </div>
+          {!mesInteiro ? (
+            <span className="grade-rolar">
+              <button className="btn btn-sec btn-peq" onClick={() => rolar(-1)} aria-label="Ver dias anteriores">◀ Dias anteriores</button>
+              <button className="btn btn-sec btn-peq" onClick={() => rolar(1)} aria-label="Ver próximos dias">Próximos dias ▶</button>
+            </span>
+          ) : null}
+        </div>
+        <div className={`grade-wrap${mesInteiro ? ' mes-inteiro' : ''}`} ref={gradeRef}>
           <table className="grade">
             <thead>
               <tr>
@@ -187,7 +224,7 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
               </tr>
             </thead>
             <tbody>
-              {trabalhadores.map((t) => (
+              {visiveis.map((t) => (
                 <tr key={t.id}>
                   <th className="fixa">
                     <span className="g-nome">{t.nome}</span>
@@ -198,12 +235,12 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
                   {dias.map((d) => {
                     const cel = escala.celulas[t.id]?.[d.iso];
                     const tipo = cel ? TIPOS[cel.tipo] : null;
-                    const linhas = cel?.tipo === 'TRABALHO' ? horarioEmpilhado(cel.entrada, cel.saida) : [tipo?.rotulo || ''];
+                    const linhas = cel?.tipo === 'TRABALHO' ? horarioEmpilhado(cel.entrada, cel.saida) : [mesInteiro ? (tipo?.rotulo || '').replace('.', '').slice(0, 3) : tipo?.rotulo || ''];
                     return (
                       <td
                         key={d.iso}
                         className={`${alertasPorCelula.has(`${t.id}|${d.iso}`) ? 'com-alerta' : ''}${d.semana === 0 || d.semana === 6 ? ' fds' : ''}${notas.porCelula[`${t.id}|${d.iso}`] ? ' com-nota' : ''}`}
-                        title={escala.notasCel?.[t.id]?.[d.iso] || undefined}
+                        title={[mesInteiro && tipo ? tipo.rotulo : '', escala.notasCel?.[t.id]?.[d.iso]].filter(Boolean).join(' · ') || undefined}
                         style={cel && cel.tipo !== 'TRABALHO' ? { background: tipo.cor, color: tipo.texto } : undefined}
                       >
                         <button onClick={() => aplicar(t, d.iso)} aria-label={`${t.nome}, dia ${d.dia}: ${tipo?.rotulo || 'vazio'}. ${pincel === 'NOTA' ? 'Anotar' : `Aplicar ${TIPOS[pincel].rotulo}`}`}>
@@ -217,6 +254,7 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       <div className="legenda-tela">

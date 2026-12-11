@@ -483,3 +483,23 @@ input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px 
 .boas-vindas-dir ul { padding-left: 18px; margin: 0 0 10px; }
 .boas-vindas-dir li { margin-bottom: 6px; }
 .dica-dir { display: flex; gap: 8px; align-items: flex-start; background: #F0FDFA; border: 1px solid #99F6E4; border-radius: 8px; padding: 8px 10px; font-size: .9rem; }
+
+/* Grade do editor: barra de opções, mês inteiro e rolagem horizontal visível */
+.grade-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 8px; }
+.grade-opcao { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--suave); }
+.grade-opcao select { padding: 6px 8px; border: 1px solid var(--borda); border-radius: 8px; background: #fff; font: inherit; color: var(--texto, inherit); }
+.grade-rolar { display: inline-flex; gap: 6px; margin-left: auto; }
+.grade-wrap { scrollbar-width: auto; scrollbar-color: #9AA5B1 #EEF1F4; }
+.grade-wrap::-webkit-scrollbar { height: 14px; width: 12px; }
+.grade-wrap::-webkit-scrollbar-track { background: #EEF1F4; }
+.grade-wrap::-webkit-scrollbar-thumb { background: #9AA5B1; border-radius: 8px; border: 3px solid #EEF1F4; }
+.grade-wrap::-webkit-scrollbar-thumb:hover { background: #6B7785; }
+.grade-wrap.mes-inteiro .grade { width: 100%; table-layout: fixed; }
+.grade-wrap.mes-inteiro .grade .fixa { width: 150px; min-width: 0; max-width: none; padding: 4px 22px 4px 8px; }
+.grade-wrap.mes-inteiro .grade .g-nome { font-size: .72rem; }
+.grade-wrap.mes-inteiro .grade .g-funcao { font-size: .62rem; }
+.grade-wrap.mes-inteiro .grade thead th:not(.fixa) { min-width: 0; padding: 3px 0; font-size: .6rem; }
+.grade-wrap.mes-inteiro .grade td { height: 34px; }
+.grade-wrap.mes-inteiro .grade td button { min-width: 0; font-size: .58rem; letter-spacing: -.02em; overflow: hidden; }
+.grade-wrap.mes-inteiro .grade td[style] button { font-size: .56rem; }
+.grade-wrap.mes-inteiro .grade { min-width: calc(150px + 31 * 31px); }

@@ -43,6 +43,8 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 | 33 | [Um fim de semana de folga por mês](#33-um-fim-de-semana-de-folga-por-mês) | Concluída |
 | 34 | [Relatório de horas e faltas](#34-relatório-de-horas-e-faltas) | Concluída |
 | 35 | [Boas-vindas: pastas do Diretório](#35-boas-vindas-pastas-do-diretório) | Concluída |
+| 36 | [Todos os dias na grade e rolagem horizontal](#36-todos-os-dias-na-grade-e-rolagem-horizontal) | Concluída |
+| 37 | [Ordem alfabética, por setor e exportação por setor](#37-ordem-alfabética-por-setor-e-exportação-por-setor) | Concluída |
 
 ---
 
@@ -294,6 +296,18 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 **Pedido:** "no primeiro uso tem que ter no splash screen a importância de definir as pastas do diretório, com a explicação do motivo".
 
 **Executado:** no primeiro uso (e para quem ainda não definiu as pastas), logo após a tela de abertura, aparece a janela "Antes de começar: defina as pastas", explicando que os dados ficam só no aparelho, o backup semanal e a organização dos documentos, com dica de pasta sincronizada na nuvem e botões para escolher as pastas ali mesmo. Aparece uma vez.
+
+## 36. Todos os dias na grade e rolagem horizontal
+
+**Pedido:** "nessa tela, tem que organizar para aparecer todos os dias do mês ou criar uma barra de rolagem horizontal para termos acesso" (com imagem do editor cortado no dia 23).
+
+**Executado:** modo "Mês inteiro" (padrão no computador) com os 31 dias visíveis em tela de 1400 px; modo "Detalhada" com botões "Dias anteriores"/"Próximos dias" e barra de rolagem horizontal sempre visível. Em telas estreitas, a grade compacta também rola.
+
+## 37. Ordem alfabética, por setor e exportação por setor
+
+**Pedido:** "na escala, os nomes podem ser classificados por ordem alfabética ou por escolha de setor, para serem inclusive exportadas por setor".
+
+**Executado:** opção "Ordenar" (inclusão, nome A–Z, setor e nome) guardada na escala e aplicada ao PDF, planilhas e relatório; filtro de setor no editor; escolha do setor na visualização e no relatório para exportar só aquele setor (testado: PDF com "Setor / equipe: Padaria" e XLSX gravado em `.../Padaria/2026/12 - Dezembro/..._Padaria.xlsx`).
 
 ---
 

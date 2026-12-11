@@ -316,6 +316,21 @@ Detalhes em [REGRAS_TRABALHISTAS.md](REGRAS_TRABALHISTAS.md).
 
 ![Editor da escala](images/tela-editor.jpg)
 
+**Ver todos os dias, ordenar e filtrar**
+
+Acima da grade ficam as opções de exibição:
+
+| Opção | O que faz |
+|---|---|
+| **Mês inteiro** | Mostra todos os dias do mês na tela, com células compactas (FOL, FER, FÉR…). Passe o mouse para ver o nome completo |
+| **Detalhada** | Células maiores. Use **◀ Dias anteriores** e **Próximos dias ▶** ou a barra de rolagem horizontal |
+| **Ordenar** | Ordem de inclusão, **Nome (A–Z)** ou **Setor e nome**. A ordem vale também para PDF, planilhas e relatório |
+| **Setor** | Mostra só os trabalhadores de um setor (aparece quando a escala tem mais de um) |
+
+![Grade no modo Mês inteiro](images/tela-grade-mes-inteiro.jpg)
+
+**Exportar por setor:** em **Visualizar e exportar** (ou no **Relatório**), escolha **Setor: …**. O PDF e as planilhas saem só com aquele setor, com o nome do setor no cabeçalho e no arquivo, gravados na subpasta do setor.
+
 **Aplicar códigos**
 
 1. Escolha um código na barra: **TRABALHO**, **FOLGA**, **COMP.**, **FERIADO**, **FÉRIAS** ou **AFAST.**

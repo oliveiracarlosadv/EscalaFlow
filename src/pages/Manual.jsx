@@ -68,6 +68,9 @@ const CAPITULOS = [
       'Toque nas células para aplicar o código escolhido.',
       'Para TRABALHO com horário diferente, desmarque "Horário do cadastro" e informe entrada e saída.',
       '"Montar automaticamente" refaz a escala; você pode manter férias, afastamentos e compensações já lançados.',
+      'Acima da grade: "Mês inteiro" mostra todos os dias na tela; "Detalhada" mostra as células maiores, com os botões "Dias anteriores" e "Próximos dias" e a barra de rolagem horizontal.',
+      'Em "Ordenar", escolha Nome (A–Z), Setor e nome ou Ordem de inclusão. A ordem vale também para os documentos. Em "Setor", veja só um setor.',
+      'Para exportar um setor só, escolha o setor em "Visualizar e exportar" (ou no Relatório). O arquivo é gravado na subpasta do setor.',
     ],
   },
   {

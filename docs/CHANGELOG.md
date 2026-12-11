@@ -4,6 +4,14 @@
 
 Alterações relevantes do EscalaFlow. Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.7.0] - 2026-12-11
+
+### Adicionado
+
+- Editor: modo **Mês inteiro** (todos os dias na tela) e modo **Detalhada** com botões de rolagem e barra horizontal sempre visível.
+- **Ordenação** dos trabalhadores (inclusão, nome A–Z, setor e nome), guardada na escala e aplicada aos documentos.
+- **Filtro e exportação por setor** no editor, na visualização (PDF, XLSX, ODS) e no relatório.
+
 ## [0.6.0] - 2026-12-11
 
 ### Adicionado

@@ -4,20 +4,22 @@ import { DIAS_SEMANA, MESES, formatBr, hojeIso } from '../lib/dates.js';
 import { calcularRelatorio, descreverFaltas, fmtHoras, proximaFalta, TIPOS_FALTA } from '../lib/relatorio.js';
 import { NIVEIS_PADRAO, caminhoEscala, salvarArquivo } from '../lib/diretorio.js';
 import { Icone, Vazio } from '../components/ui.jsx';
-import { nomeSetor, trabalhadoresDaEscala } from './Escalas.jsx';
+import { nomeSetor, setoresDaEscala, trabalhadoresDaEscala } from './Escalas.jsx';
 
 export default function Relatorio({ estado, atualizar, escalaId, setAviso }) {
   const escala = estado.escalas.find((e) => e.id === escalaId);
   const empresa = estado.empresas.find((e) => e.id === escala?.empresaId);
   const [faltasAbertas, setFaltasAbertas] = useState(false);
   const [exportando, setExportando] = useState(false);
+  const [setorFiltro, setSetorFiltro] = useState('');
 
-  const trabalhadores = useMemo(() => (escala ? trabalhadoresDaEscala(estado, escala) : []), [estado, escala]);
+  const trabalhadores = useMemo(() => (escala ? trabalhadoresDaEscala(estado, escala, { setorId: setorFiltro || undefined }) : []), [estado, escala, setorFiltro]);
   const rel = useMemo(() => (escala ? calcularRelatorio(escala, trabalhadores) : null), [escala, trabalhadores]);
 
   if (!escala || !empresa) return <Vazio titulo="Escala não encontrada" texto="" acao={<a className="btn btn-primario" href="#/escalas">Voltar</a>} />;
 
-  const setor = nomeSetor(estado, escala.setorId);
+  const setoresEscala = setoresDaEscala(estado, escala);
+  const setor = setorFiltro ? setoresEscala.find((s) => s.id === setorFiltro)?.nome || nomeSetor(estado, escala.setorId) : nomeSetor(estado, escala.setorId);
   const titulo = `${MESES[escala.mes - 1]} de ${escala.ano}`;
 
   const alternarFalta = (tid, iso) => {
@@ -40,7 +42,7 @@ export default function Relatorio({ estado, atualizar, escalaId, setAviso }) {
       const { gerarRelatorioXlsx } = await import('../export/relatorioXlsx.js');
       const blob = await gerarRelatorioXlsx({ rel, empresa, escala, setor, emissao: hojeIso() });
       const subpastas = caminhoEscala(estado.diretorio?.niveis || NIVEIS_PADRAO, { cliente: empresa.nomeFantasia || empresa.razaoSocial, rotina: setor, ano: escala.ano, mes: escala.mes });
-      const r = await salvarArquivo('documentos', subpastas, `Relatorio_horas_${escala.numero}_${MESES[escala.mes - 1]}_${escala.ano}.xlsx`, blob);
+      const r = await salvarArquivo('documentos', subpastas, `Relatorio_horas_${escala.numero}_${MESES[escala.mes - 1]}_${escala.ano}${setorFiltro ? `_${setor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '_')}` : ''}.xlsx`, blob);
       setAviso(r.gravado ? `Relatório salvo em ${r.local}.` : 'Relatório (XLSX) gerado.');
     } catch (e) {
       setAviso(`Falha ao exportar: ${e.message}`);
@@ -68,6 +70,12 @@ export default function Relatorio({ estado, atualizar, escalaId, setAviso }) {
           <p className="sub">{empresa.nomeFantasia} · {titulo} · {setor} · Nº {escala.numero}</p>
         </div>
         <div className="opcoes-doc sem-impressao">
+          {setoresEscala.length > 1 ? (
+            <select className="seletor-cores" aria-label="Setor" value={setorFiltro} onChange={(e) => setSetorFiltro(e.target.value)}>
+              <option value="">Setor: todos</option>
+              {setoresEscala.map((s) => <option key={s.id} value={s.id}>Setor: {s.nome}</option>)}
+            </select>
+          ) : null}
           <button className="btn btn-sec" onClick={() => setFaltasAbertas((v) => !v)}><Icone nome="editar" tamanho={18} /> {faltasAbertas ? 'Fechar faltas' : 'Marcar faltas'}</button>
           <button className="btn btn-sec" onClick={imprimir}><Icone nome="pdf" tamanho={18} /> Imprimir / PDF</button>
           <button className="btn btn-primario" onClick={exportarXlsx} disabled={exportando}><Icone nome="backup" tamanho={18} /> {exportando ? 'Gerando…' : 'Exportar Excel'}</button>
