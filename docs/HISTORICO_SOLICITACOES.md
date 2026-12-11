@@ -26,6 +26,11 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 | 16 | [Botões no README: página inicial e app](#16-botões-no-readme-página-inicial-e-app) | Concluída |
 | 17 | [README CTA, intuitivo e moderno](#17-readme-cta-intuitivo-e-moderno) | Concluída |
 | 18 | [Crédito do criador na splash screen](#18-crédito-do-criador-na-splash-screen) | Concluída |
+| 19 | [Publicar imediatamente no GitHub](#19-publicar-imediatamente-no-github) | Concluída |
+| 20 | [Usar o Llama já instalado no PC](#20-usar-o-llama-já-instalado-no-pc) | Concluída |
+| 21 | [Aviso: mesmo uso no celular e no PC](#21-aviso-mesmo-uso-no-celular-e-no-pc) | Concluída |
+| 22 | [Janela de atualização com novidades](#22-janela-de-atualização-com-novidades) | Concluída |
+| 23 | [Perfil do Gestor](#23-perfil-do-gestor) | Concluída |
 
 ---
 
@@ -173,6 +178,36 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 **Pedido:** "na splash screen tem que ter: Criado por Carlos A. A. Oliveira".
 
 **Executado:** rodapé da splash screen com "Criado por **Carlos A. A. Oliveira** · Lex Tecnologias".
+
+## 19. Publicar imediatamente no GitHub
+
+**Pedido:** "imediatamente publique o que já tem pronto no github, quero usar".
+
+**Executado:** envio ao GitHub, GitHub Pages ativado e publicação automática conferida. Página inicial: <https://oliveiracarlosadv.github.io/EscalaFlow/>; app: <https://oliveiracarlosadv.github.io/EscalaFlow/app/>.
+
+## 20. Usar o Llama já instalado no PC
+
+**Pedido:** "se o escala flow detectar que o lhama já existe no pc, ele não precisa instalar outro".
+
+**Executado:** o assistente procura o Ollama no computador (`localhost:11434`). Os modelos instalados aparecem como "Já instalado · sem download" e o Llama é pré-selecionado. Se o Ollama bloquear o endereço do app, o assistente mostra o comando para liberá-lo (`OLLAMA_ORIGINS`); se não houver o Llama, sugere `ollama pull llama3.2`. Teste completo feito com um modelo local: sugestão, aplicação e desfazer.
+
+## 21. Aviso: mesmo uso no celular e no PC
+
+**Pedido:** "tem que ter um aviso para que o uso do celular seja idêntico ao do PC, tem que fazer o backup no PC, e restaurar no celular e vice-versa".
+
+**Executado:** aviso em destaque no Início, passo a passo na tela Backup, lembrete no Perfil do Gestor e seção nos manuais (app e GitHub).
+
+## 22. Janela de atualização com novidades
+
+**Pedido:** "sempre que houver alguma atualização, ela será realizada ao abrir o web app, com o pop-up de informação que houve atualização e informando o que mudou".
+
+**Executado:** o app procura versão nova a cada abertura e, depois de atualizado, mostra a janela "EscalaFlow atualizado: versão X" com a lista de mudanças. O texto vem de `src/lib/novidades.js`; o histórico completo fica em Sobre › Novidades.
+
+## 23. Perfil do Gestor
+
+**Pedido:** "tem que ter no menu direito a opção: Perfil do Gestor, para cadastrar o Gestor, que pode ser trabalhador ou empresa: nome completo, CPF/CNPJ, e-mail, logo, endereço e telefone".
+
+**Executado:** botão do perfil no canto superior direito e item "Perfil do Gestor" no menu. Cadastro com tipo (pessoa ou empresa), nome completo, CPF ou CNPJ com máscara, e-mail, telefone com máscara, endereço e logo. O nome é sugerido como responsável nas novas escalas.
 
 ---
 

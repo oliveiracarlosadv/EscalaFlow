@@ -24,7 +24,8 @@ if (splash) {
 // Service worker: habilita instalação e uso offline (somente na versão compilada).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    // Ao abrir, procura uma versão nova do app (a janela de novidades mostra o que mudou).
+    navigator.serviceWorker.register('./sw.js').then((r) => r.update()).catch(() => {});
     // Pré-carrega o módulo de exportação e guarda no cache offline os arquivos
     // já baixados nesta primeira visita (antes de o service worker assumir).
     setTimeout(async () => {

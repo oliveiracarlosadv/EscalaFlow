@@ -54,6 +54,8 @@ Gratuito, direto no navegador, no computador e no celular. Agora com **assistent
 | 🎨 **Cores e anotações** | Esquemas de cores (inclusive para daltonismo) e anotações livres nos dias |
 | 🤖 **Assistente de IA** | Peça ajustes em português; o Llama sugere e você aprova |
 | 📱 **Computador e celular** | Tela fixa e responsiva, instalável e com funcionamento offline |
+| 👤 **Perfil do Gestor** | Gestor pessoa ou empresa: nome, CPF/CNPJ, e-mail, telefone, endereço e logo |
+| 🔔 **Novidades** | Atualiza sozinho ao abrir e mostra o que mudou |
 | 🔒 **Privacidade** | Os dados ficam no seu aparelho; backup em um clique |
 
 ## 🤖 Assistente de IA gratuito (Llama)
@@ -70,7 +72,7 @@ Escreva o que precisa e o **Llama** propõe as mudanças na escala:
 
 A IA roda **dentro do navegador** (WebLLM + WebGPU): sem mensalidade, sem chave de acesso e sem enviar os dados da equipe para a internet. Você vê cada alteração e o efeito nos alertas antes de aplicar, e pode desfazer.
 
-<sub>Requer Chrome ou Edge atualizados, com WebGPU. Na primeira vez o modelo (0,7 a 1,8 GB) é baixado e fica guardado no aparelho.</sub>
+<sub>Já tem o Llama instalado pelo Ollama? O EscalaFlow usa ele, sem baixar nada. Senão, requer Chrome ou Edge atualizados, com WebGPU; o modelo (0,7 a 1,8 GB) é baixado uma vez e fica guardado no aparelho.</sub>
 
 </td>
 <td width="45%"><img src="docs/images/tela-ia-ativar.jpg" alt="Assistente de IA do EscalaFlow"></td>
@@ -105,6 +107,9 @@ A IA roda **dentro do navegador** (WebLLM + WebGPU): sem mensalidade, sem chave 
 </div>
 
 **Instalar:** abra o app e toque em **Instalar app**. No iPhone, use o Safari › Compartilhar › *Adicionar à Tela de Início*. [Passo a passo completo](docs/MANUAL_USUARIO.md#capítulo-1-primeiros-passos)
+
+> [!IMPORTANT]
+> **Mesmos dados no computador e no celular:** cada aparelho guarda os próprios dados. Faça o **backup** no PC e **restaure** no celular, ou o contrário, sempre a partir do aparelho mais atualizado. [Passo a passo](docs/MANUAL_USUARIO.md#capítulo-21-backup-e-restauração)
 
 ## 📚 Manuais e documentação
 

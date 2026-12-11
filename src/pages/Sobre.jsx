@@ -1,5 +1,6 @@
 // Sobre o aplicativo e o criador (dados públicos do perfil no GitHub).
 import { version } from '../../package.json';
+import { HistoricoNovidades } from '../components/Novidades.jsx';
 
 export default function Sobre() {
   return (
@@ -32,6 +33,12 @@ export default function Sobre() {
             <li><a href="https://github.com/oliveiracarlosadv/EscalaFlow" target="_blank" rel="noreferrer">Repositório do EscalaFlow</a></li>
           </ul>
         </div>
+      </div>
+
+      <div className="bloco">
+        <h2>Novidades</h2>
+        <p className="sub">O EscalaFlow se atualiza sozinho ao ser aberto com internet. Histórico de versões:</p>
+        <HistoricoNovidades />
       </div>
 
       <div className="bloco">

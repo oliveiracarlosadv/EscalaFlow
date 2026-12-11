@@ -85,11 +85,12 @@ const CAPITULOS = [
     titulo: '10. Assistente de IA (Llama)',
     passos: [
       'No editor da escala, toque em "Assistente IA". A IA é gratuita e roda dentro do navegador: os dados da escala não são enviados a nenhum servidor.',
-      'Na primeira vez, escolha o modelo (Recomendado ou Leve) e toque em "Baixar e ativar IA". O download (0,7 a 1,8 GB) acontece uma única vez; prefira Wi-Fi.',
+      'Se o Llama já estiver instalado no computador pelo Ollama, ele aparece como "Já instalado" e é usado sem nenhum download.',
+      'Senão, escolha o modelo (Recomendado ou Leve) e toque em "Baixar e ativar IA". O download (0,7 a 1,8 GB) acontece uma única vez; prefira Wi-Fi.',
       'Escreva o que deseja (ex.: "Dê folga à Ana no dia 24 e coloque a Beatriz no lugar") ou escolha uma sugestão pronta, e toque em "Pedir sugestão".',
       'Revise a lista de alterações e a quantidade de alertas trabalhistas antes e depois. Toque em "Aplicar" para gravar ou em "Descartar".',
       'Depois de aplicar, a faixa no topo do editor oferece "Desfazer".',
-      'Requer Chrome ou Edge atualizados no computador (WebGPU). A IA pode errar: sempre revise antes de aplicar.',
+      'Requer Chrome ou Edge atualizados no computador (WebGPU) ou o Ollama instalado. A IA pode errar: sempre revise antes de aplicar.',
     ],
   },
   {
@@ -115,10 +116,26 @@ const CAPITULOS = [
       'Os dados ficam somente neste aparelho. Limpar os dados do navegador apaga as escalas.',
       'Em Mais › Backup, toque em "Baixar backup" e guarde o arquivo .json em local seguro.',
       'Para levar os dados a outro aparelho ou recuperá-los, use "Restaurar backup" e selecione o arquivo.',
+      'Computador e celular não se sincronizam sozinhos. Para deixá-los idênticos: baixe o backup no aparelho com as alterações mais recentes, envie o arquivo ao outro (e-mail, WhatsApp, nuvem) e restaure lá. Vale nos dois sentidos: do PC para o celular e do celular para o PC.',
     ],
   },
   {
-    titulo: '14. Solução de problemas',
+    titulo: '14. Perfil do Gestor',
+    passos: [
+      'Abra pelo botão redondo no canto superior direito ou pelo menu (no celular: Mais › Perfil do Gestor).',
+      'Escolha se o gestor é uma pessoa (trabalhador) ou uma empresa e preencha nome completo, CPF ou CNPJ, e-mail, telefone, endereço e, se quiser, a logo ou foto.',
+      'O nome é sugerido como responsável pela elaboração nas novas escalas. O perfil entra no backup.',
+    ],
+  },
+  {
+    titulo: '15. Atualizações',
+    passos: [
+      'O EscalaFlow se atualiza sozinho quando é aberto com internet. Depois de uma atualização, uma janela mostra o que mudou.',
+      'O histórico de versões fica em Sobre › Novidades. Seus dados continuam no aparelho.',
+    ],
+  },
+  {
+    titulo: '16. Solução de problemas',
     passos: [
       'Prévia com aviso de A3: reduza a quantidade de trabalhadores por escala (escala por setor) ou use A3.',
       'Botão "Instalar agora" não aparece: siga o passo a passo manual da sua plataforma; no iPhone, use o Safari.',

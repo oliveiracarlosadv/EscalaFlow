@@ -96,7 +96,8 @@
     .chamada .intro { color: rgba(255,255,255,.9); }
     footer { padding: 28px 0; color: var(--suave); font-size: .88rem; border-top: 1px solid var(--borda); }
     footer .largura { display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; }
-  </style>
+  .aviso-sync{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:12px 14px;margin:0 0 18px;font-size:.95rem;color:#1E3A5F}
+</style>
 </head>
 <body>
   <header class="topo">
@@ -156,7 +157,7 @@
             <li>"Dê folga à Ana no dia 24 e coloque a Beatriz no lugar."</li>
             <li>Você revisa cada alteração e vê os alertas antes de aplicar, e pode desfazer.</li>
           </ul>
-          <p class="intro" style="margin-top:18px;font-size:.92rem">Requer Google Chrome ou Microsoft Edge atualizados, com WebGPU. Na primeira vez, o modelo (0,7 a 1,8 GB) é baixado e fica guardado no aparelho.</p>
+          <p class="intro" style="margin-top:18px;font-size:.92rem">Já tem o Llama instalado pelo Ollama? O EscalaFlow usa ele, sem baixar nada. Senão, no Chrome ou Edge atualizados (WebGPU), o modelo (0,7 a 1,8 GB) é baixado uma vez e fica guardado no aparelho.</p>
         </div>
         <div class="moldura"><img src="img/tela-ia-ativar.jpg" alt="Assistente de IA do EscalaFlow" loading="lazy" /></div>
       </div>
@@ -182,6 +183,7 @@
         <div>
           <h2>No computador e no celular</h2>
           <p class="intro">Tela fixa e responsiva, como um aplicativo. Instale na tela inicial e use até sem internet.</p>
+          <p class="aviso-sync"><strong>Mesmos dados nos dois aparelhos:</strong> cada aparelho guarda os próprios dados. Faça o <strong>backup</strong> no computador e <strong>restaure</strong> no celular, ou o contrário, sempre a partir do mais atualizado.</p>
           <a class="btn btn-app" href="app/">Abrir o app</a>
         </div>
         <div class="celulares">

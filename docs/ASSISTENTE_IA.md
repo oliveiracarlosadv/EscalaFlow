@@ -40,7 +40,32 @@ A IA **não altera nada sozinha**: ela devolve uma lista de alterações, que o 
 | Placa de vídeo | Memória de vídeo conforme o modelo (tabela abaixo) |
 | Internet | Apenas no primeiro uso, para baixar o modelo |
 
-Sem WebGPU, o assistente informa que não pode rodar; o restante do app funciona normalmente.
+Sem WebGPU e sem Ollama, o assistente informa que não pode rodar; o restante do app funciona normalmente.
+
+## Llama já instalado no computador (Ollama)
+
+Se o computador já tem o Llama instalado pelo [Ollama](https://ollama.com), o EscalaFlow **usa esse modelo e não baixa outro**. Ao abrir o assistente, o app consulta `http://localhost:11434/api/tags` (limite de 1,5 s):
+
+| Situação | O que o assistente mostra |
+|---|---|
+| Ollama com modelos | Cada modelo aparece como **Já instalado · sem download**; um modelo Llama é pré-selecionado |
+| Ollama sem modelos | Sugere `ollama pull llama3.2` |
+| Ollama bloqueando o endereço do app | Explica como liberar (abaixo) |
+| Sem Ollama | Usa os modelos do navegador (WebLLM) |
+
+Com o Ollama, os pedidos vão para `localhost:11434/api/chat` (no próprio computador), com resposta em JSON validada pelo mesmo esquema. Funciona mesmo sem WebGPU.
+
+**Liberar o app no Ollama.** Por segurança, o Ollama só atende endereços autorizados (endereços `localhost` são aceitos por padrão). Para usar a versão publicada, autorize uma vez e reinicie o Ollama:
+
+```bash
+# Mac
+launchctl setenv OLLAMA_ORIGINS "https://oliveiracarlosadv.github.io"
+```
+
+```bat
+:: Windows (Prompt de Comando)
+setx OLLAMA_ORIGINS "https://oliveiracarlosadv.github.io"
+```
 
 ## Modelos disponíveis
 
@@ -56,7 +81,7 @@ Os arquivos vêm do repositório público `mlc-ai` no Hugging Face e ficam no Ca
 ## Fluxo de uso
 
 1. No editor da escala, clique em **Assistente IA**.
-2. Escolha o modelo e clique em **Baixar e ativar IA** (ou **Ativar IA**, se já baixado).
+2. Escolha o modelo e clique em **Baixar e ativar IA** (ou **Ativar IA**, se já baixado ou já instalado no Ollama).
 3. Escreva o pedido ou escolha uma sugestão pronta e clique em **Pedir sugestão**.
 4. Revise a lista de alterações (dia, trabalhador, de → para) e a contagem de alertas trabalhistas antes e depois.
 5. **Aplicar** grava as alterações; uma faixa no editor oferece **Desfazer**.

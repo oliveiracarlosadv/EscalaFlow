@@ -29,9 +29,20 @@ export default function Backup({ estado, substituir, setAviso }) {
       <h1>Backup e restauração</h1>
       <p className="sub">Os dados do EscalaFlow ficam salvos somente neste navegador/aparelho. Gere backups com frequência e guarde-os em local seguro.</p>
 
+      <div className="bloco aviso-aparelhos">
+        <h2><Icone nome="aparelhos" /> Computador e celular com os mesmos dados</h2>
+        <p>O EscalaFlow guarda os dados <strong>em cada aparelho</strong>. Para que o celular fique idêntico ao computador (ou o contrário):</p>
+        <ol>
+          <li>No aparelho onde estão as alterações mais recentes, toque em <strong>Baixar backup</strong>.</li>
+          <li>Envie o arquivo para o outro aparelho (e-mail, WhatsApp, Google Drive, cabo…).</li>
+          <li>No outro aparelho, abra o EscalaFlow › <strong>Backup</strong> › <strong>Restaurar backup</strong> e escolha o arquivo.</li>
+        </ol>
+        <p className="sub">Vale nos dois sentidos: do PC para o celular e do celular para o PC. A restauração substitui os dados do aparelho; faça sempre a partir do mais atualizado.</p>
+      </div>
+
       <div className="bloco">
         <h2>Gerar backup</h2>
-        <p>Baixa um arquivo <code>.json</code> com empresas, setores, trabalhadores e escalas.</p>
+        <p>Baixa um arquivo <code>.json</code> com o Perfil do Gestor, empresas, setores, trabalhadores e escalas.</p>
         <button className="btn btn-primario" onClick={() => { baixar(exportarBackup(estado), `EscalaFlow_backup_${hojeIso()}.json`); setAviso('Backup gerado.'); }}>
           <Icone nome="backup" /> Baixar backup
         </button>

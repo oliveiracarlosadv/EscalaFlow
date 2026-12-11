@@ -4,6 +4,19 @@
 
 Alterações relevantes do EscalaFlow. Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.3.0] - 2026-12-11
+
+### Adicionado
+
+- **Perfil do Gestor** (menu e botão no canto superior direito): gestor pessoa ou empresa, com nome completo, CPF/CNPJ (com máscara), e-mail, telefone, endereço e logo. O nome é sugerido como responsável nas novas escalas e o perfil entra no backup.
+- **Assistente de IA com Ollama**: se o Llama (ou outro modelo) já estiver instalado no computador pelo Ollama, o EscalaFlow usa ele, sem download. Orientação para liberar o endereço do app (`OLLAMA_ORIGINS`) e para baixar o Llama (`ollama pull llama3.2`).
+- **Aviso de uso no computador e no celular** (Início, Backup, Perfil e manuais): backup em um aparelho e restauração no outro, nos dois sentidos.
+- **Janela de novidades**: ao abrir o app depois de uma atualização, mostra o que mudou. Histórico em Sobre › Novidades.
+
+### Alterado
+
+- O app procura uma versão nova a cada abertura.
+
 ## [0.2.0] - 2026-12-11
 
 ### Adicionado

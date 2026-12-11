@@ -13,7 +13,7 @@ export function mascaraCnpj(v) {
 }
 
 /** Lê a logomarca, reduz para no máximo 480 px e devolve data URL PNG + dimensões. */
-function lerLogo(arquivo) {
+export function lerLogo(arquivo) {
   return new Promise((resolve, reject) => {
     if (!/^image\/(png|jpeg)$/.test(arquivo.type)) {
       reject(new Error('Use uma imagem PNG ou JPG.'));

@@ -31,6 +31,7 @@ export default function AssistenteIA({ aberto, aoFechar, escala, trabalhadores, 
   const [pedido, setPedido] = useState('');
   const [parcial, setParcial] = useState('');
   const [proposta, setProposta] = useState(null);
+  const [ollama, setOllama] = useState(null); // resultado de detectarOllama()
   const [espaco, setEspaco] = useState(null); // MB livres no armazenamento do navegador
   const [voltarPara, setVoltarPara] = useState('escolher'); // destino de "Tentar de novo"
   const montado = useRef(true);
@@ -59,10 +60,17 @@ export default function AssistenteIA({ aberto, aoFechar, escala, trabalhadores, 
         }
         return;
       }
-      const suporte = await m.verificarSuporte();
+      const [suporte, det] = await Promise.all([m.verificarSuporte(), m.detectarOllama()]);
       if (!vivo) return;
-      if (!suporte.ok) { setMotivo(suporte.motivo); setFase('sem-suporte'); return; }
-      const lista = await Promise.all(m.MODELOS.map(async (x) => ({ ...x, baixado: await m.modeloBaixado(x.id) })));
+      setOllama(det);
+      // Llama (ou outro modelo) já instalado no computador pelo Ollama: sem download.
+      const locais = det.modelos.map((n) => ({
+        id: `ollama:${n}`, nome: n, rotulo: /llama/i.test(n) ? 'Já instalado' : 'Outro modelo instalado',
+        local: true, baixado: true, mb: 0, llama: /llama/i.test(n),
+      }));
+      if (!suporte.ok && !locais.length) { setMotivo(suporte.motivo); setFase('sem-suporte'); return; }
+      const web = suporte.ok ? await Promise.all(m.MODELOS.map(async (x) => ({ ...x, baixado: await m.modeloBaixado(x.id) }))) : [];
+      const lista = [...locais, ...web];
       let livre = null;
       try {
         const est = await navigator.storage?.estimate?.();
@@ -71,9 +79,11 @@ export default function AssistenteIA({ aberto, aoFechar, escala, trabalhadores, 
       if (!vivo) return;
       setEspaco(livre);
       setModelos(lista);
-      // Sem espaço para o recomendado, sugere o leve.
-      const cabe = (x) => x.baixado || livre === null || livre > x.mb * 1.1;
-      setModelo((lista.find((x) => x.baixado) || lista.find(cabe) || lista[lista.length - 1]).id);
+      // Preferência: Llama já instalado → Llama já baixado no navegador → outro modelo
+      // instalado → modelo do navegador que caiba no espaço livre.
+      const cabe = (x) => livre === null || livre > x.mb * 1.1;
+      const preferido = locais.find((x) => x.llama) || web.find((x) => x.baixado) || locais[0] || web.find(cabe) || web[web.length - 1];
+      setModelo(preferido.id);
       setFase('escolher');
     })();
     return () => { vivo = false; };
@@ -176,25 +186,29 @@ export default function AssistenteIA({ aberto, aoFechar, escala, trabalhadores, 
         {fase === 'sem-suporte' && (
           <div className="ia-aviso">
             <p><strong>A IA não pode rodar neste navegador.</strong> {motivo}</p>
-            <p>Ela usa a placa de vídeo do aparelho (WebGPU). Use o <strong>Google Chrome</strong> ou o <strong>Microsoft Edge</strong> atualizados no computador. O restante do EscalaFlow funciona normalmente.</p>
+            <p>Ela usa a placa de vídeo do aparelho (WebGPU). Use o <strong>Google Chrome</strong> ou o <strong>Microsoft Edge</strong> atualizados no computador, ou instale o Llama no computador pelo <a href="https://ollama.com" target="_blank" rel="noreferrer">Ollama</a>. O restante do EscalaFlow funciona normalmente.</p>
           </div>
         )}
+        {fase === 'sem-suporte' && <AjudaOllama det={ollama} />}
 
         {fase === 'escolher' && (
           <>
-            <p>O assistente usa o <strong>Llama</strong>, uma IA gratuita da Meta, que roda <strong>dentro do seu navegador</strong>. Os dados da escala <strong>não são enviados</strong> a nenhum servidor.</p>
-            <p className="sub">Na primeira vez o modelo é baixado e fica guardado no aparelho. Prefira uma conexão Wi-Fi.</p>
+            <p>O assistente usa o <strong>Llama</strong>, uma IA gratuita da Meta, que roda <strong>no seu computador</strong>. Os dados da escala <strong>não são enviados</strong> a nenhum servidor.</p>
+            {modelos.some((x) => x.local && x.llama)
+              ? <p className="ia-ok">✓ Encontramos o Llama já instalado neste computador (Ollama). Não é preciso baixar nada.</p>
+              : <p className="sub">Se o Llama já estiver instalado no computador pelo Ollama, o EscalaFlow usa ele, sem baixar outro. Senão, o modelo é baixado uma vez e fica guardado no navegador (prefira Wi-Fi).</p>}
             <div className="ia-modelos" role="radiogroup" aria-label="Modelo de IA">
               {modelos.map((x) => (
                 <label key={x.id} className={`ia-modelo ${modelo === x.id ? 'ativo' : ''}`}>
                   <input type="radio" name="modelo" checked={modelo === x.id} onChange={() => setModelo(x.id)} />
                   <span>
                     <strong>{x.nome}</strong> <span className="selo">{x.rotulo}</span>
-                    <small>{x.baixado ? 'Já baixado neste aparelho' : `Download de ${x.download}`} · requer {x.memoria}</small>
+                    <small>{x.local ? 'Instalado no computador (Ollama) · sem download' : `${x.baixado ? 'Já baixado neste navegador' : `Download de ${x.download}`} · requer ${x.memoria}`}</small>
                   </span>
                 </label>
               ))}
             </div>
+            <AjudaOllama det={ollama} />
             {espaco !== null && escolhido && !escolhido.baixado && espaco < escolhido.mb * 1.1 && (
               <p className="ia-aviso" style={{ marginTop: 10 }}>
                 O navegador tem cerca de <strong>{(espaco / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} GB</strong> livres para guardar arquivos deste site, e este modelo precisa de {escolhido.download}. Ele funcionará, mas poderá ser baixado de novo a cada uso. {escolhido.id === modelos[modelos.length - 1]?.id ? 'Libere espaço no computador para guardá-lo.' : <>Prefira o modelo <strong>Leve</strong> ou libere espaço no computador.</>}
@@ -272,5 +286,30 @@ export default function AssistenteIA({ aberto, aoFechar, escala, trabalhadores, 
         )}
       </div>
     </Modal>
+  );
+}
+
+/** Orientação quando o Ollama existe mas não está pronto para o EscalaFlow. */
+function AjudaOllama({ det }) {
+  if (!det || det.estado === 'ok' || det.estado === 'ausente') return null;
+  const origem = window.location.origin;
+  if (det.estado === 'sem-modelo') {
+    return (
+      <div className="ia-aviso" style={{ marginTop: 10 }}>
+        <p><strong>O Ollama está instalado, mas sem o Llama.</strong> Para usá-lo sem baixar pelo navegador, rode no Terminal:</p>
+        <code className="ia-cmd">ollama pull llama3.2</code>
+      </div>
+    );
+  }
+  return (
+    <details className="ia-aviso" style={{ marginTop: 10 }}>
+      <summary><strong>O Ollama está rodando neste computador, mas não autorizou o EscalaFlow.</strong> Clique para ver como liberar.</summary>
+      <p>Por segurança, o Ollama só atende endereços autorizados. Autorize uma vez e depois feche e abra o Ollama:</p>
+      <p className="sub">Mac (Terminal):</p>
+      <code className="ia-cmd">launchctl setenv OLLAMA_ORIGINS "{origem}"</code>
+      <p className="sub">Windows (Prompt de Comando):</p>
+      <code className="ia-cmd">setx OLLAMA_ORIGINS "{origem}"</code>
+      <p className="sub">Depois, feche e abra esta janela do assistente.</p>
+    </details>
   );
 }

@@ -23,6 +23,14 @@ export default function Inicio({ estado, empresa, abrirInstalacao, instalacao })
         </div>
       </div>
 
+      <div className="nota aviso-aparelhos" role="note">
+        <Icone nome="aparelhos" />
+        <div>
+          <strong>Quer usar o mesmo EscalaFlow no computador e no celular?</strong>
+          <p>Os dados ficam salvos em cada aparelho, separadamente. Para deixar os dois iguais, faça o <strong>backup</strong> no aparelho onde você trabalhou e <strong>restaure</strong> no outro, nos dois sentidos: do PC para o celular e do celular para o PC. Repita sempre que fizer alterações. <a href="#/backup">Ir para Backup</a></p>
+        </div>
+      </div>
+
       <div className="numeros">
         <div><strong>{estado.empresas.length}</strong><span>empresa(s)</span></div>
         <div><strong>{trabalhadores.length}</strong><span>trabalhador(es)</span></div>

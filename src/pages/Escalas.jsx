@@ -34,7 +34,7 @@ export default function Escalas({ estado, atualizar, empresa, setAviso }) {
 
   const abrirNova = () => {
     setErro('');
-    setNova({ mes: proximo.getMonth() + 1, ano: proximo.getFullYear(), setorId: '', responsavel: empresa.responsavel || '', ciencia: true, marcarFeriados: true, esquema: 'suave' });
+    setNova({ mes: proximo.getMonth() + 1, ano: proximo.getFullYear(), setorId: '', responsavel: empresa.responsavel || estado.perfil?.nome || '', ciencia: true, marcarFeriados: true, esquema: 'suave' });
   };
 
   const criar = () => {

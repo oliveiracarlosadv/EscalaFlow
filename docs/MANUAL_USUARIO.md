@@ -64,8 +64,16 @@ No celular, a tela é fixa: a barra superior e a navegação inferior não se mo
 
 ## Capítulo 2: Cadastro do usuário
 
+O cadastro de quem elabora as escalas fica em **Perfil do Gestor**: botão redondo no canto superior direito ou item do menu (no celular: **Mais › Perfil do Gestor**).
+
+1. Escolha o tipo: **Pessoa (trabalhador)** ou **Empresa**.
+2. Preencha **nome completo** (ou razão social), **CPF** ou **CNPJ**, **e-mail**, **telefone**, **endereço** e, se quiser, a **logo ou foto** (PNG ou JPG, reduzida automaticamente).
+3. Toque em **Salvar perfil**.
+
+O nome do gestor é sugerido como responsável pela elaboração nas novas escalas. O perfil fica no aparelho e entra no backup.
+
 > [!IMPORTANT]
-> **FUTURA IMPLEMENTAÇÃO.** A versão atual não tem contas de usuário nem login. Quem abre o aplicativo no aparelho tem acesso aos dados guardados nele. Proteja o aparelho com senha ou biometria.
+> **FUTURA IMPLEMENTAÇÃO.** Ainda não há login nem conta na nuvem. Quem abre o aplicativo no aparelho tem acesso aos dados guardados nele. Proteja o aparelho com senha ou biometria.
 
 [← Anterior](#capítulo-1-primeiros-passos) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-3-configuração-inicial)
 
@@ -379,6 +387,17 @@ Os dados ficam somente no navegador do aparelho em uso. Limpar os dados do naveg
 1. Em **Backup**, toque em **Escolher arquivo** e selecione o backup.
 2. Confira o resumo e confirme. Os dados atuais do aparelho são **substituídos**.
 
+**Mesmos dados no computador e no celular**
+
+> [!IMPORTANT]
+> O computador e o celular **não se sincronizam sozinhos**: cada aparelho guarda os próprios dados. Para que o uso no celular seja idêntico ao do PC (e vice-versa), faça o backup em um e restaure no outro.
+
+1. No aparelho com as alterações mais recentes, abra **Backup** e toque em **Baixar backup**.
+2. Envie o arquivo ao outro aparelho (e-mail, WhatsApp, Google Drive, cabo USB).
+3. No outro aparelho, abra **Backup › Restaurar backup** e selecione o arquivo.
+
+Vale nos dois sentidos: **do PC para o celular** e **do celular para o PC**. Repita sempre que fizer alterações e restaure sempre a partir do aparelho mais atualizado, porque a restauração substitui os dados.
+
 ![Backup](images/tela-backup.jpg)
 
 [← Anterior](#capítulo-20-armazenamento-de-documentos) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-22-funcionamento-offline)
@@ -388,6 +407,12 @@ Os dados ficam somente no navegador do aparelho em uso. Limpar os dados do naveg
 Depois de aberto uma vez com internet, o EscalaFlow fica guardado no aparelho e funciona sem conexão: cadastros, montagem, validação, prévia, PDF e planilhas. Quando houver internet, o aplicativo busca atualizações automaticamente.
 
 Somente a foto do criador, na tela **Sobre**, e o primeiro download do modelo de IA dependem de internet. Depois de baixado, o assistente de IA também funciona offline.
+
+**Atualizações**
+
+O EscalaFlow se atualiza sozinho ao ser aberto com internet. Depois de uma atualização, aparece a janela **"EscalaFlow atualizado"** com o que mudou na versão. O histórico completo fica em **Sobre › Novidades**.
+
+![Janela de novidades](images/tela-novidades.jpg)
 
 [← Anterior](#capítulo-21-backup-e-restauração) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-23-solução-de-problemas)
 

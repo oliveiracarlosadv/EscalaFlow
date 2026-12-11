@@ -13,6 +13,8 @@ import Backup from './pages/Backup.jsx';
 import Manual from './pages/Manual.jsx';
 import Sobre from './pages/Sobre.jsx';
 import Mais from './pages/Mais.jsx';
+import Perfil, { iniciais } from './pages/Perfil.jsx';
+import Novidades from './components/Novidades.jsx';
 
 // O módulo de PDF/planilhas é carregado sob demanda (abre mais rápido no celular).
 const Visualizar = lazy(() => import('./pages/Visualizar.jsx'));
@@ -24,6 +26,7 @@ const NAV = [
   { rota: 'escalas', rotulo: 'Escalas', icone: 'escala' },
 ];
 const NAV_SECUNDARIA = [
+  { rota: 'perfil', rotulo: 'Perfil do Gestor', icone: 'perfil' },
   { rota: 'backup', rotulo: 'Backup', icone: 'backup' },
   { rota: 'manual', rotulo: 'Manual', icone: 'manual' },
   { rota: 'sobre', rotulo: 'Sobre', icone: 'sobre' },
@@ -66,11 +69,12 @@ export default function App() {
     case 'backup': pagina = <Backup {...ctx} />; break;
     case 'manual': pagina = <Manual {...ctx} />; break;
     case 'sobre': pagina = <Sobre {...ctx} />; break;
+    case 'perfil': pagina = <Perfil {...ctx} />; break;
     case 'mais': pagina = <Mais {...ctx} itens={NAV_SECUNDARIA} />; break;
     default: pagina = <Inicio {...ctx} />;
   }
 
-  const ativa = (r) => rota.pagina === r || (r === 'mais' && ['backup', 'manual', 'sobre', 'mais'].includes(rota.pagina));
+  const ativa = (r) => rota.pagina === r || (r === 'mais' && ['backup', 'manual', 'sobre', 'mais', 'perfil'].includes(rota.pagina));
 
   return (
     <div className="app">
@@ -95,6 +99,12 @@ export default function App() {
               <Icone nome="instalar" tamanho={18} /><span>Instalar app</span>
             </button>
           ) : null}
+          <a href="#/perfil" className={`botao-perfil${rota.pagina === 'perfil' ? ' ativo' : ''}`} aria-label="Perfil do Gestor" title="Perfil do Gestor">
+            {estado.perfil?.logo
+              ? <img className="avatar avatar-img" src={estado.perfil.logo} alt="" />
+              : <span className="avatar">{estado.perfil?.nome ? iniciais(estado.perfil.nome) : <Icone nome="perfil" tamanho={18} />}</span>}
+            <span className="botao-perfil-texto">{estado.perfil?.nome ? estado.perfil.nome.split(' ')[0] : 'Perfil do Gestor'}</span>
+          </a>
         </div>
       </header>
 
@@ -123,6 +133,7 @@ export default function App() {
       </nav>
 
       <GuiaInstalacao aberto={guiaAberto} aoFechar={() => setGuiaAberto(false)} instalacao={instalacao} />
+      <Novidades temDados={estado.empresas.length > 0 || Boolean(estado.perfil)} />
       {aviso ? <div className="toast" role="status">{aviso}</div> : null}
     </div>
   );
