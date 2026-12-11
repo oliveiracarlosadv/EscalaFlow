@@ -37,7 +37,7 @@ export default function Sobre() {
 
       <div className="bloco">
         <h2>Novidades</h2>
-        <p className="sub">O EscalaFlow se atualiza sozinho ao ser aberto com internet. Histórico de versões:</p>
+        <p className="sub">O EscalaFlow se atualiza sozinho sempre que é fechado e aberto de novo, com internet. Histórico de versões:</p>
         <HistoricoNovidades />
       </div>
 

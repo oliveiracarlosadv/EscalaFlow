@@ -141,7 +141,8 @@ const CAPITULOS = [
   {
     titulo: '16. Atualizações',
     passos: [
-      'O EscalaFlow se atualiza sozinho quando é aberto com internet. Depois de uma atualização, uma janela mostra o que mudou.',
+      'O EscalaFlow se atualiza sozinho sempre que é fechado e aberto de novo (ou quando você volta ao app instalado), se houver internet. Depois de uma atualização, uma janela mostra o que mudou.',
+      'Se um formulário estiver aberto, a atualização espera a próxima abertura, para não perder o que você digitou.',
       'O histórico de versões fica em Sobre › Novidades. Seus dados continuam no aparelho.',
     ],
   },

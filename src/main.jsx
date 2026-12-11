@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import './styles.css';
+import { iniciarAtualizacaoAutomatica } from './lib/atualizacao.js';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -24,8 +25,9 @@ if (splash) {
 // Service worker: habilita instalação e uso offline (somente na versão compilada).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    // Ao abrir, procura uma versão nova do app (a janela de novidades mostra o que mudou).
     navigator.serviceWorker.register('./sw.js').then((r) => r.update()).catch(() => {});
+    // A cada abertura (e ao voltar ao app), busca a versão nova e recarrega se houver.
+    iniciarAtualizacaoAutomatica();
     // Pré-carrega o módulo de exportação e guarda no cache offline os arquivos
     // já baixados nesta primeira visita (antes de o service worker assumir).
     setTimeout(async () => {

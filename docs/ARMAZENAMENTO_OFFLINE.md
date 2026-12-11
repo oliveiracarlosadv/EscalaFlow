@@ -68,3 +68,8 @@ Com a versão de produção servida localmente (`npm run preview`):
 1. Primeira visita: service worker ativo e 10 arquivos em cache, incluindo o módulo de exportação e o worker do pdf.js.
 2. Servidor desligado e página recarregada: o app abriu normalmente.
 3. Ainda offline: a prévia do PDF foi gerada e os botões de exportação ficaram disponíveis.
+
+## Atualização a cada abertura
+
+Cada publicação gera `versao.json` (`{ versao, build }`). O app (`src/lib/atualizacao.js`) consulta esse arquivo sem cache ao abrir, ao voltar a ficar visível (`visibilitychange`, `pageshow`) e ao reconectar (`online`). Se o `build` publicado for diferente do carregado, o app recarrega. A página é sempre buscada da rede com `cache: 'no-store'` pelo service worker, e `versao.json` nunca passa pelo cache. Com um formulário (janela) aberto, a recarga espera a próxima abertura; uma marca no `sessionStorage` impede recargas em laço. Sem internet, vale a versão guardada no aparelho.
+

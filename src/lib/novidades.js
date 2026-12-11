@@ -2,6 +2,14 @@
 // Ao lançar uma versão: atualize "version" no package.json e acrescente a entrada aqui (no topo).
 export const NOVIDADES = [
   {
+    versao: '0.4.1',
+    data: '2026-12-11',
+    itens: [
+      'Atualização automática: sempre que o EscalaFlow é fechado e aberto de novo (ou quando você volta ao app instalado), ele confere se há versão nova e se atualiza sozinho.',
+      'Se você estiver preenchendo um formulário, a atualização espera a próxima abertura. Sem internet, o app abre normalmente com a versão guardada.',
+    ],
+  },
+  {
     versao: '0.4.0',
     data: '2026-12-11',
     itens: [

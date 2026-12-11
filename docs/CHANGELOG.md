@@ -4,6 +4,13 @@
 
 Alterações relevantes do EscalaFlow. Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.4.1] - 2026-12-11
+
+### Alterado
+
+- **Atualização a cada abertura**: o build gera `versao.json` com um identificador único; o app o consulta (sem cache) ao abrir, ao voltar a ficar visível e ao reconectar, e recarrega se houver versão nova. Não recarrega com formulário aberto nem em laço.
+- Service worker: a página é buscada sempre sem cache HTTP (`no-store`) e `versao.json` nunca é guardado em cache.
+
 ## [0.4.0] - 2026-12-11
 
 ### Alterado

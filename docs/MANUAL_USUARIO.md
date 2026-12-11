@@ -438,7 +438,7 @@ Somente a foto do criador, na tela **Sobre**, e o primeiro download do modelo de
 
 **Atualizações**
 
-O EscalaFlow se atualiza sozinho ao ser aberto com internet. Depois de uma atualização, aparece a janela **"EscalaFlow atualizado"** com o que mudou na versão. O histórico completo fica em **Sobre › Novidades**.
+O EscalaFlow se atualiza sozinho **sempre que é fechado e aberto de novo** (e também quando você volta ao app instalado no celular), desde que haja internet. Ele confere o arquivo de versão publicado e, se houver versão nova, recarrega na hora. Se um formulário estiver aberto, a atualização espera a próxima abertura. Sem internet, abre a versão guardada no aparelho. Depois de uma atualização, aparece a janela **"EscalaFlow atualizado"** com o que mudou na versão. O histórico completo fica em **Sobre › Novidades**.
 
 ![Janela de novidades](images/tela-novidades.jpg)
 

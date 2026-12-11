@@ -1,4 +1,5 @@
 // Service worker do EscalaFlow: guarda o aplicativo no aparelho para uso offline.
+// Revisão 4: página sempre da rede (sem cache HTTP) e versao.json fora do cache.
 const CACHE = 'escalaflow-v3';
 const ESSENCIAIS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
@@ -18,12 +19,16 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  // Arquivo de versão: sempre da internet (é por ele que o app sabe que há atualização).
+  if (url.pathname.endsWith('/versao.json')) return;
 
   // Páginas: rede primeiro (pega atualizações), cache se estiver offline.
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req)
+      // no-store: ignora o cache HTTP do servidor, para abrir sempre a versão publicada.
+      fetch(req, { cache: 'no-store' })
         .then((res) => {
           const copia = res.clone();
           caches.open(CACHE).then((c) => c.put('./index.html', copia));

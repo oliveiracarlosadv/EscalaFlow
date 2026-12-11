@@ -34,6 +34,7 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 | 24 | [Diretório e backup semanal](#24-diretório-e-backup-semanal) | Concluída |
 | 25 | [Trabalhadores dentro da empresa](#25-trabalhadores-dentro-da-empresa) | Concluída |
 | 26 | [Escalas organizadas por empresa](#26-escalas-organizadas-por-empresa) | Concluída |
+| 27 | [Atualizar sempre ao fechar e abrir](#27-atualizar-sempre-ao-fechar-e-abrir) | Concluída |
 
 ---
 
@@ -229,6 +230,12 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 **Pedido:** "nas escalas, aparecerão as empresas cadastradas, e então as escalas".
 
 **Executado:** a tela Escalas mostra primeiro as empresas (com a quantidade de escalas e a última); ao tocar em uma, aparecem as escalas dela, com "Nova escala". O "voltar" do editor retorna às escalas da mesma empresa.
+
+## 27. Atualizar sempre ao fechar e abrir
+
+**Pedido:** "o app deve atualizar sempre que for fechado e aberto".
+
+**Executado:** cada versão publicada gera `versao.json`. Ao abrir o app, ao voltar a ele (app instalado no celular) e ao reconectar à internet, o EscalaFlow compara a versão publicada com a carregada e, se houver nova, recarrega e mostra a janela de novidades. A página passou a ser buscada sem o cache do servidor. Testado com três versões seguidas: ao reabrir, carregou a mais nova; ao voltar ao app, recarregou sozinho; sem versão nova, não recarregou.
 
 ---
 
