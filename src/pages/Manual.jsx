@@ -1,0 +1,139 @@
+// Manual do usuário dentro do aplicativo (resumo prático; versão completa em docs/MANUAL_USUARIO.md).
+import { useState } from 'react';
+
+const CAPITULOS = [
+  {
+    titulo: '1. Primeiros passos',
+    passos: [
+      'Abra o EscalaFlow no navegador ou pelo ícone do app instalado.',
+      'Siga a lista "Primeiros passos" da tela Início: empresa, setores, trabalhadores e escala.',
+      'No computador, use o menu lateral. No celular, use a barra inferior; Backup, Manual e Sobre ficam em "Mais".',
+    ],
+  },
+  {
+    titulo: '2. Instalar o aplicativo',
+    passos: [
+      'Toque em "Instalar app" (barra superior ou menu Mais).',
+      'Se aparecer o botão "Instalar agora", toque nele e confirme.',
+      'Caso contrário, escolha a aba do seu aparelho (Android, iPhone/iPad ou Computador) e siga o passo a passo exibido.',
+      'Depois de instalado, o app abre em tela própria e funciona sem internet.',
+    ],
+  },
+  {
+    titulo: '3. Cadastrar a empresa',
+    passos: [
+      'Acesse Empresa e toque em "Nova empresa".',
+      'Preencha nome fantasia (obrigatório), razão social, CNPJ e responsável pela elaboração.',
+      'Envie a logomarca em PNG ou JPG; ela aparece no cabeçalho dos documentos.',
+      'Toque em Salvar. Para trabalhar com outra empresa, cadastre-a e selecione-a no seletor da barra superior.',
+    ],
+  },
+  {
+    titulo: '4. Setores e equipes',
+    passos: [
+      'Na tela Empresa, em "Setores e equipes", digite o nome e toque em Adicionar.',
+      'Setores são opcionais, mas permitem emitir uma escala por equipe.',
+    ],
+  },
+  {
+    titulo: '5. Cadastrar trabalhadores e jornadas',
+    passos: [
+      'Acesse Trabalhadores e toque em "Novo trabalhador".',
+      'Informe o nome completo (nome e sobrenome), a função e o setor.',
+      'Escolha o regime: 5x2, 6x1, Jornada de 6 horas, 12x36 ou Personalizada. O sistema sugere horários e folgas, que podem ser ajustados.',
+      'Defina entrada, saída e intervalo. Nos regimes semanais, marque os dias de folga. No 12x36, informe o primeiro dia de trabalho do ciclo.',
+      'Trabalhadores inativos não entram em novas escalas.',
+    ],
+  },
+  {
+    titulo: '6. Criar e montar uma escala',
+    passos: [
+      'Acesse Escalas e toque em "Nova escala".',
+      'Escolha mês, ano e setor (ou todos), confirme o responsável e as opções de feriados e de coluna de ciência.',
+      'Toque em "Criar e montar": o sistema preenche o mês conforme o regime de cada trabalhador.',
+      'Use "Próximo mês" na lista para criar a escala do mês seguinte com a mesma equipe.',
+    ],
+  },
+  {
+    titulo: '7. Editar a escala',
+    passos: [
+      'No editor, escolha um código na barra (TRABALHO, FOLGA, COMP., FERIADO, FÉRIAS, AFAST.).',
+      'Toque nas células para aplicar o código escolhido.',
+      'Para TRABALHO com horário diferente, desmarque "Horário do cadastro" e informe entrada e saída.',
+      '"Montar automaticamente" refaz a escala; você pode manter férias, afastamentos e compensações já lançados.',
+    ],
+  },
+  {
+    titulo: '8. Esquemas de cores',
+    passos: [
+      'No editor (ou na visualização), escolha o "Esquema de cores".',
+      'Suave (padrão): cores discretas. Folgas em destaque: folgas e ausências em cores fortes. Acessível (daltonismo): paleta distinguível por pessoas com daltonismo. Preto e branco: tons de cinza para impressoras sem cor.',
+      'O esquema vale para a tela e para os documentos PDF, Excel e LibreOffice da escala.',
+    ],
+  },
+  {
+    titulo: '9. Anotações no calendário',
+    passos: [
+      'Para anotar algo para todos em um dia (ex.: inventário), toque no cabeçalho do dia na grade.',
+      'Para anotar algo de um trabalhador em um dia (ex.: consulta médica), escolha ANOTAR na barra de códigos e toque na célula.',
+      'Escreva o texto e toque em Salvar. Para remover, abra a anotação e toque em Apagar.',
+      'Dias e células anotados recebem um triângulo vermelho no canto. A lista completa fica em "Anotações do mês".',
+      'No documento, as anotações aparecem numeradas na grade e descritas na seção OBSERVAÇÕES.',
+    ],
+  },
+  {
+    titulo: '10. Validação trabalhista',
+    passos: [
+      'O aviso acima da grade mostra a quantidade de alertas. Toque nele para ver os detalhes.',
+      'São verificados: jornada diária máxima, intervalo interjornada de 11h, 7 dias seguidos sem descanso e jornada semanal acima de 44h.',
+      'Células com alerta ficam destacadas em vermelho. Os alertas são apoio à conferência e não substituem análise jurídica.',
+    ],
+  },
+  {
+    titulo: '11. Visualizar, imprimir e exportar',
+    passos: [
+      'No editor, toque em "Visualizar e exportar". A prévia mostra exatamente o documento que será gerado.',
+      'O documento é sempre uma folha única em paisagem. Se não couber legível em A4, aparece um aviso com a opção de usar A3.',
+      'Use "Baixar PDF", "Imprimir", "Excel (XLSX)" ou "LibreOffice (ODS)". No celular, use "Ampliar prévia" para ler os detalhes.',
+      'Na impressão, mantenha a escala em 100% (tamanho real) e o papel indicado na prévia.',
+    ],
+  },
+  {
+    titulo: '12. Backup e restauração',
+    passos: [
+      'Os dados ficam somente neste aparelho. Limpar os dados do navegador apaga as escalas.',
+      'Em Mais › Backup, toque em "Baixar backup" e guarde o arquivo .json em local seguro.',
+      'Para levar os dados a outro aparelho ou recuperá-los, use "Restaurar backup" e selecione o arquivo.',
+    ],
+  },
+  {
+    titulo: '13. Solução de problemas',
+    passos: [
+      'Prévia com aviso de A3: reduza a quantidade de trabalhadores por escala (escala por setor) ou use A3.',
+      'Botão "Instalar agora" não aparece: siga o passo a passo manual da sua plataforma; no iPhone, use o Safari.',
+      'Mensagem de espaço insuficiente: gere um backup e use uma logomarca menor.',
+      'Dados sumiram: restaure o último backup.',
+    ],
+  },
+];
+
+export default function Manual() {
+  const [aberto, setAberto] = useState(0);
+  return (
+    <section>
+      <h1>Manual do usuário</h1>
+      <p className="sub">Guia prático do EscalaFlow. Toque em um capítulo para abrir.</p>
+      <div className="acordeao">
+        {CAPITULOS.map((c, i) => (
+          <div key={c.titulo} className={`acordeao-item${aberto === i ? ' aberto' : ''}`}>
+            <button aria-expanded={aberto === i} onClick={() => setAberto(aberto === i ? -1 : i)}>{c.titulo}</button>
+            {aberto === i ? (
+              <ol>{c.passos.map((p, k) => <li key={k}>{p}</li>)}</ol>
+            ) : null}
+          </div>
+        ))}
+      </div>
+      <p className="campo-dica">Manual completo: <a href="https://github.com/oliveiracarlosadv/EscalaFlow/blob/main/docs/MANUAL_USUARIO.md" target="_blank" rel="noreferrer">docs/MANUAL_USUARIO.md no GitHub</a>.</p>
+    </section>
+  );
+}

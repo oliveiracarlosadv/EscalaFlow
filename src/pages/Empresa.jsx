@@ -1,0 +1,193 @@
+// Cadastro de empresas (multiempresa) e de setores/equipes.
+import { useState } from 'react';
+import { uid } from '../lib/store.js';
+import { Campo, Icone, Modal, Vazio } from '../components/ui.jsx';
+
+export function mascaraCnpj(v) {
+  const d = v.replace(/\D/g, '').slice(0, 14);
+  return d
+    .replace(/^(\d{2})(\d)/, '$1.$2')
+    .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+    .replace(/\.(\d{3})(\d)/, '.$1/$2')
+    .replace(/(\d{4})(\d)/, '$1-$2');
+}
+
+/** Lê a logomarca, reduz para no máximo 480 px e devolve data URL PNG + dimensões. */
+function lerLogo(arquivo) {
+  return new Promise((resolve, reject) => {
+    if (!/^image\/(png|jpeg)$/.test(arquivo.type)) {
+      reject(new Error('Use uma imagem PNG ou JPG.'));
+      return;
+    }
+    const leitor = new FileReader();
+    leitor.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const escala = Math.min(1, 480 / Math.max(img.width, img.height));
+        const w = Math.round(img.width * escala);
+        const h = Math.round(img.height * escala);
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve({ logo: c.toDataURL('image/png'), logoLargura: w, logoAltura: h });
+      };
+      img.onerror = () => reject(new Error('Não foi possível ler a imagem.'));
+      img.src = leitor.result;
+    };
+    leitor.readAsDataURL(arquivo);
+  });
+}
+
+const EMPRESA_VAZIA = { nomeFantasia: '', razaoSocial: '', cnpj: '', responsavel: '', logo: null };
+
+export default function Empresa({ estado, atualizar, empresa, setAviso }) {
+  const [edicao, setEdicao] = useState(null);
+  const [erro, setErro] = useState('');
+  const [novoSetor, setNovoSetor] = useState('');
+  const setores = estado.setores.filter((s) => s.empresaId === empresa?.id);
+
+  const salvar = () => {
+    if (!edicao.nomeFantasia.trim()) {
+      setErro('Informe o nome fantasia.');
+      return;
+    }
+    atualizar((s) => {
+      const existe = s.empresas.some((e) => e.id === edicao.id);
+      const empresas = existe ? s.empresas.map((e) => (e.id === edicao.id ? edicao : e)) : [...s.empresas, edicao];
+      return { empresas, empresaAtivaId: edicao.id };
+    });
+    setEdicao(null);
+    setAviso('Empresa salva.');
+  };
+
+  const excluir = (e) => {
+    if (!window.confirm(`Excluir a empresa "${e.nomeFantasia}" com seus setores, trabalhadores e escalas? Esta ação não pode ser desfeita.`)) return;
+    atualizar((s) => {
+      const empresas = s.empresas.filter((x) => x.id !== e.id);
+      return {
+        empresas,
+        setores: s.setores.filter((x) => x.empresaId !== e.id),
+        trabalhadores: s.trabalhadores.filter((x) => x.empresaId !== e.id),
+        escalas: s.escalas.filter((x) => x.empresaId !== e.id),
+        empresaAtivaId: s.empresaAtivaId === e.id ? empresas[0]?.id || null : s.empresaAtivaId,
+      };
+    });
+  };
+
+  const addSetor = (ev) => {
+    ev.preventDefault();
+    const nome = novoSetor.trim();
+    if (!nome || !empresa) return;
+    atualizar((s) => ({ setores: [...s.setores, { id: uid(), empresaId: empresa.id, nome }] }));
+    setNovoSetor('');
+  };
+
+  const removerSetor = (setor) => {
+    const emUso = estado.trabalhadores.some((t) => t.setorId === setor.id);
+    if (emUso && !window.confirm(`Há trabalhadores no setor "${setor.nome}". Eles ficarão sem setor. Continuar?`)) return;
+    atualizar((s) => ({
+      setores: s.setores.filter((x) => x.id !== setor.id),
+      trabalhadores: s.trabalhadores.map((t) => (t.setorId === setor.id ? { ...t, setorId: null } : t)),
+    }));
+  };
+
+  return (
+    <section>
+      <div className="pagina-topo">
+        <div>
+          <h1>Empresas</h1>
+          <p className="sub">Dados que aparecem no cabeçalho das escalas.</p>
+        </div>
+        <button className="btn btn-primario" onClick={() => { setErro(''); setEdicao({ ...EMPRESA_VAZIA, id: uid() }); }}>
+          <Icone nome="mais2" /> Nova empresa
+        </button>
+      </div>
+
+      {estado.empresas.length === 0 ? (
+        <Vazio titulo="Nenhuma empresa cadastrada" texto="Cadastre a primeira empresa para começar a montar escalas." />
+      ) : (
+        <div className="cartoes">
+          {estado.empresas.map((e) => (
+            <article key={e.id} className={`cartao cartao-empresa${e.id === empresa?.id ? ' selecionado' : ''}`}>
+              <div className="cartao-logo">{e.logo ? <img src={e.logo} alt="" /> : <span>{(e.nomeFantasia || '?')[0]}</span>}</div>
+              <div className="cartao-info">
+                <strong>{e.nomeFantasia}</strong>
+                <small>{e.razaoSocial || 'Razão social não informada'}</small>
+                <small>{e.cnpj ? `CNPJ ${e.cnpj}` : 'CNPJ não informado'}</small>
+              </div>
+              <div className="cartao-acoes">
+                {e.id !== empresa?.id ? (
+                  <button className="btn btn-sec" onClick={() => atualizar(() => ({ empresaAtivaId: e.id }))}>Selecionar</button>
+                ) : <span className="selo">Ativa</span>}
+                <button className="btn-icone" aria-label="Editar" onClick={() => { setErro(''); setEdicao({ ...e }); }}><Icone nome="editar" /></button>
+                <button className="btn-icone perigo" aria-label="Excluir" onClick={() => excluir(e)}><Icone nome="lixo" /></button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {empresa ? (
+        <div className="bloco">
+          <h2>Setores e equipes de {empresa.nomeFantasia}</h2>
+          <form className="linha-form" onSubmit={addSetor}>
+            <input value={novoSetor} onChange={(e) => setNovoSetor(e.target.value)} placeholder="Ex.: Atendimento, Cozinha, Enfermagem" aria-label="Nome do setor" />
+            <button className="btn btn-primario" type="submit">Adicionar</button>
+          </form>
+          {setores.length ? (
+            <ul className="lista-simples">
+              {setores.map((s) => (
+                <li key={s.id}>
+                  <span>{s.nome}</span>
+                  <small>{estado.trabalhadores.filter((t) => t.setorId === s.id).length} trabalhador(es)</small>
+                  <button className="btn-icone perigo" aria-label={`Remover ${s.nome}`} onClick={() => removerSetor(s)}><Icone nome="lixo" /></button>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="sub">Nenhum setor cadastrado. Setores são opcionais.</p>}
+        </div>
+      ) : null}
+
+      <Modal
+        titulo={estado.empresas.some((e) => e.id === edicao?.id) ? 'Editar empresa' : 'Nova empresa'}
+        aberto={Boolean(edicao)}
+        aoFechar={() => setEdicao(null)}
+        rodape={<><button className="btn btn-sec" onClick={() => setEdicao(null)}>Cancelar</button><button className="btn btn-primario" onClick={salvar}>Salvar</button></>}
+      >
+        {edicao ? (
+          <div className="grade-form">
+            <Campo rotulo="Nome fantasia *" largo>
+              <input value={edicao.nomeFantasia} onChange={(e) => setEdicao({ ...edicao, nomeFantasia: e.target.value })} autoFocus />
+            </Campo>
+            <Campo rotulo="Razão social" largo>
+              <input value={edicao.razaoSocial} onChange={(e) => setEdicao({ ...edicao, razaoSocial: e.target.value })} />
+            </Campo>
+            <Campo rotulo="CNPJ">
+              <input inputMode="numeric" value={edicao.cnpj} onChange={(e) => setEdicao({ ...edicao, cnpj: mascaraCnpj(e.target.value) })} placeholder="00.000.000/0000-00" />
+            </Campo>
+            <Campo rotulo="Responsável pela elaboração" dica="Sugerido em novas escalas.">
+              <input value={edicao.responsavel} onChange={(e) => setEdicao({ ...edicao, responsavel: e.target.value })} />
+            </Campo>
+            <Campo rotulo="Logomarca (PNG ou JPG)" largo>
+              <div className="logo-upload">
+                {edicao.logo ? <img src={edicao.logo} alt="Logomarca" /> : <span className="sub">Sem logomarca</span>}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg"
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    if (!f) return;
+                    try { setEdicao({ ...edicao, ...(await lerLogo(f)) }); setErro(''); } catch (err) { setErro(err.message); }
+                  }}
+                />
+                {edicao.logo ? <button className="btn btn-sec" type="button" onClick={() => setEdicao({ ...edicao, logo: null })}>Remover</button> : null}
+              </div>
+            </Campo>
+            {erro ? <p className="nota nota-erro campo-largo">{erro}</p> : null}
+          </div>
+        ) : null}
+      </Modal>
+    </section>
+  );
+}

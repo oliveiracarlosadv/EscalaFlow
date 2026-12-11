@@ -1,0 +1,145 @@
+# Histórico de solicitações e execuções
+
+[← Central de documentação](README.md)
+
+Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi executado em cada pedido. Sessão de 11/12/2026.
+
+## Índice
+
+| # | Solicitação | Situação |
+|---|---|---|
+| 1 | [Criar o EscalaFlow](#1-criar-o-escalaflow) | Concluída |
+| 2 | [Usar o repositório do GitHub](#2-usar-o-repositório-do-github) | Concluída |
+| 3 | [Definir stack e público](#3-definir-stack-e-público) | Concluída |
+| 4 | [Módulo de apresentação e impressão das escalas](#4-módulo-de-apresentação-e-impressão-das-escalas) | Concluída |
+| 5 | [Documentação oficial no GitHub](#5-documentação-oficial-no-github) | Concluída |
+| 6 | [Ícone minimalista](#6-ícone-minimalista) | Concluída |
+| 7 | [Uso no celular, tela fixa, responsiva e tela Sobre](#7-uso-no-celular-tela-fixa-responsiva-e-tela-sobre) | Concluída |
+| 8 | [Salvar a documentação na pasta na nuvem](#8-salvar-a-documentação-na-pasta-na-nuvem) | Concluída |
+| 9 | [Markdown de tudo que foi pedido e executado](#9-markdown-de-tudo-que-foi-pedido-e-executado) | Concluída (este arquivo) |
+| 10 | [Manual no web app e botão Instalar](#10-manual-no-web-app-e-botão-instalar) | Concluída |
+| 11 | [Pasta nova na pasta Escala Flow](#11-pasta-nova-na-pasta-escala-flow) | Concluída (pasta `Criador/`) |
+| 12 | [Esquemas de cores no calendário](#12-esquemas-de-cores-no-calendário) | Concluída |
+| 13 | [Anotações livres nos dias do calendário](#13-anotações-livres-nos-dias-do-calendário) | Concluída |
+
+---
+
+## 1. Criar o EscalaFlow
+
+**Pedido:** "vamos criar o EscalaFlow".
+
+**Executado:** verificada a pasta do projeto no Google Drive (`15 - Escala Flow`), que estava vazia; levantadas as perguntas iniciais (público, funcionalidades, formato).
+
+## 2. Usar o repositório do GitHub
+
+**Pedido:** usar o repositório `https://github.com/oliveiracarlosadv/EscalaFlow`.
+
+**Executado:** repositório clonado na pasta do projeto. Ele estava vazio, sem commits. Criado `.gitignore` (ignora `node_modules`, `dist`, `.DS_Store` e logs).
+
+## 3. Definir stack e público
+
+**Pedido (respostas às perguntas):** React + Vite, somente front-end; público: gestores e RH de empresas.
+
+**Executado:** projeto criado com React 19 e Vite 8, dados no navegador (`localStorage`).
+
+## 4. Módulo de apresentação e impressão das escalas
+
+**Pedido:** documento em folha única, A4 paisagem, Arial 12 preferencial, margens reduzidas, cabeçalho institucional com logomarca, tabela com trabalhadores nas linhas e dias nas colunas, códigos padronizados (TRABALHO, FOLGA, COMP., FERIADO, FÉRIAS, AFAST.) com legenda, rodapé com responsável, assinaturas, data e número, cores discretas, ajuste automático sem reduzir a fonte indiscriminadamente, aviso e opção de A3, PDF com prévia e XLSX/ODS com a mesma estrutura.
+
+**Executado:**
+
+- Cadastros de empresa (com logomarca), setores e trabalhadores (nome completo obrigatório, função, setor, jornada).
+- Motor de montagem automática da escala mensal (5x2, 6x1, 6h, 12x36, personalizada) com feriados nacionais.
+- Editor da escala com os seis códigos padronizados.
+- Validação trabalhista (jornada diária, interjornada, descanso semanal, 44h).
+- Motor de diagramação em folha única (`src/lib/diagramacao.js`): fonte preferida 12, mínimos de legibilidade, três níveis de compactação, nomes em até duas linhas, aviso e botão para A3.
+- PDF (react-pdf) com cabeçalho, tabela, legenda e rodapé conforme o pedido; prévia que desenha o próprio PDF (pdf.js), garantindo fidelidade na impressão.
+- XLSX (ExcelJS) e ODS (OpenDocument gerado diretamente) com a mesma estrutura, configurados para uma página paisagem.
+- Testes: 10 trabalhadores × 31 dias cabem em A4 (nomes em 10 pt); 30 trabalhadores exigem A3 (8,5 pt) e o aviso aparece corretamente. XLSX conferido visualmente; ODS validado estruturalmente.
+
+## 5. Documentação oficial no GitHub
+
+**Pedido:** README principal com índice navegável, manual do usuário em 23 capítulos, documentação técnica (arquitetura, estrutura, banco de dados, motor, regras trabalhistas, exportação, offline, segurança/LGPD, instalação, contribuição, roadmap, changelog), central de documentação em `docs/README.md`, imagens reais em `docs/images/`, regras de atualização, sem inventar recursos e marcando o que for futuro.
+
+**Executado:** a documentação foi escrita **depois** da implementação, a partir do código efetivamente construído. Criados `README.md` e todos os arquivos de `docs/`, com 17 capturas reais de tela e 3 exemplos reais do documento gerado. Recursos inexistentes (login, distribuição por cobertura, banco de horas, arquivo de documentos, publicação automática) estão marcados como **FUTURA IMPLEMENTAÇÃO**. Não foi incluída seção de licença, porque nenhuma licença foi definida no projeto.
+
+## 6. Ícone minimalista
+
+**Pedido:** ícone minimalista e atrativo que lembre o EscalaFlow.
+
+**Executado:** ícone em SVG: calendário em traço branco sobre gradiente verde-azulado, com uma linha de fluxo em verde-água terminando num ponto. Gerados PNG 192 e 512 px, versão *maskable* para Android e `apple-touch-icon` para iPhone. Usado como favicon, ícone do app instalado, marca na barra superior e no README.
+
+## 7. Uso no celular, tela fixa, responsiva e tela Sobre
+
+**Pedido:** app utilizável no celular, tela fixa, responsiva, com tela Sobre contendo as informações do criador que estão no GitHub.
+
+**Executado:**
+
+- Estrutura fixa: barra superior e navegação fixas, só o conteúdo rola (`100dvh`, áreas seguras do iPhone).
+- Computador: menu lateral. Celular: barra inferior com Início, Empresa, Equipe, Escalas e Mais.
+- Grade do editor com rolagem horizontal e coluna de nomes fixa; modais como painel inferior no celular; prévia com botão **Ampliar**.
+- Tela **Sobre** com os dados do perfil do GitHub (foto, links para o GitHub, o site e o repositório), complementados pelo material da pasta `Criador/`: Carlos Alexandre Albuquerque Oliveira, fundador e responsável pelo produto da Lex Tecnologias, advogado em Belém (PA), especialista em Direito e Processo do Trabalho.
+
+## 8. Salvar a documentação na pasta na nuvem
+
+**Pedido:** salvar a documentação na pasta na nuvem.
+
+**Executado:** toda a documentação está em `15 - Escala Flow/docs/`, dentro do Google Drive (Meu Drive › 00.4 - LexTecnologias › 01 - Sistemas), e é sincronizada automaticamente.
+
+## 9. Markdown de tudo que foi pedido e executado
+
+**Pedido:** um markdown com tudo o que foi pedido e executado.
+
+**Executado:** este arquivo, `docs/HISTORICO_SOLICITACOES.md`, ligado à central de documentação.
+
+## 10. Manual no web app e botão Instalar
+
+**Pedido:** manual dentro do web app e botão "Instalar web app" ensinando passo a passo.
+
+**Executado:**
+
+- Tela **Manual** no app, em capítulos expansíveis (13 capítulos).
+- Botão **Instalar app** na barra superior, no menu lateral, no Início e em Mais. Mostra **Instalar agora** quando o navegador permite e o passo a passo para Android, iPhone/iPad e computador.
+- PWA completo: manifesto, ícones e service worker. Testado offline: com o servidor desligado, o app abriu e gerou o PDF.
+
+## 11. Pasta nova na pasta Escala Flow
+
+**Pedido:** "pasta nova na pasta Escala Flow".
+
+**Executado:** a pasta nova é `15 - Escala Flow/Criador/`, colocada pelo usuário com o material institucional da Lex Tecnologias (fundador, objetivos, portfólio, identidade visual, governança). Ela foi usada para completar a tela **Sobre** com o cargo, a atuação e a formação do fundador. Por conter informações de negócio (modelo, riscos, governança), a pasta foi incluída no `.gitignore` e **não** será enviada ao GitHub sem decisão expressa. A documentação do projeto fica em `15 - Escala Flow/docs/`.
+
+## 12. Esquemas de cores no calendário
+
+**Pedido:** oferecer esquemas de cores para que se entenda melhor qual é o dia de folga.
+
+**Executado:** quatro esquemas selecionáveis por escala (na criação, no editor e na visualização), aplicados ao editor, ao PDF, ao XLSX e ao ODS:
+
+| Esquema | Finalidade |
+|---|---|
+| Suave (padrão) | Cores discretas |
+| Folgas em destaque | Folgas e ausências em cores fortes com texto branco |
+| Acessível (daltonismo) | Paleta Okabe-Ito |
+| Preto e branco | Impressoras sem cor |
+
+## 13. Anotações livres nos dias do calendário
+
+**Pedido:** liberdade para anotar coisas no dia.
+
+**Executado:**
+
+- Anotação do dia (para todos): toque no cabeçalho do dia.
+- Anotação individual: ferramenta **ANOTAR** e toque na célula do trabalhador.
+- Marcação com triângulo vermelho na grade e lista **Anotações do mês** com edição.
+- No documento: número da anotação na célula ou no cabeçalho e seção **OBSERVAÇÕES**; o espaço é reservado na diagramação, mantendo a folha única. No XLSX, as anotações individuais também viram comentário da célula.
+
+---
+
+## Pendências e observações
+
+| Item | Situação |
+|---|---|
+| Commit e envio ao GitHub | **Não realizado**: aguarda autorização |
+| Abrir o ODS no LibreOffice | Não conferido visualmente (LibreOffice não instalado nesta máquina) |
+| Publicação em endereço público (HTTPS) | Não realizada; necessária para instalar o app no celular |
+| Pasta `Criador/` | Fora do Git (`.gitignore`) até decisão sobre publicá-la |
+| `node_modules` na pasta do Google Drive | Milhares de arquivos sincronizados; recomenda-se excluir da sincronização ou mover o projeto |

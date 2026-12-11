@@ -1,0 +1,175 @@
+// Cadastro de trabalhadores e configuração das jornadas.
+import { useMemo, useState } from 'react';
+import { uid } from '../lib/store.js';
+import { REGIMES } from '../lib/codes.js';
+import { DIAS_SEMANA, duracao, hojeIso } from '../lib/dates.js';
+import { Campo, Icone, Modal, Vazio } from '../components/ui.jsx';
+
+const ORDEM_SEMANA = [1, 2, 3, 4, 5, 6, 0];
+
+export function resumoJornada(t) {
+  const min = Math.max(0, duracao(t.entrada, t.saida) - (Number(t.intervalo) || 0));
+  const h = `${Math.floor(min / 60)}h${min % 60 ? String(min % 60).padStart(2, '0') : ''}`;
+  const regime = REGIMES[t.regime]?.nome || t.regime;
+  const folgas = t.regime === '12x36' ? 'dias alternados' : (t.folgas || []).length ? `folga: ${ORDEM_SEMANA.filter((d) => t.folgas.includes(d)).map((d) => DIAS_SEMANA[d]).join(', ')}` : 'sem folga fixa';
+  return `${regime} · ${t.entrada}–${t.saida} (${h}/dia) · ${folgas}`;
+}
+
+function novoTrabalhador(empresaId, setorId) {
+  const r = REGIMES['5x2'];
+  return {
+    id: uid(), empresaId, nome: '', funcao: '', setorId: setorId || null, regime: '5x2',
+    entrada: r.entrada, saida: r.saida, intervalo: r.intervalo, folgas: [...r.folgasPadrao], inicioCiclo: hojeIso(), ativo: true,
+  };
+}
+
+export default function Equipe({ estado, atualizar, empresa, setAviso }) {
+  const [edicao, setEdicao] = useState(null);
+  const [erro, setErro] = useState('');
+  const [filtro, setFiltro] = useState('');
+  const [busca, setBusca] = useState('');
+
+  const setores = estado.setores.filter((s) => s.empresaId === empresa?.id);
+  const lista = useMemo(() => estado.trabalhadores
+    .filter((t) => t.empresaId === empresa?.id)
+    .filter((t) => !filtro || (filtro === 'sem' ? !t.setorId : t.setorId === filtro))
+    .filter((t) => !busca || `${t.nome} ${t.funcao}`.toLowerCase().includes(busca.toLowerCase()))
+    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')), [estado.trabalhadores, empresa, filtro, busca]);
+
+  if (!empresa) {
+    return <Vazio titulo="Cadastre uma empresa primeiro" texto="Os trabalhadores pertencem a uma empresa." acao={<a className="btn btn-primario" href="#/empresa">Ir para Empresas</a>} />;
+  }
+
+  const mudarRegime = (regime) => {
+    const r = REGIMES[regime];
+    setEdicao({ ...edicao, regime, entrada: r.entrada, saida: r.saida, intervalo: r.intervalo, folgas: [...r.folgasPadrao] });
+  };
+
+  const alternarFolga = (d) => {
+    const folgas = edicao.folgas.includes(d) ? edicao.folgas.filter((x) => x !== d) : [...edicao.folgas, d];
+    setEdicao({ ...edicao, folgas });
+  };
+
+  const salvar = () => {
+    const nome = edicao.nome.trim().replace(/\s+/g, ' ');
+    if (nome.split(' ').length < 2) return setErro('Informe o nome completo (nome e sobrenome).');
+    if (!edicao.funcao.trim()) return setErro('Informe a função ou cargo.');
+    if (!edicao.entrada || !edicao.saida) return setErro('Informe os horários de entrada e saída.');
+    if (edicao.regime === '12x36' && !edicao.inicioCiclo) return setErro('Informe o primeiro dia de trabalho do ciclo 12x36.');
+    const t = { ...edicao, nome, funcao: edicao.funcao.trim(), intervalo: Number(edicao.intervalo) || 0 };
+    atualizar((s) => ({
+      trabalhadores: s.trabalhadores.some((x) => x.id === t.id) ? s.trabalhadores.map((x) => (x.id === t.id ? t : x)) : [...s.trabalhadores, t],
+    }));
+    setEdicao(null);
+    setAviso('Trabalhador salvo.');
+    return undefined;
+  };
+
+  const excluir = (t) => {
+    if (!window.confirm(`Excluir ${t.nome}? Ele será removido também das escalas.`)) return;
+    atualizar((s) => ({
+      trabalhadores: s.trabalhadores.filter((x) => x.id !== t.id),
+      escalas: s.escalas.map((e) => ({ ...e, trabalhadorIds: (e.trabalhadorIds || []).filter((id) => id !== t.id) })),
+    }));
+  };
+
+  return (
+    <section>
+      <div className="pagina-topo">
+        <div>
+          <h1>Trabalhadores</h1>
+          <p className="sub">{empresa.nomeFantasia}: cadastro, função, setor e jornada.</p>
+        </div>
+        <button className="btn btn-primario" onClick={() => { setErro(''); setEdicao(novoTrabalhador(empresa.id, filtro && filtro !== 'sem' ? filtro : null)); }}>
+          <Icone nome="mais2" /> Novo trabalhador
+        </button>
+      </div>
+
+      <div className="filtros">
+        <input type="search" placeholder="Buscar por nome ou função" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar" />
+        <select value={filtro} onChange={(e) => setFiltro(e.target.value)} aria-label="Filtrar por setor">
+          <option value="">Todos os setores</option>
+          {setores.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}
+          <option value="sem">Sem setor</option>
+        </select>
+      </div>
+
+      {lista.length === 0 ? (
+        <Vazio titulo="Nenhum trabalhador encontrado" texto="Cadastre os trabalhadores com nome completo, função e jornada." />
+      ) : (
+        <ul className="lista-trab">
+          {lista.map((t) => (
+            <li key={t.id} className={t.ativo ? '' : 'inativo'}>
+              <div className="trab-info">
+                <strong>{t.nome}</strong>
+                <span>{t.funcao}{t.setorId ? ` · ${setores.find((s) => s.id === t.setorId)?.nome || ''}` : ''}{t.ativo ? '' : ' · inativo'}</span>
+                <small>{resumoJornada(t)}</small>
+              </div>
+              <div className="cartao-acoes">
+                <button className="btn-icone" aria-label={`Editar ${t.nome}`} onClick={() => { setErro(''); setEdicao({ ...t, folgas: [...(t.folgas || [])] }); }}><Icone nome="editar" /></button>
+                <button className="btn-icone perigo" aria-label={`Excluir ${t.nome}`} onClick={() => excluir(t)}><Icone nome="lixo" /></button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <Modal
+        titulo={estado.trabalhadores.some((x) => x.id === edicao?.id) ? 'Editar trabalhador' : 'Novo trabalhador'}
+        aberto={Boolean(edicao)}
+        aoFechar={() => setEdicao(null)}
+        rodape={<><button className="btn btn-sec" onClick={() => setEdicao(null)}>Cancelar</button><button className="btn btn-primario" onClick={salvar}>Salvar</button></>}
+      >
+        {edicao ? (
+          <div className="grade-form">
+            <Campo rotulo="Nome completo *" largo>
+              <input value={edicao.nome} onChange={(e) => setEdicao({ ...edicao, nome: e.target.value })} autoFocus />
+            </Campo>
+            <Campo rotulo="Função ou cargo *">
+              <input value={edicao.funcao} onChange={(e) => setEdicao({ ...edicao, funcao: e.target.value })} />
+            </Campo>
+            <Campo rotulo="Setor ou equipe">
+              <select value={edicao.setorId || ''} onChange={(e) => setEdicao({ ...edicao, setorId: e.target.value || null })}>
+                <option value="">Sem setor</option>
+                {setores.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}
+              </select>
+            </Campo>
+            <Campo rotulo="Regime de jornada" largo dica={REGIMES[edicao.regime].descricao}>
+              <select value={edicao.regime} onChange={(e) => mudarRegime(e.target.value)}>
+                {Object.entries(REGIMES).map(([k, r]) => <option key={k} value={k}>{r.nome}</option>)}
+              </select>
+            </Campo>
+            <Campo rotulo="Entrada *"><input type="time" value={edicao.entrada} onChange={(e) => setEdicao({ ...edicao, entrada: e.target.value })} /></Campo>
+            <Campo rotulo="Saída *"><input type="time" value={edicao.saida} onChange={(e) => setEdicao({ ...edicao, saida: e.target.value })} /></Campo>
+            <Campo rotulo="Intervalo (minutos)" dica="Descontado do cálculo das horas trabalhadas.">
+              <input type="number" min="0" max="240" step="5" value={edicao.intervalo} onChange={(e) => setEdicao({ ...edicao, intervalo: e.target.value })} />
+            </Campo>
+            <Campo rotulo="Situação">
+              <select value={edicao.ativo ? 's' : 'n'} onChange={(e) => setEdicao({ ...edicao, ativo: e.target.value === 's' })}>
+                <option value="s">Ativo</option>
+                <option value="n">Inativo (não entra em novas escalas)</option>
+              </select>
+            </Campo>
+            {edicao.regime === '12x36' ? (
+              <Campo rotulo="Primeiro dia de trabalho do ciclo *" largo dica="A partir desta data o sistema alterna trabalho e descanso.">
+                <input type="date" value={edicao.inicioCiclo || ''} onChange={(e) => setEdicao({ ...edicao, inicioCiclo: e.target.value })} />
+              </Campo>
+            ) : (
+              <div className="campo campo-largo">
+                <span className="campo-rotulo">Dias de folga semanal</span>
+                <div className="dias-semana">
+                  {ORDEM_SEMANA.map((d) => (
+                    <button type="button" key={d} className={`chip${edicao.folgas.includes(d) ? ' ativo' : ''}`} aria-pressed={edicao.folgas.includes(d)} onClick={() => alternarFolga(d)}>
+                      {DIAS_SEMANA[d]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {erro ? <p className="nota nota-erro campo-largo">{erro}</p> : null}
+          </div>
+        ) : null}
+      </Modal>
+    </section>
+  );
+}

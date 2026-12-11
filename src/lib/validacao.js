@@ -1,0 +1,94 @@
+// Validação trabalhista: alertas automáticos sobre a escala montada.
+// Os alertas são auxiliares e não substituem análise jurídica do caso concreto.
+import { diasDoMes, duracao, formatBr, minutos } from './dates.js';
+
+const fmtH = (min) => {
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return m ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`;
+};
+
+/** Minutos efetivamente trabalhados no dia (duração menos intervalo). */
+export function minutosTrabalhados(cel, trab) {
+  if (cel?.tipo !== 'TRABALHO') return 0;
+  const bruto = duracao(cel.entrada, cel.saida);
+  return Math.max(0, bruto - (Number(trab.intervalo) || 0));
+}
+
+/**
+ * Retorna lista de alertas: { trabalhadorId, nivel: 'erro'|'aviso', regra, mensagem, data? }.
+ */
+export function validarEscala(escala, trabalhadores) {
+  const dias = diasDoMes(escala.ano, escala.mes);
+  const alertas = [];
+
+  for (const t of trabalhadores) {
+    const linha = escala.celulas?.[t.id] || {};
+    const add = (nivel, regra, mensagem, data) =>
+      alertas.push({ trabalhadorId: t.id, nome: t.nome, nivel, regra, mensagem, data });
+
+    let consecutivos = 0;
+    let inicioSequencia = null;
+    let anterior = null; // { dia, cel }
+    let semanaMin = 0;
+    let inicioSemana = null;
+
+    dias.forEach((dia, idx) => {
+      const cel = linha[dia.iso];
+      const trabalha = cel?.tipo === 'TRABALHO';
+      const min = minutosTrabalhados(cel, t);
+
+      // 1. Jornada diária máxima (art. 59 e 59-A da CLT).
+      if (trabalha) {
+        const limite = t.regime === '12x36' ? 12 * 60 : 10 * 60;
+        if (min > limite) {
+          add('erro', 'Jornada diária',
+            `${formatBr(dia.iso)}: jornada de ${fmtH(min)} excede o limite de ${fmtH(limite)} ` +
+            (t.regime === '12x36' ? '(art. 59-A da CLT).' : '(8h + 2h extras, art. 59 da CLT).'), dia.iso);
+        }
+      }
+
+      // 2. Intervalo interjornada de 11h (art. 66 da CLT).
+      if (trabalha && anterior?.cel?.tipo === 'TRABALHO') {
+        const fimAnterior = minutos(anterior.cel.saida) +
+          (minutos(anterior.cel.saida) <= minutos(anterior.cel.entrada) ? 24 * 60 : 0);
+        const inicioHoje = 24 * 60 + minutos(cel.entrada);
+        const descanso = inicioHoje - fimAnterior;
+        if (descanso < 11 * 60) {
+          add('erro', 'Interjornada',
+            `${formatBr(dia.iso)}: apenas ${fmtH(Math.max(0, descanso))} de descanso entre jornadas (mínimo 11h, art. 66 da CLT).`, dia.iso);
+        }
+      }
+
+      // 3. Descanso semanal: no máximo 6 dias consecutivos de trabalho
+      //    (art. 67 da CLT; OJ 410 da SDI-1 do TST).
+      if (trabalha) {
+        if (consecutivos === 0) inicioSequencia = dia.iso;
+        consecutivos += 1;
+        if (consecutivos === 7) {
+          add('erro', 'Descanso semanal',
+            `${formatBr(inicioSequencia)} a ${formatBr(dia.iso)}: 7 dias consecutivos sem descanso (art. 67 da CLT; OJ 410 SDI-1/TST).`, dia.iso);
+        }
+      } else {
+        consecutivos = 0;
+      }
+
+      // 4. Jornada semanal de 44h (art. 7º, XIII, CF), por semana de segunda a domingo.
+      if (t.regime !== '12x36') {
+        if (dia.semana === 1 || idx === 0) {
+          semanaMin = 0;
+          inicioSemana = dia.iso;
+        }
+        semanaMin += min;
+        const fimSemana = dia.semana === 0 || idx === dias.length - 1;
+        if (fimSemana && semanaMin > 44 * 60) {
+          add('aviso', 'Jornada semanal',
+            `Semana de ${formatBr(inicioSemana)} a ${formatBr(dia.iso)}: ${fmtH(semanaMin)} trabalhadas (limite de 44h, art. 7º, XIII, CF).`, dia.iso);
+        }
+      }
+
+      anterior = { dia, cel };
+    });
+  }
+  return alertas;
+}

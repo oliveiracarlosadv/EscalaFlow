@@ -1,0 +1,390 @@
+# Manual do usuário
+
+Guia prático do EscalaFlow para quem vai usar o sistema no dia a dia. Não é preciso conhecimento técnico.
+
+[← Central de documentação](README.md) · [README principal](../README.md)
+
+> [!NOTE]
+> As imagens são capturas reais do aplicativo, com dados fictícios de demonstração.
+
+## Sumário
+
+1. [Primeiros passos](#capítulo-1-primeiros-passos)
+2. [Cadastro do usuário](#capítulo-2-cadastro-do-usuário)
+3. [Configuração inicial](#capítulo-3-configuração-inicial)
+4. [Cadastro de empresas](#capítulo-4-cadastro-de-empresas)
+5. [Cadastro de trabalhadores](#capítulo-5-cadastro-de-trabalhadores)
+6. [Cadastro de equipes e setores](#capítulo-6-cadastro-de-equipes-e-setores)
+7. [Configuração das jornadas](#capítulo-7-configuração-das-jornadas)
+8. [Criação de escalas](#capítulo-8-criação-de-escalas)
+9. [Distribuição automática de folgas](#capítulo-9-distribuição-automática-de-folgas)
+10. [Escala 5x2](#capítulo-10-escala-5x2)
+11. [Escala 6x1](#capítulo-11-escala-6x1)
+12. [Jornada de seis horas](#capítulo-12-jornada-de-seis-horas)
+13. [Escala 12x36](#capítulo-13-escala-12x36)
+14. [Jornadas personalizadas](#capítulo-14-jornadas-personalizadas)
+15. [Compensação de jornada](#capítulo-15-compensação-de-jornada)
+16. [Validação trabalhista](#capítulo-16-validação-trabalhista)
+17. [Visualização e edição das escalas](#capítulo-17-visualização-e-edição-das-escalas)
+18. [Exportação em PDF](#capítulo-18-exportação-em-pdf)
+19. [Exportação em Excel e LibreOffice](#capítulo-19-exportação-em-excel-e-libreoffice)
+20. [Armazenamento de documentos](#capítulo-20-armazenamento-de-documentos)
+21. [Backup e restauração](#capítulo-21-backup-e-restauração)
+22. [Funcionamento offline](#capítulo-22-funcionamento-offline)
+23. [Solução de problemas](#capítulo-23-solução-de-problemas)
+
+---
+
+## Capítulo 1: Primeiros passos
+
+O EscalaFlow funciona no navegador do computador ou do celular e pode ser instalado como aplicativo.
+
+1. Abra o endereço do EscalaFlow no navegador.
+2. A tela **Início** mostra os números do cadastro e a lista **Primeiros passos**. Siga essa lista na ordem.
+3. No computador, a navegação fica no menu lateral. No celular, fica na barra inferior; **Backup**, **Manual** e **Sobre** estão em **Mais**.
+
+![Tela inicial](images/tela-inicio.jpg)
+
+**Instalar como aplicativo**
+
+1. Toque em **Instalar app** (barra superior ou menu Mais).
+2. Se aparecer **Instalar agora**, toque e confirme.
+3. Se não aparecer, escolha a aba do seu aparelho (**Android**, **iPhone/iPad** ou **Computador**) e siga o passo a passo exibido. No iPhone, a instalação só é possível pelo Safari (Compartilhar › Adicionar à Tela de Início).
+
+![Guia de instalação](images/tela-instalar.jpg)
+
+No celular, a tela é fixa: a barra superior e a navegação inferior não se movem, e só o conteúdo rola.
+
+<img src="images/celular-inicio.jpg" alt="EscalaFlow no celular" width="300">
+
+[↑ Sumário](#sumário) · [Próximo →](#capítulo-2-cadastro-do-usuário)
+
+## Capítulo 2: Cadastro do usuário
+
+> [!IMPORTANT]
+> **FUTURA IMPLEMENTAÇÃO.** A versão atual não tem contas de usuário nem login. Quem abre o aplicativo no aparelho tem acesso aos dados guardados nele. Proteja o aparelho com senha ou biometria.
+
+[← Anterior](#capítulo-1-primeiros-passos) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-3-configuração-inicial)
+
+## Capítulo 3: Configuração inicial
+
+A configuração inicial consiste em cadastrar, nesta ordem:
+
+1. A empresa ([Capítulo 4](#capítulo-4-cadastro-de-empresas)).
+2. Os setores ou equipes, se houver ([Capítulo 6](#capítulo-6-cadastro-de-equipes-e-setores)).
+3. Os trabalhadores e suas jornadas ([Capítulos 5](#capítulo-5-cadastro-de-trabalhadores) e [7](#capítulo-7-configuração-das-jornadas)).
+
+Não há outras configurações gerais. As preferências de cada escala (papel, cores, coluna de ciência) são escolhidas na própria escala.
+
+[← Anterior](#capítulo-2-cadastro-do-usuário) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-4-cadastro-de-empresas)
+
+## Capítulo 4: Cadastro de empresas
+
+1. Abra **Empresa** e toque em **Nova empresa**.
+2. Preencha:
+   - **Nome fantasia** (obrigatório);
+   - **Razão social**;
+   - **CNPJ** (a máscara é aplicada automaticamente);
+   - **Responsável pela elaboração**: nome sugerido nas novas escalas;
+   - **Logomarca**: imagem PNG ou JPG. Ela é reduzida automaticamente para no máximo 480 pixels.
+3. Toque em **Salvar**.
+
+Esses dados formam o cabeçalho de todos os documentos.
+
+![Tela de empresas](images/tela-empresas.jpg)
+
+**Várias empresas:** cadastre quantas quiser. A empresa ativa aparece em destaque e pode ser trocada no seletor da barra superior ou pelo botão **Selecionar**. Trabalhadores, setores e escalas pertencem à empresa ativa.
+
+**Excluir:** o ícone de lixeira apaga a empresa com seus setores, trabalhadores e escalas, após confirmação. A ação não pode ser desfeita; faça um backup antes.
+
+[← Anterior](#capítulo-3-configuração-inicial) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-5-cadastro-de-trabalhadores)
+
+## Capítulo 5: Cadastro de trabalhadores
+
+1. Abra **Trabalhadores** e toque em **Novo trabalhador**.
+2. Informe o **nome completo**. O sistema exige nome e sobrenome, porque a escala não apresenta trabalhadores só pelo primeiro nome.
+3. Informe a **função ou cargo** e, se houver, o **setor**.
+4. Configure a jornada ([Capítulo 7](#capítulo-7-configuração-das-jornadas)).
+5. Toque em **Salvar**.
+
+![Cadastro de trabalhador](images/tela-novo-trabalhador.jpg)
+
+A lista mostra o resumo da jornada de cada pessoa e permite buscar por nome ou função e filtrar por setor.
+
+![Lista de trabalhadores](images/tela-trabalhadores.jpg)
+
+**Inativar:** em **Situação**, escolha **Inativo**. A pessoa continua nas escalas existentes, mas não entra nas novas.
+
+[← Anterior](#capítulo-4-cadastro-de-empresas) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-6-cadastro-de-equipes-e-setores)
+
+## Capítulo 6: Cadastro de equipes e setores
+
+1. Abra **Empresa**.
+2. Em **Setores e equipes**, digite o nome (ex.: Atendimento, Padaria) e toque em **Adicionar**.
+3. Para remover, use a lixeira ao lado do setor. Os trabalhadores daquele setor ficam "sem setor".
+
+Com setores, é possível emitir uma escala por equipe, o que ajuda a manter o documento legível em folha A4.
+
+[← Anterior](#capítulo-5-cadastro-de-trabalhadores) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-7-configuração-das-jornadas)
+
+## Capítulo 7: Configuração das jornadas
+
+No cadastro do trabalhador:
+
+| Campo | Função |
+|---|---|
+| Regime de jornada | 5x2, 6x1, Jornada de 6 horas, 12x36 ou Personalizada. Ao trocar, o sistema sugere horários e folgas |
+| Entrada e Saída | Horário padrão do trabalhador. Saída menor que a entrada indica jornada que vira a noite |
+| Intervalo (minutos) | Descontado do cálculo das horas trabalhadas na validação |
+| Dias de folga semanal | Dias fixos de descanso (regimes semanais) |
+| Primeiro dia de trabalho do ciclo | Somente no 12x36: data a partir da qual o sistema alterna trabalho e descanso |
+
+[← Anterior](#capítulo-6-cadastro-de-equipes-e-setores) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-8-criação-de-escalas)
+
+## Capítulo 8: Criação de escalas
+
+1. Abra **Escalas** e toque em **Nova escala**.
+2. Escolha **mês**, **ano** e **setor** (ou "Todos os setores").
+3. Confira o **responsável pela elaboração** e o **esquema de cores**.
+4. Marque, se desejar:
+   - **Marcar feriados nacionais como FERIADO** (exceto 12x36);
+   - **Incluir coluna de ciência/assinatura dos trabalhadores**.
+5. Toque em **Criar e montar**. O editor da escala abre já preenchido.
+
+![Nova escala](images/tela-nova-escala.jpg)
+
+Cada escala recebe um número de identificação no formato `EF-AAAAMM-001`.
+
+Na lista de escalas, **Próximo mês** cria a escala do mês seguinte com os mesmos trabalhadores ativos.
+
+![Lista de escalas](images/tela-escalas.jpg)
+
+[← Anterior](#capítulo-7-configuração-das-jornadas) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-9-distribuição-automática-de-folgas)
+
+## Capítulo 9: Distribuição automática de folgas
+
+A montagem automática usa os **dias de folga cadastrados** de cada trabalhador (ou a alternância do 12x36) para preencher o mês inteiro.
+
+1. No editor, toque em **Montar automaticamente**.
+2. Escolha se deseja marcar feriados nacionais e se deseja **manter FÉRIAS, AFAST. e COMP. já lançados**.
+3. Toque em **Montar escala**. Alterações manuais dos demais dias são substituídas.
+
+> [!IMPORTANT]
+> **FUTURA IMPLEMENTAÇÃO:** escolha automática dos dias de folga para garantir cobertura mínima por dia e rodízio de domingos. Hoje as folgas são as definidas no cadastro de cada trabalhador.
+
+[← Anterior](#capítulo-8-criação-de-escalas) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-10-escala-5x2)
+
+## Capítulo 10: Escala 5x2
+
+Cinco dias de trabalho e dois de folga por semana.
+
+1. No cadastro do trabalhador, escolha o regime **5x2**.
+2. O sistema sugere 08:00 às 17:00, com 60 minutos de intervalo, e folgas no sábado e no domingo.
+3. Ajuste horários e marque os dois dias de folga desejados.
+
+[← Anterior](#capítulo-9-distribuição-automática-de-folgas) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-11-escala-6x1)
+
+## Capítulo 11: Escala 6x1
+
+Seis dias de trabalho e uma folga semanal.
+
+1. Escolha o regime **6x1**.
+2. O sistema sugere 08:00 às 16:20 com 60 minutos de intervalo (7h20 por dia, 44 horas por semana) e folga no domingo.
+3. Marque o dia de folga semanal.
+
+[← Anterior](#capítulo-10-escala-5x2) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-12-jornada-de-seis-horas)
+
+## Capítulo 12: Jornada de seis horas
+
+1. Escolha o regime **Jornada de 6 horas**.
+2. O sistema sugere 08:00 às 14:15 com intervalo de 15 minutos (6 horas efetivas) e folga no domingo.
+3. Ajuste horários e folga.
+
+[← Anterior](#capítulo-11-escala-6x1) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-13-escala-12x36)
+
+## Capítulo 13: Escala 12x36
+
+Doze horas de trabalho seguidas de 36 horas de descanso.
+
+1. Escolha o regime **12x36**. O sistema sugere 07:00 às 19:00.
+2. Informe o **primeiro dia de trabalho do ciclo**. A partir dessa data o sistema alterna um dia de trabalho e um de descanso, inclusive entre meses.
+3. Feriados não são marcados automaticamente para quem está em 12x36, pois o art. 59-A da CLT considera compensados os feriados trabalhados nesse regime.
+
+[← Anterior](#capítulo-12-jornada-de-seis-horas) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-14-jornadas-personalizadas)
+
+## Capítulo 14: Jornadas personalizadas
+
+1. Escolha o regime **Personalizada**.
+2. Defina livremente horários, intervalo e quantos dias de folga semanal quiser.
+3. Para dias com horário diferente do padrão, use o editor ([Capítulo 17](#capítulo-17-visualização-e-edição-das-escalas)).
+
+[← Anterior](#capítulo-13-escala-12x36) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-15-compensação-de-jornada)
+
+## Capítulo 15: Compensação de jornada
+
+O código **COMP.** marca um dia de compensação.
+
+1. No editor, escolha **COMP.** na barra de códigos.
+2. Toque nos dias de compensação de cada trabalhador.
+3. Se precisar, registre o motivo com uma anotação ([Capítulo 17](#capítulo-17-visualização-e-edição-das-escalas)).
+
+> [!IMPORTANT]
+> **FUTURA IMPLEMENTAÇÃO:** banco de horas com saldo e controle automático de compensações. Hoje o COMP. é uma marcação no calendário.
+
+[← Anterior](#capítulo-14-jornadas-personalizadas) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-16-validação-trabalhista)
+
+## Capítulo 16: Validação trabalhista
+
+Acima da grade, uma faixa mostra quantos alertas existem. Toque nela para ver os detalhes. As células envolvidas ficam contornadas em vermelho e o nome do trabalhador mostra a quantidade de alertas.
+
+![Validação trabalhista](images/tela-validacao.jpg)
+
+O sistema verifica:
+
+| Regra | Limite | Fundamento |
+|---|---|---|
+| Jornada diária | 10h (8h + 2h extras); 12h no 12x36 | Art. 59 e 59-A da CLT |
+| Interjornada | Mínimo de 11h entre jornadas | Art. 66 da CLT |
+| Descanso semanal | No máximo 6 dias seguidos de trabalho | Art. 67 da CLT; OJ 410 SDI-1/TST |
+| Jornada semanal | 44h por semana (segunda a domingo) | Art. 7º, XIII, CF |
+
+> [!WARNING]
+> Os alertas são apoio à conferência. Não substituem a análise jurídica do caso concreto nem as regras de convenções e acordos coletivos.
+
+Detalhes em [REGRAS_TRABALHISTAS.md](REGRAS_TRABALHISTAS.md).
+
+[← Anterior](#capítulo-15-compensação-de-jornada) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-17-visualização-e-edição-das-escalas)
+
+## Capítulo 17: Visualização e edição das escalas
+
+![Editor da escala](images/tela-editor.jpg)
+
+**Aplicar códigos**
+
+1. Escolha um código na barra: **TRABALHO**, **FOLGA**, **COMP.**, **FERIADO**, **FÉRIAS** ou **AFAST.**
+2. Toque nas células para aplicar.
+3. Para **TRABALHO** com horário diferente do cadastro, desmarque **Horário do cadastro** e informe entrada e saída.
+
+**Esquema de cores**
+
+Escolha em **Esquema de cores** como os dias aparecem na tela e nos documentos:
+
+| Esquema | Indicado para |
+|---|---|
+| Suave (padrão) | Impressão colorida, aparência discreta |
+| Folgas em destaque | Identificar rapidamente as folgas e ausências |
+| Acessível (daltonismo) | Leitura por pessoas com daltonismo (paleta Okabe-Ito) |
+| Preto e branco | Impressoras sem cor |
+
+**Anotações no calendário**
+
+1. Para anotar algo para **todos** em um dia (ex.: inventário), toque no **cabeçalho do dia**.
+2. Para anotar algo de **um trabalhador** em um dia (ex.: consulta médica), escolha **ANOTAR** e toque na célula.
+3. Escreva o texto (até 300 caracteres) e toque em **Salvar**. Para remover, abra a anotação e toque em **Apagar**.
+
+![Anotação de um dia](images/tela-anotacao.jpg)
+
+Células e dias anotados ganham um triângulo vermelho no canto. Todas as anotações ficam listadas em **Anotações do mês** e saem numeradas no documento, na seção **OBSERVAÇÕES**.
+
+![Anotações do mês](images/tela-anotacoes-mes.jpg)
+
+**Outras ações**
+
+- **Adicionar trabalhador à escala:** inclui um trabalhador ativo que não estava na escala.
+- **×** ao lado do nome: retira o trabalhador da escala.
+- **Coluna de ciência dos trabalhadores:** inclui ou retira a coluna de assinatura no documento.
+
+No celular, a grade rola para os lados e a coluna com os nomes fica fixa.
+
+<img src="images/celular-editor.jpg" alt="Editor no celular" width="300">
+
+[← Anterior](#capítulo-16-validação-trabalhista) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-18-exportação-em-pdf)
+
+## Capítulo 18: Exportação em PDF
+
+1. No editor, toque em **Visualizar e exportar**.
+2. Confira a prévia. Ela é o próprio PDF desenhado na tela, portanto a impressão sai igual.
+3. Escolha o papel (**A4** ou **A3**) e o esquema de cores.
+4. Toque em **Baixar PDF** ou em **Imprimir**. No celular, **Imprimir** abre o PDF no visualizador do sistema, que oferece a impressão; use **Ampliar prévia** para ler os detalhes.
+
+![Visualização prévia](images/tela-visualizacao.jpg)
+
+**Regras do documento**
+
+- Sempre uma única folha, em paisagem.
+- Cabeçalho com logomarca, nome fantasia, razão social, CNPJ, setor, título, mês de referência, data de emissão e número da escala.
+- Rodapé com legenda, responsável e campo de assinatura, data de emissão, número da escala e, se marcada, a nota sobre a coluna de ciência.
+- O sistema ajusta colunas e fontes para caber. Se não for possível manter a leitura em A4, aparece um aviso com o botão **Usar A3 em paisagem**.
+- Com muitos dias e pessoas, o documento passa para o **modo compacto**: uma coluna **HORÁRIO** mostra o turno habitual de cada pessoa e os dias com esse turno aparecem como **T**. Os códigos ficam abreviados (F, C, FER, FÉR, AF), conforme a legenda.
+
+Exemplo real gerado pelo sistema:
+
+![Exemplo de escala em A4](images/exemplo-escala-a4.png)
+
+Mesmo documento com o esquema **Folgas em destaque** e anotações:
+
+![Exemplo com folgas em destaque](images/exemplo-escala-folgas-destaque.png)
+
+[← Anterior](#capítulo-17-visualização-e-edição-das-escalas) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-19-exportação-em-excel-e-libreoffice)
+
+## Capítulo 19: Exportação em Excel e LibreOffice
+
+1. Na visualização, toque em **Excel (XLSX)** ou **LibreOffice (ODS)**.
+2. O arquivo é baixado com o nome `Escala_<número>_<mês>_<ano>`.
+
+As planilhas mantêm a estrutura do PDF: cabeçalho, cores, legenda, observações e assinaturas, configuradas para imprimir em uma página paisagem no papel escolhido. No XLSX, as anotações individuais também aparecem como comentário da célula.
+
+Limitações conhecidas: no ODS, a posição exata da logomarca pode variar conforme a versão do LibreOffice; a aparência final depende da fonte Arial instalada no computador.
+
+[← Anterior](#capítulo-18-exportação-em-pdf) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-20-armazenamento-de-documentos)
+
+## Capítulo 20: Armazenamento de documentos
+
+O EscalaFlow guarda os **dados** das escalas, não os arquivos gerados. Um PDF, XLSX ou ODS pode ser gerado de novo a qualquer momento pela tela de visualização. Os arquivos baixados ficam na pasta de downloads do aparelho.
+
+> [!IMPORTANT]
+> **FUTURA IMPLEMENTAÇÃO:** arquivo de documentos emitidos dentro do aplicativo (histórico de versões assinadas).
+
+[← Anterior](#capítulo-19-exportação-em-excel-e-libreoffice) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-21-backup-e-restauração)
+
+## Capítulo 21: Backup e restauração
+
+Os dados ficam somente no navegador do aparelho em uso. Limpar os dados do navegador, desinstalar o app ou trocar de aparelho apaga as informações se não houver backup.
+
+**Gerar backup**
+
+1. Abra **Backup** (no celular: **Mais › Backup**).
+2. Toque em **Baixar backup**. Um arquivo `EscalaFlow_backup_AAAA-MM-DD.json` é salvo.
+3. Guarde o arquivo em local seguro (ex.: nuvem da empresa).
+
+**Restaurar**
+
+1. Em **Backup**, toque em **Escolher arquivo** e selecione o backup.
+2. Confira o resumo e confirme. Os dados atuais do aparelho são **substituídos**.
+
+![Backup](images/tela-backup.jpg)
+
+[← Anterior](#capítulo-20-armazenamento-de-documentos) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-22-funcionamento-offline)
+
+## Capítulo 22: Funcionamento offline
+
+Depois de aberto uma vez com internet, o EscalaFlow fica guardado no aparelho e funciona sem conexão: cadastros, montagem, validação, prévia, PDF e planilhas. Quando houver internet, o aplicativo busca atualizações automaticamente.
+
+Somente a foto do criador, na tela **Sobre**, depende de internet.
+
+[← Anterior](#capítulo-21-backup-e-restauração) · [↑ Sumário](#sumário) · [Próximo →](#capítulo-23-solução-de-problemas)
+
+## Capítulo 23: Solução de problemas
+
+| Situação | O que fazer |
+|---|---|
+| Aviso "não é possível manter os dados legíveis em A4" | Use **A3 em paisagem** ou emita escalas separadas por setor |
+| Aviso de que não cabe nem em A3 | Divida a escala por setor ou equipe |
+| O botão **Instalar agora** não aparece | Siga o passo a passo manual da sua plataforma. No iPhone, use o Safari |
+| A impressão saiu em várias páginas ou cortada | Imprima o PDF em **tamanho real (100%)**, no papel e na orientação indicados na prévia |
+| Mensagem de espaço insuficiente | Gere um backup e use uma logomarca menor |
+| Os dados sumiram | Restaure o último backup ([Capítulo 21](#capítulo-21-backup-e-restauração)) |
+| Alertas que não se aplicam ao seu caso | Os alertas seguem a regra geral da CLT; confira acordos e convenções coletivas |
+| Prévia demora no celular | Aguarde a mensagem "Gerando documento…" desaparecer; escalas grandes levam alguns segundos |
+
+[← Anterior](#capítulo-22-funcionamento-offline) · [↑ Sumário](#sumário) · [Central de documentação](README.md)
