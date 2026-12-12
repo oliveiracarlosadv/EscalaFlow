@@ -130,6 +130,8 @@ export function lerDias(texto, escala) {
     for (const m of lista.matchAll(/(\d{1,2})(?:\/(\d{1,2}))?/g)) add(+m[1], m[2] && +m[2]);
     return ' ';
   });
+  // "quinta 17", "quinta-feira, dia 17": o número manda
+  resto = resto.replace(/\b(?:domingo|segunda|terca|quarta|quinta|sexta|sabado)(?:-feira| feira)?,?\s+(?:dia\s+)?(\d{1,2})\b(?!\s*(?:\/|h\b|horas|pessoas))/g, (_, n) => { add(+n); return ' '; });
   // datas soltas "24/12"
   resto = resto.replace(/\b(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?\b/g, (_, d, m) => { add(+d, +m); return ' '; });
   // "no 24", "em 24", "o 24", "e 25" depois de dias já lidos
@@ -771,7 +773,7 @@ export function interpretar(texto, escala, trabalhadores, opcoes = {}) {
   const precisaDia = () => {
     if (datas.semanaSemNumero.length) {
       const d = diasDoMes(escala.ano, escala.mes).filter((x) => datas.semanaSemNumero.includes(x.semana)).map((x) => x.dia);
-      return { tipo: 'duvida', texto: `Qual ${DIAS_SEMANA_LONGO[datas.semanaSemNumero[0]].toLowerCase()}? Dias ${d.join(', ')}. Ou escreva "todos os ${DIAS_SEMANA_LONGO[datas.semanaSemNumero[0]].toLowerCase()}s".` };
+      return { tipo: 'duvida', texto: `Qual ${DIAS_SEMANA_LONGO[datas.semanaSemNumero[0]].toLowerCase()}? Dias ${d.join(', ')}. Ou escreva "${[0, 6].includes(datas.semanaSemNumero[0]) ? 'todos os' : 'todas as'} ${DIAS_SEMANA_LONGO[datas.semanaSemNumero[0]].toLowerCase()}s".` };
     }
     if (datas.foraDoMes.length) return { tipo: 'duvida', texto: `O dia ${datas.foraDoMes[0]} não está em ${MESES[escala.mes - 1]} de ${escala.ano}, mês desta escala.` };
     return { tipo: 'duvida', semDia: true, texto: 'Em qual dia? Ex.: "dia 24", "dias 10 e 11" ou "do dia 10 ao 20".' };

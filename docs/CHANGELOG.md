@@ -4,6 +4,12 @@
 
 Alterações relevantes do EscalaFlow. Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.11.1] - 2026-12-12
+
+### Adicionado
+
+- Configurações: instalação das IAs gratuitas no computador (Qwen 2.5 3B/1.5B, Llama 3.2 3B/1B) com **Instalar**, **Usar este** e **Remover** (`deleteModelAllInfoInCache`), progresso, espaço livre e aviso de navegador sem WebGPU.
+
 ## [0.11.0] - 2026-12-12
 
 ### Adicionado

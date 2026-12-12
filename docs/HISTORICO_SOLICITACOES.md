@@ -365,6 +365,12 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 
 **Executado:** nova tela Configurações com seis opções de IA. Com Claude, GPT ou Gemini, a IA recebe a escala inteira e planeja as mudanças, e o EscalaFlow confere os alertas e pede correção. O Copilot não tem API aberta; a opção GPT usa os mesmos modelos. O navegador padrão não pode ser trocado por um site: a tela mostra o navegador em uso e o caminho no sistema. Testado com respostas simuladas do GPT (sem chave real); falta testar com uma chave real.
 
+## 46. Instalar as IAs locais gratuitas
+
+**Pedido:** "tem que ter a opção de instalar as IAs locais gratuitas".
+
+**Executado:** em Configurações, um bloco lista Qwen 2.5 (3B e 1.5B) e Llama 3.2 (3B e 1B) com tamanho, memória necessária, situação (instalado, em uso) e os botões Instalar, Usar este e Remover. Ao instalar, a opção de IA do assistente muda sozinha para a família instalada.
+
 ---
 
 ## Pendências e observações

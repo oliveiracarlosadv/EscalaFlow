@@ -107,7 +107,7 @@ const CAPITULOS = [
       'Grupos e vários pedidos: "Padaria folga no dia 25", "todos de folga no dia 31", "as mulheres folgam dia 27"; separe pedidos com ponto e vírgula. "Desfazer" volta a última alteração do assistente.',
       'Folga dada é compensada com trabalho em outra folga da mesma semana, quando isso não cria alerta. O assistente mostra as alterações e os alertas antes e depois: toque em "Aplicar" ou "Descartar".',
       'O que você aplica entra na grade como alteração não salva: confira e toque em "Salvar escala" (ou "Descartar").',
-      'Escolha da IA: em Configurações, escolha Sem IA, Qwen ou Llama no computador (gratuitos, sem enviar dados; download único de 0,9 a 1,9 GB, ativado no próprio assistente) ou Claude, GPT ou Gemini (mais capazes; cole a sua chave de API e toque em Conectar). Com Claude, GPT ou Gemini, a escala aberta é enviada ao provedor ao conversar, e o uso é cobrado na sua conta.',
+      'Escolha da IA: em Configurações, escolha Sem IA, Qwen ou Llama no computador (gratuitos, sem enviar dados; instale em Configurações › Instalar IAs gratuitas, download único de 0,9 a 1,9 GB) ou Claude, GPT ou Gemini (mais capazes; cole a sua chave de API e toque em Conectar). Com Claude, GPT ou Gemini, a escala aberta é enviada ao provedor ao conversar, e o uso é cobrado na sua conta.',
       'Com Claude, GPT ou Gemini, escreva do seu jeito ("a Fernanda precisa sair mais cedo dia 17, resolve isso"): a IA planeja as mudanças, e o EscalaFlow confere os alertas e pede uma correção à IA quando a proposta cria alertas. Você sempre confere antes de aplicar.',
     ],
   },

@@ -1,6 +1,7 @@
 // Configurações do aparelho: qual IA o assistente da escala usa e o navegador.
 import { useEffect, useState } from 'react';
 import { lerConfig, salvarConfig, ehNuvem } from '../lib/config.js';
+import InstalarIALocal from '../components/InstalarIALocal.jsx';
 
 const OPCOES = [
   { id: 'regras', titulo: 'Sem IA (modo rápido)', texto: 'Só os comandos prontos do assistente. Nada sai do aparelho.' },
@@ -139,7 +140,12 @@ export default function Configuracoes({ setAviso }) {
             </div>
           </div>
         )}
-        {(cfg.ia === 'local' || cfg.ia === 'llama') && <p className="sub">A IA no computador é ativada no próprio assistente (botão "Ativar IA no computador"). Requer Chrome ou Edge atualizados no computador.</p>}
+      </div>
+
+      <div className="bloco">
+        <h2>Instalar IAs gratuitas no computador</h2>
+        <p className="sub">Qwen e Llama são gratuitos e rodam no próprio computador, sem enviar dados. Instale um e escolha "Qwen no computador" ou "Llama (Meta) no computador" acima (a escolha é feita sozinha ao instalar).</p>
+        <InstalarIALocal aoInstalar={(ia, msg) => gravar({ ...lerConfig(), ia }, msg)} />
       </div>
 
       <div className="bloco">

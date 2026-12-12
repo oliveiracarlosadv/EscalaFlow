@@ -2,6 +2,14 @@
 // Ao lançar uma versão: atualize "version" no package.json e acrescente a entrada aqui (no topo).
 export const NOVIDADES = [
   {
+    versao: '0.11.1',
+    data: '2026-12-12',
+    itens: [
+      'Configurações › "Instalar IAs gratuitas no computador": botões Instalar, Usar este e Remover para Qwen 2.5 (3B e 1.5B) e Llama 3.2 (3B e 1B), com barra de progresso e o espaço livre do navegador. Ao instalar, o assistente passa a usar a IA escolhida.',
+      'Assistente: "quinta 17" ou "quinta-feira, dia 10" agora usam o número do dia.',
+    ],
+  },
+  {
     versao: '0.11.0',
     data: '2026-12-12',
     itens: [

@@ -1,7 +1,7 @@
 // Motor de IA do EscalaFlow: usa o Llama já instalado no computador (Ollama), quando
 // existir, ou roda o Llama no próprio navegador (WebLLM + WebGPU). Em ambos os casos
 // nada sai do computador; no navegador, o modelo é baixado uma vez e fica guardado.
-import { CreateWebWorkerMLCEngine, hasModelInCache } from '@mlc-ai/web-llm';
+import { CreateWebWorkerMLCEngine, deleteModelAllInfoInCache, hasModelInCache } from '@mlc-ai/web-llm';
 
 // Qwen 2.5 (gratuito, Alibaba): o melhor em português e em JSON entre os modelos pequenos
 // que rodam no navegador. Escolhido automaticamente conforme o espaço livre.
@@ -185,4 +185,15 @@ export async function perguntar(mensagens, aoReceber, esquema) {
 export async function interromper() {
   if (abortarOllama) return abortarOllama();
   if (motor) (await motor.catch(() => null))?.interruptGenerate?.();
+}
+
+/** Apaga do navegador os arquivos de um modelo baixado (libera espaço). */
+export async function removerModelo(id) {
+  if (modeloAtual === id && motor) {
+    const m = await motor.catch(() => null);
+    await m?.unload?.().catch(() => {});
+    motor = null;
+    modeloAtual = null;
+  }
+  await deleteModelAllInfoInCache(id);
 }

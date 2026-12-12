@@ -261,7 +261,7 @@ No editor, clique em **Assistente**. Abre uma caixa de conversa ao lado da grade
 | Qwen no computador / Llama (Meta) no computador | Grátis (download único de 0,9 a 1,9 GB) | Não |
 | Claude (Anthropic), GPT (OpenAI) ou Gemini (Google) | Pago por uso na sua conta (o Gemini tem cota gratuita) | Sim, a escala aberta vai ao provedor escolhido |
 
-Para Claude, GPT ou Gemini: crie uma chave de API no site do provedor (o link aparece na tela), cole em **Configurações** e clique em **Conectar**; depois escolha o modelo. A chave fica só neste navegador e não entra no backup. Com essas IAs, escreva do seu jeito; se a proposta criar alertas, o EscalaFlow pede à IA para corrigir antes de mostrar. A IA no computador (Qwen ou Llama) é ativada no próprio assistente e requer Chrome ou Edge atualizados. Detalhes em [ASSISTENTE_IA.md](ASSISTENTE_IA.md).
+Para Claude, GPT ou Gemini: crie uma chave de API no site do provedor (o link aparece na tela), cole em **Configurações** e clique em **Conectar**; depois escolha o modelo. A chave fica só neste navegador e não entra no backup. Com essas IAs, escreva do seu jeito; se a proposta criar alertas, o EscalaFlow pede à IA para corrigir antes de mostrar. Para instalar a IA no computador (Qwen ou Llama), use **Configurações › Instalar IAs gratuitas no computador**: clique em **Instalar** no modelo desejado (também é possível pelo próprio assistente). Requer Chrome ou Edge atualizados, em computador; **Remover** libera o espaço. Detalhes em [ASSISTENTE_IA.md](ASSISTENTE_IA.md).
 
 **Navegador padrão:** um site não pode trocar o navegador padrão do aparelho. Em **Configurações** aparecem o navegador em uso e o caminho para trocar o padrão no seu sistema.
 

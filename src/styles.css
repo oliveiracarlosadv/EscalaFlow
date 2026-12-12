@@ -603,3 +603,10 @@ button.link { background: none; border: 0; padding: 0; color: var(--verde); text
 .config-erro { color: var(--perigo); margin: 0; }
 .config-aviso { font-size: .84rem; background: #FFF8E6; border: 1px solid #F5DEA0; border-radius: 8px; padding: 10px 12px; }
 .config .campo { max-width: 420px; }
+.ia-local-lista { display: flex; flex-direction: column; gap: 10px; margin: 10px 0; }
+.ia-local-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--superficie); flex-wrap: wrap; }
+.ia-local-item.instalado { border-color: #99D5CB; background: #F7FCFB; }
+.ia-local-item > div:first-child { flex: 1 1 260px; }
+.ia-local-item p { margin: 4px 0 0; }
+.ia-local-botoes { display: flex; gap: 8px; }
+.config-selo.verde { background: var(--verde); color: #fff; }

@@ -40,6 +40,8 @@ Em **Configurações › Inteligência artificial do assistente**:
 | Sem IA (modo rápido) | Só as regras deste documento; nada sai do aparelho |
 | Qwen no computador | Ollama do computador (Qwen primeiro) ou Qwen 2.5 via WebLLM |
 | Llama (Meta) no computador | Ollama com um modelo Llama, ou Llama 3.2 3B/1B via WebLLM (0,9 a 1,8 GB) |
+
+Os modelos WebLLM são instalados e removidos em **Configurações › Instalar IAs gratuitas no computador** (`src/components/InstalarIALocal.jsx`); o instalado fica em `escalaflow:ia-modelo` e o assistente o carrega sozinho.
 | Claude (Anthropic) | API com a chave do usuário; padrão Claude Opus 5.5 (opções Sonnet 5.5 e Haiku 5.5) |
 | GPT (OpenAI) | API com a chave do usuário; lista os modelos da conta (os do ChatGPT e do Copilot) |
 | Gemini (Google) | API com a chave do Google AI Studio; lista os modelos da conta |
