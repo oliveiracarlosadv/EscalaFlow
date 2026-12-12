@@ -26,9 +26,9 @@ EscalaFlow/
 │   ├── components/
 │   │   ├── ui.jsx              Ícones, Campo, Modal, Vazio, download, aviso
 │   │   ├── Instalar.jsx        Botão e guia de instalação por plataforma
-│   │   └── AssistenteIA.jsx    Janela do assistente de IA (Llama)
+│   │   └── AssistenteIA.jsx    Caixa de conversa do assistente da escala
 │   ├── ia/
-│   │   ├── motor.js            Carregamento e uso do Llama (WebLLM)
+│   │   ├── motor.js            IA avançada opcional (WebLLM/Ollama)
 │   │   └── llm.worker.js       Web Worker que executa o modelo
 │   ├── pages/
 │   │   ├── Inicio.jsx          Painel e primeiros passos
@@ -48,7 +48,7 @@ EscalaFlow/
 │   │   ├── motor.js            Montagem automática da escala
 │   │   ├── validacao.js        Alertas trabalhistas
 │   │   ├── notas.js            Anotações por dia e por célula
-│   │   ├── assistente.js       Contexto e interpretação das respostas da IA
+│   │   ├── conversa.js         Assistente: entende pedidos, executa ações, IA avançada
 │   │   ├── diagramacao.js      Encaixe em folha única (A4/A3)
 │   │   └── rotas.js            Navegação por hash
 │   ├── pdf/

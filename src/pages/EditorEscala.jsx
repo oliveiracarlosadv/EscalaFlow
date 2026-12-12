@@ -8,7 +8,6 @@ import { validarEscala } from '../lib/validacao.js';
 import { Campo, Icone, Modal, Vazio } from '../components/ui.jsx';
 import { ORDENACOES, aplicarAjustesCiclo, nomeSetor, setoresDaEscala, textoAjustesCiclo, trabalhadoresDaEscala } from './Escalas.jsx';
 import { listarNotas, textoNota } from '../lib/notas.js';
-import { aplicarMudancas } from '../lib/assistente.js';
 
 const AssistenteIA = lazyComRecarga(() => import('../components/AssistenteIA.jsx'));
 
@@ -42,7 +41,6 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
   const [verAlertas, setVerAlertas] = useState(false);
   const [nota, setNota] = useState(null); // { iso, trabalhadorId|null, nome|null, texto }
   const [ia, setIa] = useState(false);
-  const [desfazerIA, setDesfazerIA] = useState(null); // { celulas, qtd, explicacao }
 
   const [filtroSetor, setFiltroSetor] = useState('');
   const [mesInteiro, setMesInteiroEstado] = useState(() => {
@@ -173,15 +171,35 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
     setAviso(`Escala montada automaticamente.${textoAjustesCiclo(ajustes)}`);
   };
 
-  const aplicarIA = (mudancas, explicacao) => {
-    setDesfazerIA({ celulas: escala.celulas, qtd: mudancas.length, explicacao });
-    salvarEscala({ celulas: aplicarMudancas(escala.celulas, mudancas) });
+  // Assistente: as alterações entram no rascunho (o gestor confere e salva); anotações são gravadas.
+  const aplicarIA = (p) => {
+    if (p.mudancas.length) {
+      mudarCelulas((cel) => {
+        const novas = { ...cel };
+        for (const mu of p.mudancas) novas[mu.trabalhadorId] = { ...(novas[mu.trabalhadorId] || {}), [mu.iso]: mu.para };
+        return novas;
+      });
+    }
+    if (p.notas.length) {
+      atualizar((s) => ({
+        escalas: s.escalas.map((e) => {
+          if (e.id !== escala.id) return e;
+          const notasDia = { ...(e.notasDia || {}) };
+          const notasCel = { ...(e.notasCel || {}) };
+          for (const n of p.notas) {
+            if (n.trabalhadorId) {
+              const linha = { ...(notasCel[n.trabalhadorId] || {}) };
+              linha[n.iso] = linha[n.iso] ? `${linha[n.iso]}; ${n.texto}` : n.texto;
+              notasCel[n.trabalhadorId] = linha;
+            } else notasDia[n.iso] = notasDia[n.iso] ? `${notasDia[n.iso]}; ${n.texto}` : n.texto;
+          }
+          return { ...e, notasDia, notasCel };
+        }),
+      }));
+    }
+    if (p.ajustes?.length) atualizar((s) => ({ trabalhadores: aplicarAjustesCiclo(s, p.ajustes) }));
   };
-  const desfazer = () => {
-    salvarEscala({ celulas: desfazerIA.celulas });
-    setDesfazerIA(null);
-    setAviso('Alterações da IA desfeitas.');
-  };
+  const salvarConversa = (conversa) => atualizar((s) => ({ escalas: s.escalas.map((e) => (e.id === escala.id ? { ...e, conversa } : e)) }));
 
   const disponiveis = estado.trabalhadores.filter((t) => t.empresaId === escala.empresaId && t.ativo && !escala.trabalhadorIds.includes(t.id));
 
@@ -198,7 +216,7 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
   };
 
   return (
-    <section className="editor">
+    <section className={`editor ${ia ? 'com-chat' : ''}`}>
       <div className="pagina-topo">
         <div>
           <a href={`#/escalas/empresa/${escala.empresaId}`} className="voltar"><Icone nome="voltar" tamanho={18} /> Escalas</a>
@@ -206,7 +224,7 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
           <p className="sub">{nomeSetor(estado, escala.setorId)} · Nº {escala.numero}</p>
         </div>
         <div className="acoes-topo">
-          <button className="btn btn-ia" onClick={() => setIa(true)}><Icone nome="ia" tamanho={18} /> Assistente IA</button>
+          <button className={`btn btn-ia ${ia ? 'ativo' : ''}`} onClick={() => setIa((v) => !v)} aria-pressed={ia}><Icone nome="ia" tamanho={18} /> Assistente</button>
           <button className="btn btn-sec" onClick={() => setGerar({ marcarFeriados: true, preservarAusencias: true })}><Icone nome="gerar" tamanho={18} /> Montar automaticamente</button>
           <a className="btn btn-sec" href={`#/escalas/${escala.id}/relatorio`}><Icone nome="relatorio" tamanho={18} /> Relatório</a>
           <a className="btn btn-primario" href={`#/escalas/${escala.id}/visualizar`}><Icone nome="pdf" tamanho={18} /> Visualizar e exportar</a>
@@ -228,14 +246,6 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
         </label>
       </div>
 
-      {desfazerIA && (
-        <div className="faixa-ia" role="status">
-          <Icone nome="ia" />
-          <span><strong>{desfazerIA.qtd} alteração(ões) da IA aplicada(s).</strong> {desfazerIA.explicacao}</span>
-          <button className="btn btn-sec" onClick={desfazer}>Desfazer</button>
-          <button className="btn-icone" aria-label="Fechar aviso" onClick={() => setDesfazerIA(null)}><Icone nome="fechar" /></button>
-        </div>
-      )}
 
       <button className={`resumo-alertas ${alertas.length ? 'tem' : 'ok'}`} onClick={() => setVerAlertas(true)} disabled={!alertas.length}>
         <Icone nome={alertas.length ? 'alerta' : 'ok'} />
@@ -438,8 +448,9 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
       </Modal>
       {ia && (
         <ProtecaoErro compacto aoFechar={() => setIa(false)}>
-          <Suspense fallback={<div className="modal-fundo"><div className="modal"><div className="modal-corpo"><p className="sub">Abrindo o assistente…</p></div></div></div>}>
-            <AssistenteIA aberto={ia} aoFechar={() => setIa(false)} escala={escala} trabalhadores={trabalhadores} tipos={TIPOS} aoAplicar={aplicarIA} />
+          <Suspense fallback={<aside className="chat-painel"><p className="sub" style={{ padding: 16 }}>Abrindo o assistente…</p></aside>}>
+            <AssistenteIA key={escala.id} escala={escala} trabalhadores={trabalhadores} tipos={TIPOS} funcionamento={empresaEscala?.diasFuncionamento}
+              aoAplicar={aplicarIA} aoSalvarConversa={salvarConversa} aoSalvarEscala={salvarRascunho} temRascunho={Boolean(rascunho)} aoFechar={() => setIa(false)} />
           </Suspense>
         </ProtecaoErro>
       )}

@@ -19,6 +19,7 @@ Planejamento do EscalaFlow. Itens marcados como **FUTURA IMPLEMENTAÇÃO** ainda
 
 - [x] Splash screen no computador
 - [x] Assistente de IA gratuito (Llama 3.2 no navegador)
+- [x] Assistente da escala por conversa, sem instalação (0.9.0)
 - [x] Página inicial e publicação no GitHub Pages
 
 ## Próximas etapas: FUTURA IMPLEMENTAÇÃO

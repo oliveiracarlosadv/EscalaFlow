@@ -3,9 +3,11 @@
 // nada sai do computador; no navegador, o modelo é baixado uma vez e fica guardado.
 import { CreateWebWorkerMLCEngine, hasModelInCache } from '@mlc-ai/web-llm';
 
+// Qwen 2.5 (gratuito, Alibaba): o melhor em português e em JSON entre os modelos pequenos
+// que rodam no navegador. Escolhido automaticamente conforme o espaço livre.
 export const MODELOS = [
-  { id: 'Llama-3.2-3B-Instruct-q4f16_1-MLC', nome: 'Llama 3.2 3B', rotulo: 'Recomendado', mb: 1800, download: 'cerca de 1,8 GB', memoria: '2,3 GB de memória de vídeo' },
-  { id: 'Llama-3.2-1B-Instruct-q4f16_1-MLC', nome: 'Llama 3.2 1B', rotulo: 'Leve', mb: 700, download: 'cerca de 0,7 GB', memoria: '0,9 GB de memória de vídeo' },
+  { id: 'Qwen2.5-3B-Instruct-q4f16_1-MLC', nome: 'Qwen 2.5 3B', rotulo: 'Recomendado', mb: 1900, download: 'cerca de 1,9 GB', memoria: '2,5 GB de memória de vídeo' },
+  { id: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC', nome: 'Qwen 2.5 1.5B', rotulo: 'Leve', mb: 1000, download: 'cerca de 1 GB', memoria: '1,6 GB de memória de vídeo' },
 ];
 
 // Ollama: programa que roda modelos de IA no computador (http://localhost:11434).
@@ -27,8 +29,9 @@ export async function detectarOllama() {
     if (!r.ok) throw new Error(String(r.status));
     const { models = [] } = await r.json();
     const nomes = models.map((m) => m.name).filter((n) => !/embed/i.test(n));
-    // Llama primeiro; outros modelos instalados ficam como alternativa.
-    nomes.sort((a, b) => Number(/llama/i.test(b)) - Number(/llama/i.test(a)));
+    // Qwen ou Llama primeiro; outros modelos instalados ficam como alternativa.
+    const peso = (n) => (/qwen/i.test(n) ? 2 : /llama/i.test(n) ? 1 : 0);
+    nomes.sort((a, b) => peso(b) - peso(a));
     return { estado: nomes.length ? 'ok' : 'sem-modelo', modelos: nomes };
   } catch {
     try {
@@ -106,42 +109,17 @@ export function carregar(id) {
  * Envia as mensagens e devolve o texto completo.
  * aoReceber(textoParcial) é chamado durante a geração.
  */
-// Esquema da resposta: obriga o modelo a devolver JSON neste formato
-// (a biblioteca exige o esquema como texto).
-const ESQUEMA = JSON.stringify({
-  type: 'object',
-  properties: {
-    explicacao: { type: 'string' },
-    alteracoes: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: {
-          t: { type: 'string' },
-          dia: { type: 'integer' },
-          codigo: { type: 'string', enum: ['T', 'F', 'C', 'H', 'V', 'A'] },
-        },
-        required: ['t', 'dia', 'codigo'],
-      },
-    },
-  },
-  required: ['explicacao', 'alteracoes'],
-});
-
-/**
- * Envia as mensagens e devolve o texto completo.
- * aoReceber(textoParcial) é chamado durante a geração.
- */
 let abortarOllama = null;
 
-async function perguntarOllama(nome, mensagens, aoReceber) {
+async function perguntarOllama(nome, mensagens, aoReceber, esquema) {
   const ctrl = new AbortController();
   abortarOllama = () => ctrl.abort();
+  const limite = setTimeout(() => ctrl.abort(), 90000); // nunca deixa a conversa presa
   const r = await fetch(`${OLLAMA}/api/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     signal: ctrl.signal,
-    body: JSON.stringify({ model: nome, messages: mensagens, stream: true, format: JSON.parse(ESQUEMA), options: { temperature: 0.2, num_ctx: 8192 } }),
+    body: JSON.stringify({ model: nome, messages: mensagens, stream: true, format: esquema || 'json', options: { temperature: 0.2, num_ctx: 4096, num_predict: 600 } }),
   });
   if (!r.ok) throw new Error(`O Ollama respondeu com erro ${r.status}.`);
   const leitor = r.body.getReader();
@@ -166,22 +144,24 @@ async function perguntarOllama(nome, mensagens, aoReceber) {
   } catch (e) {
     if (e.name !== 'AbortError') throw e;
   } finally {
+    clearTimeout(limite);
     abortarOllama = null;
   }
   return texto;
 }
 
-export async function perguntar(mensagens, aoReceber) {
+/** Envia as mensagens e devolve o texto completo; aoReceber(parcial) acompanha a geração. */
+export async function perguntar(mensagens, aoReceber, esquema) {
   if (!motor) throw new Error('O modelo de IA ainda não foi carregado.');
   const m = await motor;
-  if (m.tipo === 'ollama') return perguntarOllama(m.nome, mensagens, aoReceber);
+  if (m.tipo === 'ollama') return perguntarOllama(m.nome, mensagens, aoReceber, esquema);
   const gerar = async (estruturado) => {
     const fluxo = await m.chat.completions.create({
       messages: mensagens,
       temperature: 0.2,
-      max_tokens: 1200,
+      max_tokens: 700,
       stream: true,
-      ...(estruturado ? { response_format: { type: 'json_object', schema: ESQUEMA } } : {}),
+      ...(estruturado ? { response_format: { type: 'json_object', ...(esquema ? { schema: JSON.stringify(esquema) } : {}) } } : {}),
     });
     let texto = '';
     for await (const parte of fluxo) {

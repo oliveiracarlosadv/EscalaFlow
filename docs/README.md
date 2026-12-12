@@ -17,7 +17,7 @@
 | [Abrir o app](https://oliveiracarlosadv.github.io/EscalaFlow/app/) | O EscalaFlow pronto para usar |
 | [Visão geral do projeto](../README.md) | O que é o EscalaFlow e para quem |
 | [Funcionalidades](../README.md#-o-que-ele-faz) | Recursos implementados |
-| [Assistente de IA](ASSISTENTE_IA.md) | Ajustes na escala com Llama no navegador |
+| [Assistente da escala](ASSISTENTE_IA.md) | Conversa para ajustar a escala; IA avançada opcional |
 
 ## Manual do usuário
 
@@ -42,7 +42,7 @@
 | [Regras trabalhistas](REGRAS_TRABALHISTAS.md) | Validações e fundamentos legais |
 | [Exportação de documentos](EXPORTACAO_DOCUMENTOS.md) | Diagramação em folha única, PDF, XLSX e ODS |
 | [Funcionamento offline](ARMAZENAMENTO_OFFLINE.md) | PWA, service worker e cache |
-| [Assistente de IA](ASSISTENTE_IA.md) | Llama no navegador: contexto, resposta e salvaguardas |
+| [Assistente da escala](ASSISTENTE_IA.md) | Regras em português, ações, IA avançada e salvaguardas |
 | [Segurança](SEGURANCA_E_LGPD.md) | Privacidade e LGPD |
 
 ## Desenvolvimento

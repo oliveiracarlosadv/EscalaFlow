@@ -28,7 +28,7 @@ flowchart LR
   PL --> X[XLSX]
   PL --> O[ODS]
   PDF --> PV[Prévia na tela<br/>pdf.js]
-  UI --> IA[Assistente IA<br/>Llama via WebLLM]
+  UI --> IA[Assistente da escala<br/>regras + WebLLM opcional]
   IA --> VA
   SW[Service worker<br/>public/sw.js] -.cache.-> UI
 ```
@@ -42,7 +42,7 @@ flowchart LR
 | Componentes | `src/components/` | Ícones, modal, campos, guia de instalação |
 | Domínio | `src/lib/` | Dados, datas, códigos, motor, validação, anotações, diagramação |
 | Documentos | `src/pdf/`, `src/export/` | PDF, XLSX e ODS |
-| IA | `src/ia/`, `src/lib/assistente.js` | Llama no navegador; sugestões revisáveis |
+| IA | `src/lib/conversa.js`, `src/ia/` | Interpreta pedidos em português, executa ações e confere alertas; IA avançada opcional |
 | Plataforma | `public/`, `index.html` | Manifest, ícones, service worker, splash screen |
 
 As regras de negócio (`src/lib`) são funções puras, sem dependência de React, o que permite testá-las ou reutilizá-las fora da interface.

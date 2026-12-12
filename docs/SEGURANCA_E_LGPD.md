@@ -38,9 +38,9 @@ O sistema não pede CPF, endereço, dados de saúde ou documentos. Mesmo assim, 
 |---|---|---|
 | Arquivos do aplicativo | Ao abrir o app, a partir do endereço onde ele está publicado | Nenhum dado do usuário |
 | Foto do criador (`github.com`) | Ao abrir a tela **Sobre** | Nenhum dado do usuário; o GitHub recebe o endereço IP e o navegador, como em qualquer acesso |
-| Modelo de IA Llama (`huggingface.co` e `raw.githubusercontent.com`) | Somente ao ativar o **Assistente IA** pela primeira vez | Nenhum dado do usuário; apenas o download dos arquivos do modelo |
+| Modelo da IA avançada (`huggingface.co` e `raw.githubusercontent.com`) | Somente ao ativar a **IA avançada** no assistente pela primeira vez | Nenhum dado do usuário; apenas o download dos arquivos do modelo |
 
-Se o Llama estiver instalado pelo Ollama, a comunicação vai apenas para `localhost:11434`, no próprio computador.
+O assistente da escala funciona sem internet e sem IA externa. Se o Ollama do computador estiver liberado, a comunicação vai apenas para `localhost:11434`, no próprio computador. A conversa fica gravada na própria escala (no aparelho e nos backups).
 
 O assistente de IA roda no próprio aparelho: os nomes, horários e pedidos **não** são enviados a nenhum servidor. Ver [ASSISTENTE_IA.md](ASSISTENTE_IA.md).
 

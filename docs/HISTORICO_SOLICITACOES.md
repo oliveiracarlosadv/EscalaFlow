@@ -339,6 +339,20 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 
 **Executado:** o gerador alterna os ciclos 12x36 coincidentes do mesmo setor (ordenados por turno), gravando o novo início no cadastro; o 12x36 ignora os dias de empresa fechada; a validação "Cobertura 24h" mostra os turnos sem ninguém. Com 3 vigias (2 diurnos, 1 noturno): nenhum dia sem vigia, mas uma noite a cada 2 dias descoberta. Isso é matemático: 24h contínuas em 12x36 exigem 4 pessoas.
 
+## 42. IA local que funcione no Mac, com caixa de conversa
+
+**Pedido:** "a IA local não está funcionando normalmente no mac, pede para inserir um comando no terminal e mesmo assim não funciona, quero que isso seja normalizado, seja simplificado, que a IA local de fato auxilie na escala, inclusive com box de comunicação para que o usuário informe coisas sobre a escala."
+
+**Causa:** o Ollama do Mac recusava o site (erro 403) mesmo com o comando `launchctl setenv OLLAMA_ORIGINS`, porque o aplicativo Ollama não repassa essa variável sem ser reiniciado do jeito certo. Além disso, a IA pequena precisava montar a escala inteira sozinha, o que ela faz mal.
+
+**Executado:** novo Assistente da escala, uma caixa de conversa lateral que entende os pedidos comuns em português na hora, sem instalar nada. Quem altera a escala é o EscalaFlow, conferindo as regras trabalhistas. A IA avançada ficou opcional e só traduz pedidos livres em ações. Sem nenhuma instrução de Terminal.
+
+## 43. "Primeiros passos" sempre visível
+
+**Pedido:** "no painel, mesmo depois de cumprir os passos, fica mostrando, primeiros passos".
+
+**Executado:** o quadro some quando a empresa, os trabalhadores e a primeira escala estão cadastrados (setores são opcionais).
+
 ---
 
 ## Pendências e observações

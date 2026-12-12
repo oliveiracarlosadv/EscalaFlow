@@ -232,19 +232,23 @@ A montagem automática usa os **dias de folga cadastrados** de cada trabalhador 
 2. Escolha se deseja marcar feriados nacionais e se deseja **manter FÉRIAS, AFAST. e COMP. já lançados**.
 3. Toque em **Montar escala**. Alterações manuais dos demais dias são substituídas.
 
-**Ajustes com o Assistente de IA (Llama)**
+**Assistente da escala (conversa)**
 
-Depois de montar, você pode pedir ajustes em português ao assistente de IA:
+No editor, clique em **Assistente**. Abre uma caixa de conversa ao lado da grade, que funciona na hora, sem instalar nada e sem Terminal.
 
-1. No editor, clique em **Assistente IA**.
-2. Na primeira vez, escolha o modelo (**Recomendado** ou **Leve**) e clique em **Baixar e ativar IA**. O download (0,7 a 1,8 GB) acontece uma única vez; prefira Wi-Fi.
-3. Escreva o pedido, por exemplo *"Faça um rodízio para que cada pessoa tenha ao menos uma folga no domingo"*, ou escolha uma sugestão pronta. Clique em **Pedir sugestão**.
-4. Revise as alterações e a quantidade de alertas trabalhistas antes e depois. Clique em **Aplicar** ou **Descartar**.
-5. Depois de aplicar, a faixa no topo do editor oferece **Desfazer**.
+1. Escreva o pedido do seu jeito, por exemplo:
+   - *"Folga para a Ana no dia 24"* (compensada em outra folga da mesma semana, se não criar alerta)
+   - *"Bia trabalha no dia 13 no lugar da Ana"* · *"Trocar a folga do João do dia 10 para o dia 12"*
+   - *"Maria de férias do dia 15 ao 30"* · *"Carlos de atestado a partir do dia 26"*
+   - *"Pedro entra às 10h e sai às 18h no dia 5"* · *"A Ana não pode trabalhar aos sábados"*
+   - *"Pelo menos 3 pessoas por dia"* · *"Corrigir os alertas"* · *"Montar de novo"*
+2. Pergunte: *"Quem folga no dia 25?"*, *"Quantas horas a Ana faz?"*, *"Quais os alertas?"*.
+3. Informe coisas sobre a escala: *"Anotar no dia 24: inventário"* vai para as **observações** do documento.
+4. Confira as alterações e os alertas antes e depois e clique em **Aplicar** ou **Descartar**. O que for aplicado entra na grade como alteração não salva: clique em **Salvar escala**.
 
-![Assistente de IA](images/tela-ia-ativar.jpg)
+![Assistente da escala](images/tela-assistente.jpg)
 
-A IA roda no seu navegador e **não envia os dados** a nenhum servidor. Requer Chrome ou Edge atualizados no computador (WebGPU). Ela pode errar: sempre revise. Detalhes em [ASSISTENTE_IA.md](ASSISTENTE_IA.md).
+**IA avançada (opcional):** para pedidos mais livres, clique em **Ativar IA avançada** no assistente. O download (1 a 1,9 GB) é feito uma vez; a IA roda no computador e **não envia os dados**. Requer Chrome ou Edge atualizados. Ela pode errar nos dias: confira antes de aplicar. Detalhes em [ASSISTENTE_IA.md](ASSISTENTE_IA.md).
 
 > [!IMPORTANT]
 > **FUTURA IMPLEMENTAÇÃO:** distribuição automática das folgas com garantia de cobertura mínima por dia, sem depender de pedido à IA. Hoje a montagem usa as folgas do cadastro e a IA faz ajustes sob demanda.
@@ -546,7 +550,7 @@ O EscalaFlow se atualiza sozinho **sempre que é fechado e aberto de novo** (e t
 | Mensagem de espaço insuficiente | Gere um backup e use uma logomarca menor |
 | Os dados sumiram | Restaure o último backup ([Capítulo 21](#capítulo-21-backup-e-restauração)) |
 | Alertas que não se aplicam ao seu caso | Os alertas seguem a regra geral da CLT; confira acordos e convenções coletivas |
-| O Assistente IA diz que não pode rodar | Use Chrome ou Edge atualizados no computador; o navegador precisa de WebGPU |
+| A IA avançada não ativa | O assistente funciona mesmo sem ela. Para a IA avançada, use Chrome ou Edge atualizados no computador (WebGPU) |
 | Erro de memória ao ativar a IA | Escolha o modelo **Leve** e feche outras abas |
 | A IA baixa o modelo de novo a cada uso | Falta espaço no computador para guardá-lo: libere espaço em disco ou use o modelo **Leve** |
 | Prévia demora no celular | Aguarde a mensagem "Gerando documento…" desaparecer; escalas grandes levam alguns segundos |

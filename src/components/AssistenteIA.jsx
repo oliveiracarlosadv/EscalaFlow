@@ -1,315 +1,307 @@
 import { useEffect, useRef, useState } from 'react';
-import { Icone, Modal } from './ui.jsx';
-import { DIAS_SEMANA } from '../lib/dates.js';
-import { validarEscala } from '../lib/validacao.js';
-import { SUGESTOES, aplicarMudancas, dataCurta, descreverCelula, interpretarResposta, montarMensagens } from '../lib/assistente.js';
+import { Icone } from './ui.jsx';
+import { DIAS_SEMANA, MESES } from '../lib/dates.js';
+import { AJUDA, ESQUEMA_ACOES, SUGESTOES, acoesDaIA, dataCurta, descreverCelula, executarAcoes, interpretar, mensagensIA } from '../lib/conversa.js';
 
-// O motor (WebLLM, alguns MB) só é baixado quando o assistente é aberto.
+// O motor da IA avançada (WebLLM) só é baixado quando for usado.
 const motorIA = () => import('../ia/motor.js');
+const CHAVE_MODELO = 'escalaflow:ia-modelo';
+const uidMsg = () => Math.random().toString(36).slice(2, 10);
 
-// Traduz as mensagens de progresso da biblioteca (em inglês).
 function textoProgresso(t = '') {
   const mb = t.match(/(\d+)\s*MB (?:fetched|loaded)/i);
-  if (/cache\[/i.test(t) && /loading model from cache/i.test(t)) return 'Carregando o modelo guardado no aparelho…';
-  if (mb && /fetch/i.test(t)) return `Baixando o modelo: ${mb[1]} MB recebidos…`;
-  if (mb) return `Carregando o modelo: ${mb[1]} MB…`;
+  if (/loading model from cache/i.test(t)) return 'Carregando a IA guardada no computador…';
+  if (mb && /fetch/i.test(t)) return `Baixando: ${mb[1]} MB recebidos…`;
+  if (mb) return `Carregando: ${mb[1]} MB…`;
   if (/shader|compil|gpu/i.test(t)) return 'Preparando a placa de vídeo…';
   if (/finish|ready/i.test(t)) return 'Pronto!';
   return 'Preparando…';
 }
 
+const nomeModelo = (m, id) => (id.startsWith('ollama:') ? `${id.slice(7)} (no computador)` : m.MODELOS.find((x) => x.id === id)?.nome || id);
+
 /**
- * Assistente de IA (Llama no navegador) para organizar a escala.
- * A IA apenas sugere: o usuário revisa e decide se aplica.
+ * Caixa de conversa sobre a escala. Entende os pedidos comuns sem nenhuma instalação;
+ * a IA avançada (opcional, roda no próprio computador) entende pedidos mais livres.
+ * Toda alteração é mostrada antes e só entra na escala quando o usuário aplica.
  */
-export default function AssistenteIA({ aberto, aoFechar, escala, trabalhadores, tipos, aoAplicar }) {
-  const [fase, setFase] = useState('verificando'); // verificando | sem-suporte | escolher | carregando | pronto | pensando | proposta | erro
-  const [motivo, setMotivo] = useState('');
-  const [modelos, setModelos] = useState([]);
-  const [modelo, setModelo] = useState('');
-  const [progresso, setProgresso] = useState(null);
-  const [pedido, setPedido] = useState('');
-  const [parcial, setParcial] = useState('');
-  const [proposta, setProposta] = useState(null);
-  const [ollama, setOllama] = useState(null); // resultado de detectarOllama()
-  const [espaco, setEspaco] = useState(null); // MB livres no armazenamento do navegador
-  const [voltarPara, setVoltarPara] = useState('escolher'); // destino de "Tentar de novo"
+export default function AssistenteIA({ escala, trabalhadores, tipos, funcionamento, aoAplicar, aoSalvarConversa, aoSalvarEscala, temRascunho, aoFechar }) {
+  const [msgs, setMsgs] = useState(() => (escala.conversa || []).map((m) => ({ ...m, status: m.status === 'pendente' ? 'expirada' : m.status })));
+  const [texto, setTexto] = useState('');
+  const [pensando, setPensando] = useState(false);
+  const [ia, setIa] = useState({ estado: 'verificando' }); // verificando | desligada | oferta | baixando | pronta | indisponivel | erro
+  const propostas = useRef({}); // id da mensagem → proposta (não é salva)
+  const fim = useRef(null);
+  const entrada = useRef(null);
   const montado = useRef(true);
 
   useEffect(() => {
     montado.current = true;
     return () => { montado.current = false; };
   }, []);
+  useEffect(() => { fim.current?.scrollIntoView({ block: 'end' }); }, [msgs, pensando]);
+  useEffect(() => { entrada.current?.focus(); }, []);
 
-  // Ao abrir: confere suporte e se algum modelo já está baixado ou carregado.
+  // Guarda a conversa na escala (sem as propostas, que dependem do momento).
+  const salvar = (lista) => aoSalvarConversa(lista.slice(-40).map(({ id, de, texto: tx, t, status }) => ({ id, de, texto: tx, t, ...(status ? { status } : {}) })));
+  const adicionar = (novas) => setMsgs((atual) => {
+    const lista = [...atual, ...novas];
+    salvar(lista);
+    return lista;
+  });
+  const marcar = (id, status) => setMsgs((atual) => {
+    const lista = atual.map((m) => (m.id === id ? { ...m, status } : m));
+    salvar(lista);
+    return lista;
+  });
+
+  // IA avançada: liga sozinha a que já estiver disponível (Ollama do computador ou a já baixada).
   useEffect(() => {
-    if (!aberto) return undefined;
     let vivo = true;
-    (async () => {
-      const m = await motorIA();
-      if (m.modeloCarregado()) {
-        setModelo(m.modeloCarregado());
-        setModelos(m.MODELOS.map((x) => ({ ...x, baixado: true })));
-        setProgresso(m.progressoAtual());
-        try {
-          setFase('carregando');
-          await m.carregar(m.modeloCarregado());
-          if (vivo) setFase((f) => (f === 'carregando' ? 'pronto' : f));
-        } catch (e) {
-          if (vivo) { setMotivo(String(e?.message || e)); setFase('erro'); }
-        }
-        return;
-      }
-      const [suporte, det] = await Promise.all([m.verificarSuporte(), m.detectarOllama()]);
-      if (!vivo) return;
-      setOllama(det);
-      // Llama (ou outro modelo) já instalado no computador pelo Ollama: sem download.
-      const locais = det.modelos.map((n) => ({
-        id: `ollama:${n}`, nome: n, rotulo: /llama/i.test(n) ? 'Já instalado' : 'Outro modelo instalado',
-        local: true, baixado: true, mb: 0, llama: /llama/i.test(n),
-      }));
-      if (!suporte.ok && !locais.length) { setMotivo(suporte.motivo); setFase('sem-suporte'); return; }
-      const web = suporte.ok ? await Promise.all(m.MODELOS.map(async (x) => ({ ...x, baixado: await m.modeloBaixado(x.id) }))) : [];
-      const lista = [...locais, ...web];
-      let livre = null;
-      try {
-        const est = await navigator.storage?.estimate?.();
-        if (est?.quota) livre = Math.round((est.quota - est.usage) / 1e6);
-      } catch { /* sem estimativa */ }
-      if (!vivo) return;
-      setEspaco(livre);
-      setModelos(lista);
-      // Preferência: Llama já instalado → Llama já baixado no navegador → outro modelo
-      // instalado → modelo do navegador que caiba no espaço livre.
-      const cabe = (x) => livre === null || livre > x.mb * 1.1;
-      const preferido = locais.find((x) => x.llama) || web.find((x) => x.baixado) || locais[0] || web.find(cabe) || web[web.length - 1];
-      setModelo(preferido.id);
-      setFase('escolher');
-    })();
-    return () => { vivo = false; };
-  }, [aberto]);
-
-  useEffect(() => {
     let parar = null;
-    let ativo = true;
-    motorIA().then((m) => {
-      if (ativo) parar = m.ouvirProgresso((p) => setProgresso(p));
-    });
-    return () => {
-      ativo = false;
-      parar?.();
-    };
+    (async () => {
+      try {
+        const m = await motorIA();
+        parar = m.ouvirProgresso((p) => vivo && setIa((s) => (s.estado === 'baixando' ? { ...s, pct: Math.round((p.progress || 0) * 100), texto: textoProgresso(p.text) } : s)));
+        const carregado = m.modeloCarregado();
+        if (carregado) {
+          setIa({ estado: 'baixando', pct: 100, texto: 'Carregando…' });
+          await m.carregar(carregado);
+          if (vivo) setIa({ estado: 'pronta', nome: nomeModelo(m, carregado) });
+          return;
+        }
+        const det = await m.detectarOllama();
+        if (det.estado === 'ok') {
+          const id = `ollama:${det.modelos[0]}`;
+          await m.carregar(id);
+          if (vivo) setIa({ estado: 'pronta', nome: nomeModelo(m, id) });
+          return;
+        }
+        const salvo = localStorage.getItem(CHAVE_MODELO);
+        if (salvo && (await m.verificarSuporte()).ok && (await m.modeloBaixado(salvo))) {
+          setIa({ estado: 'baixando', pct: 0, texto: 'Carregando a IA guardada no computador…' });
+          await m.carregar(salvo);
+          if (vivo) setIa({ estado: 'pronta', nome: nomeModelo(m, salvo) });
+          return;
+        }
+        if (vivo) setIa({ estado: 'desligada' });
+      } catch (e) {
+        if (vivo) setIa({ estado: 'erro', motivo: String(e?.message || e) });
+      }
+    })();
+    return () => { vivo = false; parar?.(); };
   }, []);
 
-  const ativar = async () => {
+  const oferecerIA = async () => {
+    setIa({ estado: 'verificando' });
     const m = await motorIA();
-    // Pede ao navegador para não apagar o modelo quando faltar espaço.
+    const suporte = await m.verificarSuporte();
+    if (!suporte.ok) { setIa({ estado: 'indisponivel', motivo: suporte.motivo }); return; }
+    let livre = null;
+    try {
+      const est = await navigator.storage?.estimate?.();
+      if (est?.quota) livre = Math.round((est.quota - est.usage) / 1e6);
+    } catch { /* sem estimativa */ }
+    const modelo = livre === null || livre > m.MODELOS[0].mb * 1.15 ? m.MODELOS[0] : m.MODELOS[1];
+    setIa({ estado: 'oferta', modelo });
+  };
+
+  const baixarIA = async () => {
+    const m = await motorIA();
+    const { modelo } = ia;
     navigator.storage?.persist?.().catch(() => {});
-    setFase('carregando');
-    setProgresso({ progress: 0, text: 'Preparando…' });
+    setIa({ estado: 'baixando', pct: 0, texto: 'Preparando…' });
     try {
-      await m.carregar(modelo);
-      if (montado.current) setFase('pronto');
+      await m.carregar(modelo.id);
+      localStorage.setItem(CHAVE_MODELO, modelo.id);
+      if (montado.current) setIa({ estado: 'pronta', nome: modelo.nome });
     } catch (e) {
-      if (montado.current) {
-        setMotivo(String(e?.message || e));
-        setVoltarPara('escolher');
-        setFase('erro');
-      }
+      if (montado.current) setIa({ estado: 'erro', motivo: String(e?.message || e) });
     }
   };
 
-  const pedirSugestao = async () => {
-    if (!pedido.trim()) return;
-    const m = await motorIA();
-    setFase('pensando');
-    setParcial('');
-    try {
-      const texto = await m.perguntar(montarMensagens(escala, trabalhadores, pedido), (t) => montado.current && setParcial(t));
-      const r = interpretarResposta(texto, escala, trabalhadores);
-      const antes = validarEscala(escala, trabalhadores).length;
-      const depois = validarEscala({ ...escala, celulas: aplicarMudancas(escala.celulas, r.mudancas) }, trabalhadores).length;
-      if (montado.current) {
-        setProposta({ ...r, antes, depois });
-        setFase('proposta');
-      }
-    } catch (e) {
-      if (montado.current) {
-        setMotivo(String(e?.message || e));
-        setVoltarPara('pronto');
-        setFase('erro');
-      }
+  // Resposta do assistente para um conjunto de ações.
+  const responderAcoes = (acoes, introducao = '') => {
+    const p = executarAcoes(acoes, escala, trabalhadores, { funcionamento });
+    const id = uidMsg();
+    const partes = [introducao, ...p.feitos, ...p.avisos].filter(Boolean);
+    if (!p.mudancas.length && !p.notas.length) {
+      return { id, de: 'ia', t: Date.now(), texto: partes.join('\n') || 'Nada a alterar.' };
     }
+    if (!p.mudancas.length && p.notas.length) {
+      aoAplicar(p); // só anotações: grava direto
+      return { id, de: 'ia', t: Date.now(), texto: `${partes.join('\n')}\nAnotação gravada; ela aparece nas observações da escala.` };
+    }
+    propostas.current[id] = p;
+    return { id, de: 'ia', t: Date.now(), texto: partes.join('\n'), status: 'pendente' };
   };
 
-  const cancelar = async () => {
-    (await motorIA()).interromper();
+  const enviar = async (bruto) => {
+    const pedido = (bruto ?? texto).trim();
+    if (!pedido || pensando) return;
+    setTexto('');
+    const historico = msgs;
+    adicionar([{ id: uidMsg(), de: 'usuario', texto: pedido, t: Date.now() }]);
+
+    const r = interpretar(pedido, escala, trabalhadores);
+    if (r && r.tipo === 'acoes') { adicionar([responderAcoes(r.acoes)]); return; }
+    if (r && !((r.semPessoa || r.semDia) && ia.estado === 'pronta')) { adicionar([{ id: uidMsg(), de: 'ia', texto: r.texto, t: Date.now() }]); return; }
+
+    // As regras não entenderam: a IA avançada traduz o pedido, se estiver ativa.
+    if (ia.estado === 'pronta') {
+      setPensando(true);
+      try {
+        const m = await motorIA();
+        const saida = await m.perguntar(mensagensIA(pedido, escala, trabalhadores, historico), null, ESQUEMA_ACOES);
+        const { resposta, acoes, problemas } = acoesDaIA(saida, escala, trabalhadores);
+        if (!montado.current) return;
+        if (acoes.length) adicionar([responderAcoes(acoes, [resposta, ...problemas, '⚠ Entendido pela IA avançada: confira os dias antes de aplicar.'].filter(Boolean).join('\n'))]);
+        else adicionar([{ id: uidMsg(), de: 'ia', t: Date.now(), texto: [resposta || 'Não consegui entender o pedido. Tente citar o nome e o dia (ex.: "folga para a Ana no dia 24").', ...problemas].join('\n') }]);
+      } catch (e) {
+        if (montado.current) adicionar([{ id: uidMsg(), de: 'ia', t: Date.now(), texto: `A IA avançada falhou: ${String(e?.message || e)}` }]);
+      } finally {
+        if (montado.current) setPensando(false);
+      }
+      return;
+    }
+    adicionar([{ id: uidMsg(), de: 'ia', t: Date.now(), texto: `Não entendi esse pedido. Tente citar o nome e o dia.\n${AJUDA.split('\n').slice(1, 6).join('\n')}`, guardar: pedido }]);
   };
 
-  const aplicar = () => {
-    aoAplicar(proposta.mudancas, proposta.explicacao);
-    setProposta(null);
-    setPedido('');
-    setFase('pronto');
-    aoFechar();
+  const interromper = async () => { (await motorIA()).interromper(); };
+
+  const aplicar = (id) => {
+    const p = propostas.current[id];
+    if (!p) return;
+    aoAplicar(p);
+    propostas.current = {};
+    // as outras propostas foram calculadas sobre a grade anterior: expiram
+    setMsgs((atual) => {
+      const lista = atual.map((m) => (m.id === id ? { ...m, status: 'aplicada' } : m.status === 'pendente' ? { ...m, status: 'expirada' } : m));
+      salvar(lista);
+      return lista;
+    });
   };
-
-
-  const pct = Math.round((progresso?.progress || 0) * 100);
-  const escolhido = modelos.find((x) => x.id === modelo);
-
-  let rodape = null;
-  if (fase === 'escolher') {
-    rodape = <><button className="btn btn-sec" onClick={aoFechar}>Agora não</button><button className="btn btn-primario" onClick={ativar} disabled={!modelo}><Icone nome="ia" tamanho={18} /> {escolhido?.baixado ? 'Ativar IA' : 'Baixar e ativar IA'}</button></>;
-  } else if (fase === 'pronto') {
-    rodape = <><button className="btn btn-sec" onClick={aoFechar}>Fechar</button><button className="btn btn-primario" onClick={pedirSugestao} disabled={!pedido.trim()}><Icone nome="ia" tamanho={18} /> Pedir sugestão</button></>;
-  } else if (fase === 'pensando') {
-    rodape = <button className="btn btn-sec" onClick={cancelar}>Interromper</button>;
-  } else if (fase === 'proposta') {
-    rodape = (
-      <>
-        <button className="btn btn-sec" onClick={() => { setProposta(null); setFase('pronto'); }}>Descartar</button>
-        <button className="btn btn-primario" onClick={aplicar} disabled={!proposta?.mudancas.length}><Icone nome="ok" tamanho={18} /> Aplicar {proposta?.mudancas.length || ''} alteraç{proposta?.mudancas.length === 1 ? 'ão' : 'ões'}</button>
-      </>
-    );
-  } else if (fase === 'erro') {
-    rodape = <><button className="btn btn-sec" onClick={aoFechar}>Fechar</button>{modelos.length ? <button className="btn btn-primario" onClick={() => setFase(voltarPara)}>Tentar de novo</button> : null}</>;
-  } else if (fase === 'sem-suporte') {
-    rodape = <button className="btn btn-sec" onClick={aoFechar}>Fechar</button>;
-  }
+  const descartar = (id) => { delete propostas.current[id]; marcar(id, 'descartada'); };
+  const guardarComoNota = (id, tx) => {
+    setMsgs((atual) => atual.map((m) => (m.id === id ? { ...m, guardar: null } : m)));
+    adicionar([responderAcoes([{ acao: 'nota', pessoas: [], isos: [], texto: tx }])]);
+  };
+  const limpar = () => {
+    if (!window.confirm('Apagar a conversa desta escala? A escala não muda.')) return;
+    propostas.current = {};
+    setMsgs([]);
+    aoSalvarConversa([]);
+  };
 
   return (
-    <Modal titulo="Assistente de IA (Llama)" aberto={aberto} aoFechar={aoFechar} rodape={rodape}>
-      <div className="assistente">
-        {fase === 'verificando' && <p className="sub">Verificando o navegador…</p>}
+    <aside className="chat-painel" aria-label="Assistente da escala">
+      <header className="chat-topo">
+        <div>
+          <strong><Icone nome="ia" tamanho={18} /> Assistente da escala</strong>
+          <small>{MESES[escala.mes - 1]} de {escala.ano} · {trabalhadores.length} trabalhador(es)</small>
+        </div>
+        {msgs.length ? <button className="btn-icone" onClick={limpar} title="Apagar conversa" aria-label="Apagar conversa"><Icone nome="lixo" tamanho={18} /></button> : null}
+        <button className="btn-icone" onClick={aoFechar} title="Fechar" aria-label="Fechar"><Icone nome="fechar" tamanho={20} /></button>
+      </header>
 
-        {fase === 'sem-suporte' && (
-          <div className="ia-aviso">
-            <p><strong>A IA não pode rodar neste navegador.</strong> {motivo}</p>
-            <p>Ela usa a placa de vídeo do aparelho (WebGPU). Use o <strong>Google Chrome</strong> ou o <strong>Microsoft Edge</strong> atualizados no computador, ou instale o Llama no computador pelo <a href="https://ollama.com" target="_blank" rel="noreferrer">Ollama</a>. O restante do EscalaFlow funciona normalmente.</p>
+      <EstadoIA ia={ia} oferecer={oferecerIA} baixar={baixarIA} fechar={() => setIa({ estado: 'desligada' })} />
+
+      <div className="chat-mensagens" role="log" aria-live="polite">
+        {!msgs.length && (
+          <div className="chat-msg ia">
+            <p>Olá! Escreva aqui o que precisa na escala, do seu jeito: folgas, trocas, férias, atestados, horários, ou pergunte quem trabalha em um dia.</p>
+            <p className="sub">Eu mostro as alterações e você decide se aplica. Nada sai do seu computador.</p>
           </div>
         )}
-        {fase === 'sem-suporte' && <AjudaOllama det={ollama} />}
-
-        {fase === 'escolher' && (
-          <>
-            <p>O assistente usa o <strong>Llama</strong>, uma IA gratuita da Meta, que roda <strong>no seu computador</strong>. Os dados da escala <strong>não são enviados</strong> a nenhum servidor.</p>
-            {modelos.some((x) => x.local && x.llama)
-              ? <p className="ia-ok">✓ Encontramos o Llama já instalado neste computador (Ollama). Não é preciso baixar nada.</p>
-              : <p className="sub">Se o Llama já estiver instalado no computador pelo Ollama, o EscalaFlow usa ele, sem baixar outro. Senão, o modelo é baixado uma vez e fica guardado no navegador (prefira Wi-Fi).</p>}
-            <div className="ia-modelos" role="radiogroup" aria-label="Modelo de IA">
-              {modelos.map((x) => (
-                <label key={x.id} className={`ia-modelo ${modelo === x.id ? 'ativo' : ''}`}>
-                  <input type="radio" name="modelo" checked={modelo === x.id} onChange={() => setModelo(x.id)} />
-                  <span>
-                    <strong>{x.nome}</strong> <span className="selo">{x.rotulo}</span>
-                    <small>{x.local ? 'Instalado no computador (Ollama) · sem download' : `${x.baixado ? 'Já baixado neste navegador' : `Download de ${x.download}`} · requer ${x.memoria}`}</small>
-                  </span>
-                </label>
-              ))}
-            </div>
-            <AjudaOllama det={ollama} />
-            {espaco !== null && escolhido && !escolhido.baixado && espaco < escolhido.mb * 1.1 && (
-              <p className="ia-aviso" style={{ marginTop: 10 }}>
-                O navegador tem cerca de <strong>{(espaco / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} GB</strong> livres para guardar arquivos deste site, e este modelo precisa de {escolhido.download}. Ele funcionará, mas poderá ser baixado de novo a cada uso. {escolhido.id === modelos[modelos.length - 1]?.id ? 'Libere espaço no computador para guardá-lo.' : <>Prefira o modelo <strong>Leve</strong> ou libere espaço no computador.</>}
+        {msgs.map((m) => (
+          <div key={m.id} className={`chat-msg ${m.de}`}>
+            {m.texto.split('\n').map((l, i) => <p key={i}>{l}</p>)}
+            {m.status === 'pendente' && propostas.current[m.id] && <Proposta p={propostas.current[m.id]} tipos={tipos} aplicar={() => aplicar(m.id)} descartar={() => descartar(m.id)} />}
+            {m.status === 'pendente' && !propostas.current[m.id] && <p className="chat-status">Proposta expirada. Peça de novo, se quiser.</p>}
+            {m.status === 'expirada' && <p className="chat-status">Proposta não aplicada.</p>}
+            {m.status === 'descartada' && <p className="chat-status">Descartada.</p>}
+            {m.status === 'aplicada' && (
+              <p className="chat-status ok">
+                ✓ Aplicada na grade.{temRascunho ? <> Confira e <button className="link" onClick={aoSalvarEscala}>salve a escala</button>.</> : null}
               </p>
             )}
-          </>
-        )}
-
-        {fase === 'carregando' && (
-          <div className="ia-progresso">
-            <p><strong>Preparando o Llama…</strong> {pct}%</p>
-            <div className="barra-progresso" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${pct}%` }} /></div>
-            <p className="sub">{textoProgresso(progresso?.text)}</p>
-            <p className="sub">Pode fechar esta janela e continuar usando o app; o download segue em segundo plano.</p>
+            {m.guardar && <button className="chip" onClick={() => guardarComoNota(m.id, m.guardar)}>Guardar como anotação da escala</button>}
           </div>
-        )}
-
-        {(fase === 'pronto' || fase === 'pensando') && (
-          <>
-            <label className="campo">
-              <span className="campo-rotulo">O que você quer ajustar na escala?</span>
-              <textarea rows={3} maxLength={500} value={pedido} disabled={fase === 'pensando'}
-                placeholder="Ex.: Dê folga à Ana no dia 24 e coloque a Beatriz para trabalhar no lugar dela."
-                onChange={(e) => setPedido(e.target.value)} />
-            </label>
-            <div className="ia-sugestoes">
-              {SUGESTOES.map((s) => (
-                <button key={s} className="chip" disabled={fase === 'pensando'} onClick={() => setPedido(s)}>{s}</button>
-              ))}
-            </div>
-            {fase === 'pensando' && (
-              <p className="ia-pensando"><span className="ponto-pulsante" /> O Llama está analisando a escala… {parcial ? `(${parcial.length} caracteres)` : ''}</p>
-            )}
-            <p className="sub">A IA pode errar. Você revisa cada alteração antes de aplicar, e o EscalaFlow confere as regras trabalhistas.</p>
-          </>
-        )}
-
-        {fase === 'proposta' && proposta && (
-          <>
-            {proposta.explicacao && <p className="ia-explicacao">{proposta.explicacao}</p>}
-            {proposta.mudancas.length ? (
-              <>
-                <p className={`ia-impacto ${proposta.depois > proposta.antes ? 'pior' : proposta.depois < proposta.antes ? 'melhor' : ''}`}>
-                  Alertas trabalhistas: <strong>{proposta.antes}</strong> agora → <strong>{proposta.depois}</strong> depois das alterações
-                </p>
-                <ul className="ia-mudancas">
-                  {proposta.mudancas.map((mu) => (
-                    <li key={`${mu.trabalhadorId}|${mu.iso}`}>
-                      <span className="ia-dia">{dataCurta(mu.iso)} {DIAS_SEMANA[mu.semana]}</span>
-                      <span className="ia-nome">{mu.nome}</span>
-                      <span className="ia-de-para">
-                        <span className="ia-cel" style={{ background: tipos[mu.de?.tipo]?.cor, color: tipos[mu.de?.tipo]?.texto }}>{descreverCelula(mu.de, tipos)}</span>
-                        →
-                        <span className="ia-cel" style={{ background: tipos[mu.para.tipo]?.cor, color: tipos[mu.para.tipo]?.texto }}>{descreverCelula(mu.para, tipos)}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : (
-              <p className="ia-aviso">{proposta.ok ? 'A IA não propôs nenhuma alteração. Tente descrever o pedido com mais detalhes (nomes e dias).' : 'Não foi possível entender a resposta da IA. Tente de novo ou reformule o pedido.'}</p>
-            )}
-            {proposta.ignoradas.length > 0 && (
-              <details className="sub"><summary>{proposta.ignoradas.length} sugestão(ões) inválida(s) descartada(s)</summary><ul>{proposta.ignoradas.map((t, i) => <li key={i}>{t}</li>)}</ul></details>
-            )}
-          </>
-        )}
-
-        {fase === 'erro' && (
-          <div className="ia-aviso">
-            <p><strong>Não foi possível usar a IA.</strong></p>
-            <p className="sub">{motivo}</p>
-            <p>Se o erro mencionar memória, escolha o modelo <strong>Leve</strong> ou feche outras abas e tente de novo.</p>
-          </div>
-        )}
+        ))}
+        {pensando && <div className="chat-msg ia"><p className="ia-pensando"><span className="ponto-pulsante" /> Pensando… <button className="link" onClick={interromper}>parar</button></p></div>}
+        <div ref={fim} />
       </div>
-    </Modal>
+
+      <div className="chat-sugestoes">
+        {SUGESTOES.map((s) => <button key={s} className="chip" disabled={pensando} onClick={() => { setTexto(s); entrada.current?.focus(); }}>{s}</button>)}
+      </div>
+      <form className="chat-entrada" onSubmit={(e) => { e.preventDefault(); enviar(); }}>
+        <textarea ref={entrada} rows={2} maxLength={500} value={texto} placeholder="Escreva aqui… ex.: folga para a Ana no dia 24"
+          onChange={(e) => setTexto(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviar(); } }} />
+        <button className="btn btn-primario" type="submit" disabled={!texto.trim() || pensando} aria-label="Enviar"><Icone nome="enviar" tamanho={18} /></button>
+      </form>
+    </aside>
   );
 }
 
-/** Orientação quando o Ollama existe mas não está pronto para o EscalaFlow. */
-function AjudaOllama({ det }) {
-  if (!det || det.estado === 'ok' || det.estado === 'ausente') return null;
-  const origem = window.location.origin;
-  if (det.estado === 'sem-modelo') {
+function EstadoIA({ ia, oferecer, baixar, fechar }) {
+  if (ia.estado === 'verificando') return null;
+  if (ia.estado === 'pronta') return <p className="chat-ia ok">✓ IA avançada ativa: {ia.nome}. Entende pedidos mais livres.</p>;
+  if (ia.estado === 'baixando') {
     return (
-      <div className="ia-aviso" style={{ marginTop: 10 }}>
-        <p><strong>O Ollama está instalado, mas sem o Llama.</strong> Para usá-lo sem baixar pelo navegador, rode no Terminal:</p>
-        <code className="ia-cmd">ollama pull llama3.2</code>
+      <div className="chat-ia">
+        <p><strong>Preparando a IA avançada…</strong> {ia.pct || 0}%</p>
+        <div className="barra-progresso"><span style={{ width: `${ia.pct || 0}%` }} /></div>
+        <p className="sub">{ia.texto} Você pode continuar usando o assistente enquanto isso.</p>
       </div>
     );
   }
+  if (ia.estado === 'oferta') {
+    return (
+      <div className="chat-ia">
+        <p><strong>IA avançada ({ia.modelo.nome})</strong>: download único de {ia.modelo.download}, guardado no navegador. Roda no seu computador, sem enviar dados a ninguém. Prefira Wi-Fi.</p>
+        <div className="chat-ia-acoes">
+          <button className="btn btn-sec" onClick={fechar}>Agora não</button>
+          <button className="btn btn-primario" onClick={baixar}>Baixar e ativar</button>
+        </div>
+      </div>
+    );
+  }
+  if (ia.estado === 'indisponivel') return <p className="chat-ia">A IA avançada precisa do Google Chrome ou do Microsoft Edge atualizados ({ia.motivo}). O assistente continua funcionando normalmente.</p>;
+  if (ia.estado === 'erro') return <p className="chat-ia">A IA avançada não pôde ser ativada ({ia.motivo}). O assistente continua funcionando. <button className="link" onClick={oferecer}>Tentar de novo</button></p>;
+  return <p className="chat-ia">Modo rápido: já funciona, sem baixar nada. <button className="link" onClick={oferecer}>Ativar IA avançada</button> para pedidos mais livres.</p>;
+}
+
+function Proposta({ p, tipos, aplicar, descartar }) {
+  const MAX = 14;
   return (
-    <details className="ia-aviso" style={{ marginTop: 10 }}>
-      <summary><strong>O Ollama está rodando neste computador, mas não autorizou o EscalaFlow.</strong> Clique para ver como liberar.</summary>
-      <p>Por segurança, o Ollama só atende endereços autorizados. Autorize uma vez e depois feche e abra o Ollama:</p>
-      <p className="sub">Mac (Terminal):</p>
-      <code className="ia-cmd">launchctl setenv OLLAMA_ORIGINS "{origem}"</code>
-      <p className="sub">Windows (Prompt de Comando):</p>
-      <code className="ia-cmd">setx OLLAMA_ORIGINS "{origem}"</code>
-      <p className="sub">Depois, feche e abra esta janela do assistente.</p>
-    </details>
+    <div className="chat-proposta">
+      {p.mudancas.length ? (
+        <>
+          <p className={`ia-impacto ${p.depois > p.antes ? 'pior' : p.depois < p.antes ? 'melhor' : ''}`}>
+            {p.mudancas.length} alteraç{p.mudancas.length === 1 ? 'ão' : 'ões'} · alertas: <strong>{p.antes}</strong> → <strong>{p.depois}</strong>
+          </p>
+          <ul className="ia-mudancas">
+            {p.mudancas.slice(0, MAX).map((mu) => (
+              <li key={`${mu.trabalhadorId}|${mu.iso}`}>
+                <span className="ia-dia">{dataCurta(mu.iso)} {DIAS_SEMANA[mu.semana]}</span>
+                <span className="ia-nome">{mu.nome}</span>
+                <span className="ia-de-para">
+                  <span className="ia-cel" style={{ background: tipos[mu.de?.tipo]?.cor, color: tipos[mu.de?.tipo]?.texto }}>{descreverCelula(mu.de, tipos)}</span>→
+                  <span className="ia-cel" style={{ background: tipos[mu.para.tipo]?.cor, color: tipos[mu.para.tipo]?.texto }}>{descreverCelula(mu.para, tipos)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          {p.mudancas.length > MAX ? <p className="sub">… e mais {p.mudancas.length - MAX}.</p> : null}
+        </>
+      ) : null}
+      {p.notas.length ? <p className="sub">{p.notas.length} anotação(ões) para as observações.</p> : null}
+      <div className="chat-ia-acoes">
+        <button className="btn btn-sec" onClick={descartar}>Descartar</button>
+        <button className="btn btn-primario" onClick={aplicar}><Icone nome="ok" tamanho={18} /> Aplicar</button>
+      </div>
+    </div>
   );
 }

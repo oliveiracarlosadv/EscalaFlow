@@ -7,10 +7,12 @@ export default function Inicio({ estado, empresa, abrirInstalacao, instalacao })
   const escalas = estado.escalas.filter((e) => e.empresaId === empresa?.id);
   const passos = [
     { feito: Boolean(empresa), texto: 'Cadastrar a empresa (nome, CNPJ e logomarca)', link: '#/empresa' },
-    { feito: estado.setores.some((s) => s.empresaId === empresa?.id), texto: 'Cadastrar setores ou equipes (opcional)', link: '#/empresa' },
+    { feito: estado.setores.some((s) => s.empresaId === empresa?.id), texto: 'Cadastrar setores ou equipes (opcional)', link: '#/empresa', opcional: true },
     { feito: trabalhadores.length > 0, texto: 'Cadastrar trabalhadores e suas jornadas', link: estado.empresaAtivaId ? `#/empresa/${estado.empresaAtivaId}` : '#/empresa' },
     { feito: escalas.length > 0, texto: 'Criar e montar a primeira escala', link: '#/escalas' },
   ];
+  // Concluídos os passos obrigatórios, o bloco sai do painel.
+  const concluido = passos.every((p) => p.feito || p.opcional);
   const ultima = [...escalas].sort((a, b) => (b.ano - a.ano) || (b.mes - a.mes))[0];
 
   return (
@@ -37,6 +39,7 @@ export default function Inicio({ estado, empresa, abrirInstalacao, instalacao })
         <div><strong>{escalas.length}</strong><span>escala(s)</span></div>
       </div>
 
+      {!concluido ? (
       <div className="bloco">
         <h2>Primeiros passos</h2>
         <ol className="checklist">
@@ -48,6 +51,7 @@ export default function Inicio({ estado, empresa, abrirInstalacao, instalacao })
           ))}
         </ol>
       </div>
+      ) : null}
 
       {ultima ? (
         <div className="bloco">

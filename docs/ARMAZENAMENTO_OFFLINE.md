@@ -17,7 +17,7 @@
 | Camada | Onde fica | Código |
 |---|---|---|
 | Arquivos do aplicativo (HTML, JS, CSS, ícones, worker do pdf.js) | Cache Storage `escalaflow-v3` | `public/sw.js`, `src/main.jsx` |
-| Modelo de IA Llama (opcional) | Cache Storage `webllm/model`, `webllm/config`, `webllm/wasm` | WebLLM ([ASSISTENTE_IA.md](ASSISTENTE_IA.md)) |
+| Modelo da IA avançada (opcional) | Cache Storage `webllm/model`, `webllm/config`, `webllm/wasm` | WebLLM ([ASSISTENTE_IA.md](ASSISTENTE_IA.md)) |
 | Dados (empresas, trabalhadores, escalas) | `localStorage`, chave `escalaflow:v1` | `src/lib/store.js` |
 
 ## Aplicativo instalável (PWA)

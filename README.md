@@ -7,7 +7,7 @@
 ### Gestão inteligente de jornadas
 
 Monte, valide e imprima as escalas de trabalho da sua equipe em **uma única folha**.<br>
-Gratuito, direto no navegador, no computador e no celular. Agora com **assistente de IA Llama**.
+Gratuito, direto no navegador, no computador e no celular. Agora com **assistente da escala por conversa**.
 
 <br>
 
@@ -22,7 +22,7 @@ Gratuito, direto no navegador, no computador e no celular. Agora com **assistent
 ![Gratuito](https://img.shields.io/badge/gratuito-sem%20cadastro-0F766E)
 ![Offline](https://img.shields.io/badge/funciona-offline-0F766E)
 ![PWA](https://img.shields.io/badge/instal%C3%A1vel-computador%20e%20celular-0F766E)
-![IA](https://img.shields.io/badge/IA-Llama%20no%20navegador-1D4ED8)
+![IA](https://img.shields.io/badge/IA-no%20pr%C3%B3prio%20computador-1D4ED8)
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-0.2.0-555)
 
 <br>
@@ -52,7 +52,7 @@ Gratuito, direto no navegador, no computador e no celular. Agora com **assistent
 | 📄 **Folha única A4 ou A3** | Ajuste automático de colunas e fontes; avisa quando é melhor usar A3 |
 | 📤 **PDF, XLSX e ODS** | Prévia fiel à impressão e planilhas com a mesma estrutura |
 | 🎨 **Cores e anotações** | Esquemas de cores (inclusive para daltonismo) e anotações livres nos dias |
-| 🤖 **Assistente de IA** | Peça ajustes em português; o Llama sugere e você aprova |
+| 🤖 **Assistente da escala** | Converse em português: folgas, trocas, férias, perguntas e anotações; você aprova |
 | 📱 **Computador e celular** | Tela fixa e responsiva, instalável e com funcionamento offline |
 | 👤 **Perfil do Gestor** | Gestor pessoa ou empresa: nome, CPF/CNPJ, e-mail, telefone, endereço e logo |
 | 📥 **Importar planilha** | Trabalhadores importados de .xlsx ou .csv (modelo pronto ou a planilha da empresa) |
@@ -61,24 +61,24 @@ Gratuito, direto no navegador, no computador e no celular. Agora com **assistent
 | 🔔 **Novidades** | Atualiza sozinho ao abrir e mostra o que mudou |
 | 🔒 **Privacidade** | Os dados ficam no seu aparelho; backup em um clique |
 
-## 🤖 Assistente de IA gratuito (Llama)
+## 🤖 Assistente da escala
 
 <table>
 <tr>
 <td width="55%">
 
-Escreva o que precisa e o **Llama** propõe as mudanças na escala:
+Uma caixa de conversa ao lado da grade. Escreva do seu jeito:
 
-- *"Faça um rodízio de folgas aos domingos."*
-- *"Corrija os alertas trabalhistas mexendo o mínimo possível."*
-- *"Dê folga à Ana no dia 24 e coloque a Beatriz no lugar."*
+- *"Folga para a Ana no dia 24."* (compensa na mesma semana, sem criar alerta)
+- *"Maria de férias do dia 15 ao 30."* · *"Carlos de atestado a partir do dia 26."*
+- *"Quem trabalha no domingo?"* · *"Anotar no dia 24: inventário."*
 
-A IA roda **dentro do navegador** (WebLLM + WebGPU): sem mensalidade, sem chave de acesso e sem enviar os dados da equipe para a internet. Você vê cada alteração e o efeito nos alertas antes de aplicar, e pode desfazer.
+Funciona **na hora, sem instalar nada**. Você vê cada alteração e o efeito nos alertas antes de aplicar. Para pedidos mais livres, a **IA avançada** opcional roda no próprio computador (WebLLM + WebGPU), sem mensalidade e sem enviar os dados da equipe.
 
-<sub>Já tem o Llama instalado pelo Ollama? O EscalaFlow usa ele, sem baixar nada. Senão, requer Chrome ou Edge atualizados, com WebGPU; o modelo (0,7 a 1,8 GB) é baixado uma vez e fica guardado no aparelho.</sub>
+<sub>A IA avançada requer Chrome ou Edge atualizados; o modelo (1 a 1,9 GB) é baixado uma vez e fica guardado no aparelho.</sub>
 
 </td>
-<td width="45%"><img src="docs/images/tela-ia-ativar.jpg" alt="Assistente de IA do EscalaFlow"></td>
+<td width="45%"><img src="docs/images/tela-assistente.jpg" alt="Assistente da escala do EscalaFlow"></td>
 </tr>
 </table>
 
@@ -167,7 +167,7 @@ A publicação no GitHub Pages é automática a cada envio ao `main` (`.github/w
 | Interface | React 19 + Vite 8 |
 | PDF e prévia | @react-pdf/renderer + pdf.js |
 | Planilhas | ExcelJS (XLSX) e OpenDocument próprio (ODS) |
-| IA | WebLLM (Llama 3.2 no navegador, via WebGPU) |
+| IA | Assistente por regras em português + WebLLM opcional (Qwen 2.5 no navegador, via WebGPU) |
 | Dados | `localStorage` do navegador |
 | Offline | Service worker + manifesto PWA |
 

@@ -96,15 +96,14 @@ const CAPITULOS = [
     ],
   },
   {
-    titulo: '10. Assistente de IA (Llama)',
+    titulo: '10. Assistente da escala',
     passos: [
-      'No editor da escala, toque em "Assistente IA". A IA é gratuita e roda dentro do navegador: os dados da escala não são enviados a nenhum servidor.',
-      'Se o Llama já estiver instalado no computador pelo Ollama, ele aparece como "Já instalado" e é usado sem nenhum download.',
-      'Senão, escolha o modelo (Recomendado ou Leve) e toque em "Baixar e ativar IA". O download (0,7 a 1,8 GB) acontece uma única vez; prefira Wi-Fi.',
-      'Escreva o que deseja (ex.: "Dê folga à Ana no dia 24 e coloque a Beatriz no lugar") ou escolha uma sugestão pronta, e toque em "Pedir sugestão".',
-      'Revise a lista de alterações e a quantidade de alertas trabalhistas antes e depois. Toque em "Aplicar" para gravar ou em "Descartar".',
-      'Depois de aplicar, a faixa no topo do editor oferece "Desfazer".',
-      'Requer Chrome ou Edge atualizados no computador (WebGPU) ou o Ollama instalado. A IA pode errar: sempre revise antes de aplicar.',
+      'No editor da escala, toque em "Assistente". Abre uma caixa de conversa ao lado da grade. Funciona na hora, sem instalar nada.',
+      'Escreva do seu jeito: "folga para a Ana no dia 24", "Bia trabalha no dia 13 no lugar da Ana", "trocar a folga do João do dia 10 para o 12", "Maria de férias do dia 15 ao 30", "Carlos de atestado a partir do dia 26", "Pedro entra às 10h no dia 5", "a Ana não pode trabalhar aos sábados", "pelo menos 3 pessoas por dia", "corrigir os alertas".',
+      'Pergunte também: "quem folga no dia 25?", "quantas horas a Ana faz?", "quais os alertas?". E registre informações: "anotar no dia 24: inventário" vai para as observações do documento.',
+      'Folga dada é compensada com trabalho em outra folga da mesma semana, quando isso não cria alerta. O assistente mostra as alterações e os alertas antes e depois: toque em "Aplicar" ou "Descartar".',
+      'O que você aplica entra na grade como alteração não salva: confira e toque em "Salvar escala" (ou "Descartar").',
+      'IA avançada (opcional): toque em "Ativar IA avançada" no assistente para entender pedidos mais livres. O download é feito uma vez (1 a 1,9 GB) e a IA roda no computador, sem enviar dados. Requer Chrome ou Edge atualizados. Ela pode errar nos dias: confira antes de aplicar.',
     ],
   },
   {

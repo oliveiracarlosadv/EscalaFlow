@@ -2,6 +2,17 @@
 // Ao lançar uma versão: atualize "version" no package.json e acrescente a entrada aqui (no topo).
 export const NOVIDADES = [
   {
+    versao: '0.9.0',
+    data: '2026-12-12',
+    itens: [
+      'Novo Assistente da escala: uma caixa de conversa ao lado da grade. Escreva do seu jeito: "folga para a Ana no dia 24", "trocar a folga do João do dia 10 para o 12", "Maria de férias do dia 15 ao 30", "Carlos de atestado a partir do dia 26", "quem trabalha no domingo?", "quantas horas a Ana faz?".',
+      'Funciona na hora, sem instalar nada e sem comando no Terminal. As folgas dadas são compensadas na mesma semana sem criar alertas, e cada alteração aparece para você conferir antes de aplicar.',
+      'Também guarda informações: "anotar no dia 24: inventário" vai para as observações do documento. A conversa fica salva em cada escala.',
+      'IA avançada opcional, para pedidos mais livres: ative com um clique no próprio assistente (download único, roda no computador). Se o computador já tiver o Ollama liberado, ela é usada sozinha.',
+      'Painel: o quadro "Primeiros passos" some quando os passos estão concluídos.',
+    ],
+  },
+  {
     versao: '0.8.0',
     data: '2026-12-11',
     itens: [

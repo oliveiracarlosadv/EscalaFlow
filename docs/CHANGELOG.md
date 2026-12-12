@@ -4,6 +4,23 @@
 
 Alterações relevantes do EscalaFlow. Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.9.0] - 2026-12-12
+
+### Adicionado
+
+- **Assistente da escala** em caixa de conversa lateral: entende em português folga, trabalho, substituição, troca de dias, permuta entre duas pessoas, férias, afastamento, horário, dias da semana, mínimo de pessoas por dia, correção de alertas, nova montagem e anotações; responde perguntas (quem trabalha/folga, horas, folgas de alguém, alertas, dias com menos gente). Conversa salva na escala.
+- Compensação automática na mesma semana, escolhendo o dia que não cria alerta.
+
+### Alterado
+
+- Assistente funciona sem nenhuma instalação (regras próprias). A IA avançada passou a ser opcional, ativada com um clique (Qwen 2.5 no navegador) ou usada automaticamente se o Ollama do computador estiver liberado; nenhuma instrução de Terminal.
+- Alterações do assistente entram no rascunho da grade (**Salvar escala** / **Descartar**).
+- Painel: "Primeiros passos" some quando os passos obrigatórios estão concluídos.
+
+### Corrigido
+
+- Ollama: menor uso de memória (contexto 4096, resposta limitada) e tempo máximo de 90 s; a conversa não fica mais presa.
+
 ## [0.8.0] - 2026-12-11
 
 ### Adicionado
