@@ -2,6 +2,17 @@
 // Ao lançar uma versão: atualize "version" no package.json e acrescente a entrada aqui (no topo).
 export const NOVIDADES = [
   {
+    versao: '0.10.0',
+    data: '2026-12-12',
+    itens: [
+      'Assistente muito mais capaz: "Revisar a escala" dá uma nota de 0 a 10 e aponta problemas de regras trabalhistas, cobertura por setor, horas e domingos, com botões para resolver.',
+      '"Otimizar a escala" redistribui as folgas dentro da mesma semana para zerar alertas, equilibrar quantas pessoas trabalham por dia e dividir os domingos. "Corrigir os alertas" resolve também o fim de semana de folga do mês.',
+      'Cálculos em tabela na conversa: "calcular horas" (por semana e no mês), "horas extras", "cobertura por dia", "domingos trabalhados".',
+      'Pedidos para grupos: "Padaria folga no dia 25", "todos de folga no dia 31", "as mulheres folgam dia 27". E vários pedidos de uma vez, separados por ponto e vírgula.',
+      '"Desfazer" volta a última alteração aplicada pelo assistente. Os botões de atalho enviam o pedido na hora, e cada proposta mostra a mudança nas horas da equipe.',
+    ],
+  },
+  {
     versao: '0.9.0',
     data: '2026-12-12',
     itens: [

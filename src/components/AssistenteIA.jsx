@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icone } from './ui.jsx';
 import { DIAS_SEMANA, MESES } from '../lib/dates.js';
-import { AJUDA, ESQUEMA_ACOES, SUGESTOES, acoesDaIA, dataCurta, descreverCelula, executarAcoes, interpretar, mensagensIA } from '../lib/conversa.js';
+import { AJUDA, ESQUEMA_ACOES, SUGESTOES, acoesDaIA, dataCurta, descreverCelula, dividirPedidos, executarAcoes, interpretar, mensagensIA } from '../lib/conversa.js';
 
 // O motor da IA avançada (WebLLM) só é baixado quando for usado.
 const motorIA = () => import('../ia/motor.js');
@@ -25,12 +25,14 @@ const nomeModelo = (m, id) => (id.startsWith('ollama:') ? `${id.slice(7)} (no co
  * a IA avançada (opcional, roda no próprio computador) entende pedidos mais livres.
  * Toda alteração é mostrada antes e só entra na escala quando o usuário aplica.
  */
-export default function AssistenteIA({ escala, trabalhadores, tipos, funcionamento, aoAplicar, aoSalvarConversa, aoSalvarEscala, temRascunho, aoFechar }) {
+export default function AssistenteIA({ escala, trabalhadores, tipos, funcionamento, setores, aoAplicar, aoSalvarConversa, aoSalvarEscala, temRascunho, aoFechar }) {
   const [msgs, setMsgs] = useState(() => (escala.conversa || []).map((m) => ({ ...m, status: m.status === 'pendente' ? 'expirada' : m.status })));
   const [texto, setTexto] = useState('');
   const [pensando, setPensando] = useState(false);
   const [ia, setIa] = useState({ estado: 'verificando' }); // verificando | desligada | oferta | baixando | pronta | indisponivel | erro
   const propostas = useRef({}); // id da mensagem → proposta (não é salva)
+  const aplicadas = useRef([]); // pilha para "Desfazer": { id, p }
+  const opcoes = { funcionamento, setores };
   const fim = useRef(null);
   const entrada = useRef(null);
   const montado = useRef(true);
@@ -43,7 +45,7 @@ export default function AssistenteIA({ escala, trabalhadores, tipos, funcionamen
   useEffect(() => { entrada.current?.focus(); }, []);
 
   // Guarda a conversa na escala (sem as propostas, que dependem do momento).
-  const salvar = (lista) => aoSalvarConversa(lista.slice(-40).map(({ id, de, texto: tx, t, status }) => ({ id, de, texto: tx, t, ...(status ? { status } : {}) })));
+  const salvar = (lista) => aoSalvarConversa(lista.slice(-40).map(({ id, de, texto: tx, t, status, tabela, botoes }) => ({ id, de, texto: tx, t, ...(status ? { status } : {}), ...(tabela ? { tabela } : {}), ...(botoes ? { botoes } : {}) })));
   const adicionar = (novas) => setMsgs((atual) => {
     const lista = [...atual, ...novas];
     salvar(lista);
@@ -122,18 +124,19 @@ export default function AssistenteIA({ escala, trabalhadores, tipos, funcionamen
 
   // Resposta do assistente para um conjunto de ações.
   const responderAcoes = (acoes, introducao = '') => {
-    const p = executarAcoes(acoes, escala, trabalhadores, { funcionamento });
+    const p = executarAcoes(acoes, escala, trabalhadores, opcoes);
     const id = uidMsg();
     const partes = [introducao, ...p.feitos, ...p.avisos].filter(Boolean);
+    const extras = p.botoes?.length ? { botoes: p.botoes } : {};
     if (!p.mudancas.length && !p.notas.length) {
-      return { id, de: 'ia', t: Date.now(), texto: partes.join('\n') || 'Nada a alterar.' };
+      return { id, de: 'ia', t: Date.now(), texto: partes.join('\n') || 'Nada a alterar.', ...extras };
     }
     if (!p.mudancas.length && p.notas.length) {
       aoAplicar(p); // só anotações: grava direto
       return { id, de: 'ia', t: Date.now(), texto: `${partes.join('\n')}\nAnotação gravada; ela aparece nas observações da escala.` };
     }
     propostas.current[id] = p;
-    return { id, de: 'ia', t: Date.now(), texto: partes.join('\n'), status: 'pendente' };
+    return { id, de: 'ia', t: Date.now(), texto: partes.join('\n'), status: 'pendente', ...extras };
   };
 
   const enviar = async (bruto) => {
@@ -143,9 +146,27 @@ export default function AssistenteIA({ escala, trabalhadores, tipos, funcionamen
     const historico = msgs;
     adicionar([{ id: uidMsg(), de: 'usuario', texto: pedido, t: Date.now() }]);
 
-    const r = interpretar(pedido, escala, trabalhadores);
+    // Vários pedidos de uma vez ("folga para a Ana no dia 24; Bia de férias do 10 ao 20")
+    const partes = dividirPedidos(pedido);
+    if (partes.length > 1) {
+      const rs = partes.map((p) => ({ p, r: interpretar(p, escala, trabalhadores, opcoes) }));
+      const acoes = rs.filter((x) => x.r?.tipo === 'acoes').flatMap((x) => x.r.acoes);
+      const outras = rs.filter((x) => x.r && x.r.tipo !== 'acoes' && x.r.tipo !== 'desfazer');
+      const nao = rs.filter((x) => !x.r).map((x) => `Não entendi: "${x.p}".`);
+      const novas = outras.map((x) => ({ id: uidMsg(), de: 'ia', t: Date.now(), texto: x.r.texto, ...(x.r.tabela ? { tabela: x.r.tabela } : {}), ...(x.r.botoes ? { botoes: x.r.botoes } : {}) }));
+      if (acoes.length) novas.push(responderAcoes(acoes, nao.join('\n')));
+      else if (nao.length) novas.push({ id: uidMsg(), de: 'ia', t: Date.now(), texto: nao.join('\n') });
+      adicionar(novas);
+      return;
+    }
+
+    const r = interpretar(pedido, escala, trabalhadores, opcoes);
+    if (r && r.tipo === 'desfazer') { desfazer(); return; }
     if (r && r.tipo === 'acoes') { adicionar([responderAcoes(r.acoes)]); return; }
-    if (r && !((r.semPessoa || r.semDia) && ia.estado === 'pronta')) { adicionar([{ id: uidMsg(), de: 'ia', texto: r.texto, t: Date.now() }]); return; }
+    if (r && !((r.semPessoa || r.semDia) && ia.estado === 'pronta')) {
+      adicionar([{ id: uidMsg(), de: 'ia', texto: r.texto, t: Date.now(), ...(r.tabela ? { tabela: r.tabela } : {}), ...(r.botoes ? { botoes: r.botoes } : {}) }]);
+      return;
+    }
 
     // As regras não entenderam: a IA avançada traduz o pedido, se estiver ativa.
     if (ia.estado === 'pronta') {
@@ -173,10 +194,26 @@ export default function AssistenteIA({ escala, trabalhadores, tipos, funcionamen
     const p = propostas.current[id];
     if (!p) return;
     aoAplicar(p);
+    aplicadas.current.push({ id, p });
     propostas.current = {};
     // as outras propostas foram calculadas sobre a grade anterior: expiram
     setMsgs((atual) => {
       const lista = atual.map((m) => (m.id === id ? { ...m, status: 'aplicada' } : m.status === 'pendente' ? { ...m, status: 'expirada' } : m));
+      salvar(lista);
+      return lista;
+    });
+  };
+  // Desfaz a última alteração aplicada pelo assistente (volta cada dia ao valor anterior).
+  const desfazer = () => {
+    const ult = aplicadas.current.pop();
+    if (!ult) {
+      adicionar([{ id: uidMsg(), de: 'ia', t: Date.now(), texto: 'Não há alteração do assistente para desfazer desde que a conversa foi aberta. Na grade, "Descartar" desfaz tudo o que não foi salvo.' }]);
+      return;
+    }
+    const inversas = ult.p.mudancas.filter((mu) => mu.de).map((mu) => ({ ...mu, de: mu.para, para: mu.de }));
+    aoAplicar({ mudancas: inversas, notas: [], ajustes: [] });
+    setMsgs((atual) => {
+      const lista = [...atual.map((m) => (m.id === ult.id ? { ...m, status: 'desfeita' } : m)), { id: uidMsg(), de: 'ia', t: Date.now(), texto: `Desfeito: ${inversas.length} dia(s) voltaram ao que eram.` }];
       salvar(lista);
       return lista;
     });
@@ -209,17 +246,20 @@ export default function AssistenteIA({ escala, trabalhadores, tipos, funcionamen
       <div className="chat-mensagens" role="log" aria-live="polite">
         {!msgs.length && (
           <div className="chat-msg ia">
-            <p>Olá! Escreva aqui o que precisa na escala, do seu jeito: folgas, trocas, férias, atestados, horários, ou pergunte quem trabalha em um dia.</p>
+            <p>Olá! Eu altero, calculo e reviso a escala. Comece por "Revisar a escala" ou escreva do seu jeito: folgas, trocas, férias, atestados, horários, "otimizar", "horas extras", "cobertura por dia"…</p>
             <p className="sub">Eu mostro as alterações e você decide se aplica. Nada sai do seu computador.</p>
           </div>
         )}
         {msgs.map((m) => (
-          <div key={m.id} className={`chat-msg ${m.de}`}>
-            {m.texto.split('\n').map((l, i) => <p key={i}>{l}</p>)}
+          <div key={m.id} className={`chat-msg ${m.de}${m.tabela ? ' larga' : ''}`}>
+            {m.texto.split('\n').map((l, i) => <p key={i} className={/^\s{2,}•/.test(l) ? 'recuo' : undefined}>{l.trim()}</p>)}
+            {m.tabela && <Tabela tabela={m.tabela} />}
+            {m.botoes?.length ? <div className="chat-botoes">{m.botoes.map((b) => <button key={b} className="chip" disabled={pensando} onClick={() => enviar(b)}>{b}</button>)}</div> : null}
             {m.status === 'pendente' && propostas.current[m.id] && <Proposta p={propostas.current[m.id]} tipos={tipos} aplicar={() => aplicar(m.id)} descartar={() => descartar(m.id)} />}
             {m.status === 'pendente' && !propostas.current[m.id] && <p className="chat-status">Proposta expirada. Peça de novo, se quiser.</p>}
             {m.status === 'expirada' && <p className="chat-status">Proposta não aplicada.</p>}
             {m.status === 'descartada' && <p className="chat-status">Descartada.</p>}
+            {m.status === 'desfeita' && <p className="chat-status">Desfeita.</p>}
             {m.status === 'aplicada' && (
               <p className="chat-status ok">
                 ✓ Aplicada na grade.{temRascunho ? <> Confira e <button className="link" onClick={aoSalvarEscala}>salve a escala</button>.</> : null}
@@ -233,7 +273,7 @@ export default function AssistenteIA({ escala, trabalhadores, tipos, funcionamen
       </div>
 
       <div className="chat-sugestoes">
-        {SUGESTOES.map((s) => <button key={s} className="chip" disabled={pensando} onClick={() => { setTexto(s); entrada.current?.focus(); }}>{s}</button>)}
+        {SUGESTOES.map((s) => <button key={s} className="chip" disabled={pensando} onClick={() => enviar(s)}>{s}</button>)}
       </div>
       <form className="chat-entrada" onSubmit={(e) => { e.preventDefault(); enviar(); }}>
         <textarea ref={entrada} rows={2} maxLength={500} value={texto} placeholder="Escreva aqui… ex.: folga para a Ana no dia 24"
@@ -242,6 +282,17 @@ export default function AssistenteIA({ escala, trabalhadores, tipos, funcionamen
         <button className="btn btn-primario" type="submit" disabled={!texto.trim() || pensando} aria-label="Enviar"><Icone nome="enviar" tamanho={18} /></button>
       </form>
     </aside>
+  );
+}
+
+function Tabela({ tabela }) {
+  return (
+    <div className="chat-tabela">
+      <table>
+        <thead><tr>{tabela.colunas.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+        <tbody>{tabela.linhas.map((l, i) => <tr key={i} className={l[0] === 'Total' ? 'total' : undefined}>{l.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
   );
 }
 

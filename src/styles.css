@@ -573,3 +573,15 @@ input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px 
 button.link { background: none; border: 0; padding: 0; color: var(--verde); text-decoration: underline; cursor: pointer; font: inherit; }
 .chat-topo button.link { color: #fff; }
 @media print { .chat-painel { display: none; } }
+
+.chat-msg.larga { max-width: 100%; align-self: stretch; }
+.chat-msg p.recuo { padding-left: 14px; font-size: .84rem; color: #334155; }
+.chat-botoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chat-botoes .chip { margin-top: 0; background: #F0FAF8; border-color: #99D5CB; color: #0F5F58; font-weight: bold; }
+.chat-tabela { margin-top: 8px; overflow: auto; max-height: 320px; border: 1px solid var(--borda); border-radius: 8px; }
+.chat-tabela table { border-collapse: collapse; font-size: .74rem; width: 100%; }
+.chat-tabela th, .chat-tabela td { padding: 4px 6px; border-bottom: 1px solid #EEF1F4; text-align: right; white-space: nowrap; }
+.chat-tabela th:first-child, .chat-tabela td:first-child { text-align: left; position: sticky; left: 0; background: #fff; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+.chat-tabela thead th { position: sticky; top: 0; background: #F4F6F8; z-index: 1; font-size: .7rem; white-space: normal; }
+.chat-tabela thead th:first-child { z-index: 2; background: #F4F6F8; }
+.chat-tabela tr.total td { font-weight: bold; background: #F8FAFC; }

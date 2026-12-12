@@ -353,6 +353,12 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 
 **Executado:** o quadro some quando a empresa, os trabalhadores e a primeira escala estão cadastrados (setores são opcionais).
 
+## 44. Assistente que modifique, calcule e revise
+
+**Pedido:** "A IA do EscalaFlow não é boa e não faz muita coisa. Quero que ela modifique, calcule, reveja e etc."
+
+**Executado:** o assistente passou a revisar a escala com nota e seções (regras, cobertura, horas, domingos), otimizar as folgas por busca local (trocas na mesma semana, alertas pesam mais que equilíbrio), corrigir alertas incluindo o fim de semana de folga, calcular horas, horas extras, cobertura e domingos em tabelas, aceitar pedidos para setores e grupos, vários pedidos de uma vez e desfazer. Na escala de demonstração: "otimizar incluindo folgas fixas" levou os alertas de 9 para 0.
+
 ---
 
 ## Pendências e observações

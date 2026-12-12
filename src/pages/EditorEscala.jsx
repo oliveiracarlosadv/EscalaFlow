@@ -449,7 +449,7 @@ export default function EditorEscala({ estado, atualizar, escalaId, setAviso }) 
       {ia && (
         <ProtecaoErro compacto aoFechar={() => setIa(false)}>
           <Suspense fallback={<aside className="chat-painel"><p className="sub" style={{ padding: 16 }}>Abrindo o assistente…</p></aside>}>
-            <AssistenteIA key={escala.id} escala={escala} trabalhadores={trabalhadores} tipos={TIPOS} funcionamento={empresaEscala?.diasFuncionamento}
+            <AssistenteIA key={escala.id} escala={escala} trabalhadores={trabalhadores} tipos={TIPOS} funcionamento={empresaEscala?.diasFuncionamento} setores={estado.setores.filter((x) => x.empresaId === escala.empresaId)}
               aoAplicar={aplicarIA} aoSalvarConversa={salvarConversa} aoSalvarEscala={salvarRascunho} temRascunho={Boolean(rascunho)} aoFechar={() => setIa(false)} />
           </Suspense>
         </ProtecaoErro>

@@ -4,31 +4,35 @@
 // escala é sempre este módulo, conferindo as regras trabalhistas.
 import { DIAS_SEMANA, DIAS_SEMANA_LONGO, MESES, diasDoMes, feriadosNacionais, formatBr, hojeIso } from './dates.js';
 import { REGIMES } from './codes.js';
-import { gerarEscala } from './motor.js';
+import { folgaAutomatica, gerarEscala } from './motor.js';
 import { validarEscala } from './validacao.js';
 import { calcularRelatorio, fmtHoras } from './relatorio.js';
+import { calcular, otimizarEscala, revisarEscala, textoRevisao } from './analise.js';
 
 export const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 export const SUGESTOES = [
-  'Dar folga para a Ana no dia 24',
-  'Trocar a folga do João do dia 10 para o dia 12',
-  'Maria de férias do dia 15 ao 30',
-  'Quem trabalha no domingo?',
-  'Pelo menos 3 pessoas por dia',
+  'Revisar a escala',
+  'Otimizar a escala',
   'Corrigir os alertas',
+  'Calcular horas',
+  'Horas extras',
+  'Cobertura por dia',
+  'Domingos trabalhados',
+  'Desfazer',
 ];
 
-export const AJUDA = `Posso alterar a escala e responder perguntas. Exemplos:
-• "Folga para a Ana no dia 24" (compenso com trabalho em outro dia da mesma semana)
-• "Bia trabalha no dia 13 no lugar da Ana"
-• "Trocar a folga do João do dia 10 para o dia 12"
-• "Maria de férias do dia 15 ao 30" · "Carlos de atestado dias 3 e 4"
-• "Pedro entra às 10h e sai às 18h no dia 5"
-• "A Ana não pode trabalhar aos sábados"
-• "Pelo menos 3 pessoas por dia" · "Corrigir os alertas" · "Montar de novo"
-• "Anotar no dia 24: inventário" (vai para as observações da escala)
-• "Quem folga no dia 25?" · "Quantas horas a Ana faz?" · "Quais os alertas?"
+export const AJUDA = `Eu altero, calculo e reviso a escala. Exemplos:
+• "Revisar a escala" — nota de 0 a 10, alertas, cobertura, horas e domingos
+• "Otimizar a escala" — reequilibra folgas na mesma semana (sem mudar as horas)
+• "Corrigir os alertas" · "Pelo menos 3 pessoas por dia" · "Montar de novo"
+• "Calcular horas" · "Horas extras" · "Cobertura por dia" · "Domingos trabalhados"
+• "Folga para a Ana no dia 24" · "Todos de folga no dia 31" · "Padaria folga no dia 25"
+• "Bia trabalha no dia 13 no lugar da Ana" · "Trocar a folga do João do dia 10 para o 12"
+• "Maria de férias do dia 15 ao 30" · "Carlos de atestado a partir do dia 26"
+• "Pedro entra às 10h e sai às 18h no dia 5" · "A Ana não pode trabalhar aos sábados"
+• "Anotar no dia 24: inventário" · "Quem folga no dia 25?" · "Desfazer"
+Vários pedidos de uma vez: separe com ponto e vírgula.
 Toda alteração aparece para você conferir antes de aplicar.`;
 
 const SEMANAS = [
@@ -244,6 +248,75 @@ function diasDaSemana(ctx, dia) {
   return ctx.dias.filter((d) => d.dia >= seg && d.dia < seg + 7);
 }
 
+/** Refaz (pelo gerador) só as linhas que ainda têm alerta, quando isso melhora. Retorna quantas. */
+function refazerLinhasComAlerta(ctx, escala, trabalhadores) {
+  const restantes = validarEscala({ ...escala, celulas: ctx.celulas }, trabalhadores);
+  const ids = new Set(restantes.filter((x) => x.regra !== 'Cobertura 24h' && x.regra !== 'Amamentação').map((x) => x.trabalhadorId));
+  if (!ids.size) return 0;
+  const novas = gerarEscala({ ...escala, celulas: ctx.celulas }, trabalhadores, { funcionamento: ctx.funcionamento });
+  let refeitos = 0;
+  for (const id of ids) {
+    const t = trabalhadores.find((x) => x.id === id);
+    const atual = validarEscala({ ...escala, celulas: ctx.celulas }, [t]).length;
+    const antiga = ctx.celulas[id];
+    ctx.celulas[id] = novas[id];
+    if (validarEscala({ ...escala, celulas: ctx.celulas }, [t]).length >= atual) ctx.celulas[id] = antiga; else refeitos += 1;
+  }
+  return refeitos;
+}
+
+/**
+ * Fim de semana completo de folga para quem não tem: folga no sábado e no domingo de um
+ * fim de semana e, para manter as horas, trabalho numa folga de semana vizinha. Escolhe a
+ * combinação que mais reduz os alertas da pessoa (e, no empate, a de maior cobertura).
+ * Retorna quantas pessoas foram ajustadas.
+ */
+function garantirFimDeSemana(ctx, escala, trabalhadores, avisos) {
+  const al = (t) => validarEscala({ ...escala, celulas: ctx.celulas }, [t]);
+  const semCompensar = [];
+  let ajustados = 0;
+  for (const t of trabalhadores) {
+    if (t.regime === '12x36' || !al(t).some((a) => a.regra === 'Fim de semana')) continue;
+    const linha = ctx.celulas[t.id];
+    if (!linha) continue;
+    const base = al(t).length;
+    let melhor = null;
+    ctx.dias.forEach((sab, i) => {
+      const dom = ctx.dias[i + 1];
+      if (sab.semana !== 6 || !dom) return;
+      if (travado(linha[sab.iso]) || travado(linha[dom.iso])) return;
+      const trabalhados = [sab, dom].filter((d) => ehTrabalho(linha[d.iso]));
+      // folgas de semanas vizinhas que podem virar trabalho (uma para cada dia ganho)
+      const vizinhas = ctx.dias.filter((d) => Math.abs(d.dia - sab.dia) <= 9 && d.iso !== sab.iso && d.iso !== dom.iso && linha[d.iso]?.tipo === 'FOLGA' && !fechado(linha[d.iso]));
+      const combos = trabalhados.length === 0 ? [[]] : trabalhados.length === 1 ? vizinhas.map((v) => [v]) : vizinhas.flatMap((v, k) => vizinhas.slice(k + 1).map((w) => [v, w]));
+      // sem compensação possível, ainda vale tentar (a pessoa fica com folga a mais)
+      if (trabalhados.length) combos.push([]);
+      if (trabalhados.length === 2) combos.push(...vizinhas.map((v) => [v]));
+      for (const combo of combos) {
+        const deficit = trabalhados.length - combo.length;
+        const guardado = [sab, dom, ...combo].map((d) => [d.iso, linha[d.iso]]);
+        const ref = trabalhados[0] ? linha[trabalhados[0].iso] : null;
+        linha[sab.iso] = { tipo: 'FOLGA' };
+        linha[dom.iso] = { tipo: 'FOLGA' };
+        for (const v of combo) linha[v.iso] = trabalho(t, ref?.entrada, ref?.saida);
+        const n = al(t).length;
+        const cobertura = combo.reduce((a, v) => a - trabalhandoNoDia(ctx, v.iso, t.id), 0) + trabalhandoNoDia(ctx, sab.iso, t.id) + trabalhandoNoDia(ctx, dom.iso, t.id);
+        if (n < base && (!melhor || n < melhor.n || (n === melhor.n && (deficit < melhor.deficit || (deficit === melhor.deficit && cobertura > melhor.cobertura))))) {
+          melhor = { n, cobertura, deficit, valores: [sab, dom, ...combo].map((d) => [d.iso, linha[d.iso]]) };
+        }
+        for (const [iso, v] of guardado) linha[iso] = v;
+      }
+    });
+    if (melhor) {
+      for (const [iso, v] of melhor.valores) linha[iso] = v;
+      ajustados += 1;
+      if (melhor.deficit) semCompensar.push(`${primeiro(t)} (+${melhor.deficit} folga)`);
+    }
+  }
+  if (semCompensar.length && avisos) avisos.push(`Para ter o fim de semana livre sem criar outro alerta, ficam com folga a mais no mês (menos horas): ${semCompensar.join(', ')}.`);
+  return ajustados;
+}
+
 /** Escolhe, entre os dias candidatos, o que deixa menos alertas para o trabalhador. */
 function melhorCandidato(ctx, t, candidatos, aplicarEm) {
   const linha = ctx.celulas[t.id];
@@ -327,6 +400,7 @@ export function executarAcoes(acoes, escala, trabalhadores, opcoes = {}) {
   const avisos = [];
   const feitos = [];
   const notas = [];
+  const sugestoesExtras = [];
   let ajustes = [];
 
   for (const a of acoes) {
@@ -430,20 +504,57 @@ export function executarAcoes(acoes, escala, trabalhadores, opcoes = {}) {
         }
         feitos.push(`${nomes(ps)} trabalha ${a.semanas.map(nomeSemana).join(' e ')} neste mês.`);
         break;
-      case 'minimo': {
-        const r = garantirMinimo(ctx, a.quantidade, ps.length ? ps : null);
-        feitos.push(`Busquei ao menos ${a.quantidade} pessoa(s) trabalhando por dia: ${r.trocas} troca(s) de folga.`);
-        if (r.faltando.length) avisos.push(`Ainda ficam abaixo de ${a.quantidade}: ${listaDias(r.faltando)} (não há gente suficiente nesses dias sem quebrar o descanso semanal).`);
+      case 'minimo':
+      case 'otimizar': {
+        const minimo = a.acao === 'minimo' ? a.quantidade : a.quantidade || 0;
+        const foco = ps.length ? new Set(ps.map((t) => t.id)) : null;
+        const fixas = trabalhadores.filter((t) => t.regime !== '12x36' && !(t.folgaAutomatica || !(t.folgas || []).length));
+        const opt = { setores: opcoes.setores, funcionamento: ctx.funcionamento, minimo, focoIds: foco, incluirFixas: Boolean(a.incluirFixas) };
+        const medir = (cel) => otimizarEscala(escala, trabalhadores, cel, { ...opt, tempoMs: 0 }).antes;
+        const m0 = medir(ctx.celulas);
+        const alertasAntes = validarEscala({ ...escala, celulas: ctx.celulas }, trabalhadores).length;
+        // 1º elimina alertas refazendo as linhas problemáticas; 2º equilibra trocando folgas na semana
+        const refeitos = foco ? 0 : refazerLinhasComAlerta(ctx, escala, trabalhadores);
+        const r = otimizarEscala(escala, trabalhadores, ctx.celulas, opt);
+        Object.assign(ctx.celulas, r.celulas);
+        const fds = foco ? 0 : garantirFimDeSemana(ctx, escala, trabalhadores.filter((t) => a.incluirFixas || folgaAutomatica(t)), avisos);
+        const m1 = medir(ctx.celulas);
+        const alertasDepois = validarEscala({ ...escala, celulas: ctx.celulas }, trabalhadores).length;
+        const pct = m0.desvio > 0 ? Math.round((1 - m1.desvio / m0.desvio) * 100) : 0;
+        const partes = [`alertas ${alertasAntes} → ${alertasDepois}`];
+        if (minimo) partes.push(`dias abaixo de ${minimo} pessoa(s) ${m0.faltando} → ${m1.faltando}`);
+        if (pct > 0) partes.push(`cobertura ${pct}% mais equilibrada entre os dias`);
+        if (m1.domingos < m0.domingos) partes.push(`domingos mais bem divididos (diferença ${m0.domingos} → ${m1.domingos})`);
+        if (refeitos) partes.push(`${refeitos} linha(s) refeitas para eliminar alertas`);
+        if (fds) partes.push(`fim de semana de folga garantido para ${fds} pessoa(s)`);
+        const r1 = { ...r, depois: m1 };
+        feitos.push(r.trocas || refeitos || fds
+          ? `Otimizei a escala: ${r.trocas} troca(s) de folga dentro da mesma semana; ${partes.join('; ')}.`
+          : 'Não encontrei troca de folga que melhore a escala: ela já está no melhor equilíbrio possível com as folgas automáticas.');
+        if (minimo && r1.depois.faltando) avisos.push(`Ainda há ${r1.depois.faltando} dia(s) com menos de ${minimo} pessoa(s): falta gente na equipe para cobrir todos os dias sem quebrar o descanso semanal.`);
+        if (fixas.length && !a.incluirFixas) {
+          avisos.push(`${fixas.length} pessoa(s) têm folga fixa no cadastro (${fixas.slice(0, 5).map(primeiro).join(', ')}${fixas.length > 5 ? '…' : ''}) e ficaram como estão. Para mexer nelas também, peça "otimizar incluindo folgas fixas".`);
+          sugestoesExtras.push(minimo ? `Pelo menos ${minimo} pessoas por dia incluindo folgas fixas` : 'Otimizar incluindo folgas fixas');
+        } else if (a.incluirFixas && fixas.length) avisos.push('Mudei também folgas que eram fixas no cadastro, só neste mês; o cadastro não muda.');
         break;
       }
       case 'corrigir': {
-        const antes = validarEscala({ ...escala, celulas: ctx.celulas }, trabalhadores);
+        const base = { ...escala, celulas: ctx.celulas };
+        const antes = validarEscala(base, trabalhadores);
         const ids = new Set(antes.map((x) => x.trabalhadorId));
         if (!ids.size) { avisos.push('A escala não tem alertas trabalhistas.'); break; }
-        const novas = gerarEscala({ ...escala, celulas: ctx.celulas }, trabalhadores, { funcionamento: ctx.funcionamento });
-        for (const id of ids) ctx.celulas[id] = novas[id];
-        if (validarEscala({ ...escala, celulas: ctx.celulas }, trabalhadores).length >= antes.length) avisos.push('Os alertas que restam dependem do cadastro (horário, regime) ou de ajustes manuais; abra "alertas" na grade para ver cada um.');
-        feitos.push(`Refiz as folgas de ${ids.size} trabalhador(es) com alerta, mantendo férias, afastamentos e compensações.`);
+        // 1º: otimização focada em quem tem alerta (mexe pouco); 2º: refaz só as linhas que ainda tiverem alerta
+        // a lei vem antes do cadastro: aqui também se mexe em folgas fixas
+        const r = otimizarEscala(escala, trabalhadores, ctx.celulas, { setores: opcoes.setores, funcionamento: ctx.funcionamento, focoIds: ids, tempoMs: 1200, incluirFixas: true });
+        Object.assign(ctx.celulas, r.celulas);
+        const refeitos = refazerLinhasComAlerta(ctx, escala, trabalhadores);
+        const fds = garantirFimDeSemana(ctx, escala, trabalhadores, avisos);
+        const depois = validarEscala({ ...escala, celulas: ctx.celulas }, trabalhadores);
+        feitos.push(`Corrigi o que foi possível: alertas ${antes.length} → ${depois.length}${r.trocas ? ` (${r.trocas} troca(s) de folga na mesma semana` : ' ('}${refeitos ? `${r.trocas ? '; ' : ''}${refeitos} linha(s) refeitas` : ''}${fds ? `${r.trocas || refeitos ? '; ' : ''}fim de semana de folga garantido para ${fds} pessoa(s)` : ''}).`.replace(' ()', ''));
+        if (depois.length) {
+          const regras = [...new Set(depois.map((x) => x.regra))];
+          avisos.push(`Restam alertas de: ${regras.join(', ')}. Eles dependem do cadastro (horário, regime, número de pessoas) ou são só lembretes; veja os detalhes em "quais os alertas?".`);
+        }
         break;
       }
       case 'remontar': {
@@ -477,55 +588,13 @@ export function executarAcoes(acoes, escala, trabalhadores, opcoes = {}) {
   mudancas.sort((a, b) => a.iso.localeCompare(b.iso) || a.nome.localeCompare(b.nome));
   const antes = validarEscala(escala, trabalhadores).length;
   const depois = validarEscala({ ...escala, celulas: ctx.celulas }, trabalhadores).length;
-  return { feitos, avisos: [...new Set(avisos)], mudancas, notas, ajustes, celulas: ctx.celulas, antes, depois };
-}
-
-/** Move folgas (dentro da mesma semana) para que cada dia tenha ao menos n pessoas trabalhando. */
-function garantirMinimo(ctx, n, grupo) {
-  const pessoas = grupo || ctx.trabalhadores;
-  const ids = new Set(pessoas.map((t) => t.id));
-  const conta = (iso) => pessoas.filter((t) => ehTrabalho(ctx.celulas[t.id]?.[iso])).length;
-  // dias de funcionamento, fora os feriados (em que a escala marca FERIADO)
-  const aberto = (d) => !ctx.feriados[d.iso] && (!ctx.funcionamento?.length || ctx.funcionamento.length === 7 || ctx.funcionamento.includes(d.semana));
-  let trocas = 0;
-  for (let volta = 0; volta < 3; volta++) {
-    for (const d of ctx.dias) {
-      if (!aberto(d)) continue;
-      while (conta(d.iso) < n) {
-        // alguém de folga hoje (não 12x36, folga comum) com um dia de trabalho na semana em dia com sobra
-        let melhor = null;
-        for (const t of ctx.trabalhadores) {
-          if (!ids.has(t.id) || t.regime === '12x36') continue;
-          const linha = ctx.celulas[t.id] || {};
-          const cel = linha[d.iso];
-          if (cel?.tipo !== 'FOLGA' || fechado(cel)) continue;
-          const base = validarEscala({ ...ctx.escala, celulas: ctx.celulas }, [t]).length;
-          for (const o of diasDaSemana(ctx, d)) {
-            if (o.iso === d.iso || !ehTrabalho(linha[o.iso])) continue;
-            const sobra = conta(o.iso) - n;
-            if (sobra <= 0 || (melhor && sobra <= melhor.sobra)) continue;
-            // só aceita a troca se não criar alerta para a pessoa
-            const a1 = linha[d.iso];
-            const a2 = linha[o.iso];
-            linha[d.iso] = a2;
-            linha[o.iso] = { tipo: 'FOLGA' };
-            const piora = validarEscala({ ...ctx.escala, celulas: ctx.celulas }, [t]).length > base;
-            linha[d.iso] = a1;
-            linha[o.iso] = a2;
-            if (!piora) melhor = { t, o, sobra };
-          }
-        }
-        if (!melhor) break;
-        const linha = ctx.celulas[melhor.t.id];
-        const celTrab = linha[melhor.o.iso];
-        linha[d.iso] = trabalho(melhor.t, celTrab.entrada, celTrab.saida);
-        linha[melhor.o.iso] = { tipo: 'FOLGA' };
-        trocas += 1;
-      }
-    }
+  // mudança no total de horas, sempre informada
+  if (mudancas.length) {
+    const h0 = calcularRelatorio(escala, trabalhadores).totais.previstoMes;
+    const h1 = calcularRelatorio({ ...escala, celulas: ctx.celulas }, trabalhadores).totais.previstoMes;
+    if (h0 !== h1) avisos.push(`Horas da equipe no mês: ${fmtHoras(h0)} → ${fmtHoras(h1)} (${h1 > h0 ? '+' : '−'}${fmtHoras(Math.abs(h1 - h0))}).`);
   }
-  const faltando = ctx.dias.filter((d) => aberto(d) && conta(d.iso) < n).map((d) => d.iso);
-  return { trocas, faltando };
+  return { feitos, avisos: [...new Set(avisos)], mudancas, notas, ajustes, celulas: ctx.celulas, antes, depois, botoes: sugestoesExtras };
 }
 
 /* ---------------- Perguntas ---------------- */
@@ -575,16 +644,57 @@ function responderPergunta(tx, escala, trabalhadores, pessoas, datas) {
 
 /* ---------------- Interpretação por regras ---------------- */
 
+/** Qual cálculo o texto pede (ou null). */
+function qualCalculo(tx, temPessoa) {
+  const verbo = /\b(calcul|soma|some|total|quant[oa]s?|mostr|list|relatorio|tabela|resumo|ver |veja|quais)/.test(tx);
+  if (/\bhoras? extras?\b|\bextras?\b|acima de 44|excedent|passa(?:m|ndo)? de 44/.test(tx)) return 'extras';
+  if (/\bcobertura\b|\bpessoas? por dia\b|quant[oa]s? (?:pessoas|trabalhadores|funcionarios) (?:trabalham|por dia|em cada dia)|\bpor dia\b.*\btrabalh/.test(tx) && !/\bdias?\s+\d/.test(tx)) return 'cobertura';
+  if ((verbo || /^(domingos|feriados)\b/.test(tx)) && /\bdomingos?\b|\bferiados?\b/.test(tx) && /\btrabalh/.test(tx) && !/\bdias?\s+\d/.test(tx)) return 'domingos';
+  if ((verbo || /^folgas\b/.test(tx)) && /\bfolgas?\b/.test(tx) && (/\b(cada|todos|equipe|quantas folgas)\b/.test(tx) || /^folgas( do mes| de todos)?$/.test(tx))) return 'folgas';
+  if (/\bhoras?\b|\bcarga horaria\b|\bjornada\b/.test(tx) && (verbo || /\?$/.test(tx)) && !temPessoa) return 'horas';
+  if (/^calcul/.test(tx)) return 'horas';
+  return null;
+}
+
+/**
+ * Grupo citado no texto: "todos", "todo mundo", "a equipe", o nome de um setor,
+ * "as mulheres", "os homens", "os do 12x36". Retorna { rotulo, membros } ou null.
+ */
+export function encontrarGrupo(texto, trabalhadores, setores = []) {
+  const tx = ` ${norm(texto).replace(/[^a-z0-9]+/g, ' ')} `;
+  for (const s of setores) {
+    const n = norm(s.nome).trim();
+    if (n.length >= 3 && tx.includes(` ${n} `)) {
+      const membros = trabalhadores.filter((t) => t.setorId === s.id);
+      if (membros.length) return { rotulo: s.nome, membros };
+    }
+  }
+  if (/ (?:todo mundo|toda (?:a )?equipe|a equipe|equipe toda|todos os (?:trabalhadores|funcionarios|colaboradores)|geral) /.test(tx) || / (?:todos|todas) (?!os |as |dias|semanas?)/.test(tx)) {
+    return { rotulo: 'todos', membros: trabalhadores };
+  }
+  if (/ (?:as )?mulheres /.test(tx)) { const m = trabalhadores.filter((t) => t.sexo === 'F'); if (m.length) return { rotulo: 'as mulheres', membros: m }; }
+  if (/ (?:os )?homens /.test(tx)) { const m = trabalhadores.filter((t) => t.sexo === 'M'); if (m.length) return { rotulo: 'os homens', membros: m }; }
+  if (/ 12x36 | vigias? | plantonistas? /.test(tx)) { const m = trabalhadores.filter((t) => t.regime === '12x36'); if (m.length) return { rotulo: '12x36', membros: m }; }
+  return null;
+}
+
+/** Divide um texto com vários pedidos ("folga para a Ana no dia 24; Bia de férias do 10 ao 20"). */
+export function dividirPedidos(texto) {
+  const partes = String(texto).split(/\s*(?:[;\n]+|\.\s+(?=[A-Za-zÀ-ú])|,?\s+e depois\s+|,?\s+e tambem\s+|,?\s+e também\s+|,?\s+alem disso\s+|,?\s+além disso\s+)\s*/).map((p) => p.trim()).filter((p) => p.length > 2);
+  return partes.length ? partes : [String(texto)];
+}
+
 const RE_PERGUNTA = /^\s*(quem|quantas?|quantos|quais?|quando|como esta|tem |ha |existe|mostr|list|ver |veja)|\?\s*$/;
 
 /**
  * Entende um pedido sem IA. Retorna:
  *  { tipo: 'acoes', acoes } | { tipo: 'resposta', texto } | { tipo: 'duvida', texto } | null (não entendeu)
  */
-export function interpretar(texto, escala, trabalhadores) {
+export function interpretar(texto, escala, trabalhadores, opcoes = {}) {
   LISTA_ATUAL = trabalhadores;
   const tx = norm(texto).trim();
   if (!tx) return null;
+  if (/^(desfa[zc]\w*|desfazer|volt\w* (?:como estava|atras)|cancel\w* (?:a )?ultima)/.test(tx)) return { tipo: 'desfazer' };
   if (/^(oi|ola|bom dia|boa tarde|boa noite|e ai|opa)\b/.test(tx) && tx.length < 25) return { tipo: 'resposta', texto: `Olá! ${AJUDA}` };
   if (/\b(ajuda|o que voce faz|o que vc faz|como (?:usar|funciona)|comandos|exemplos?)\b/.test(tx)) return { tipo: 'resposta', texto: AJUDA };
   if (/^(obrigad|valeu|ok\b|certo|beleza|blz)/.test(tx) && tx.length < 20) return { tipo: 'resposta', texto: 'Por nada! Se precisar de mais algum ajuste, é só escrever.' };
@@ -603,6 +713,26 @@ export function interpretar(texto, escala, trabalhadores) {
     return { tipo: 'acoes', acoes: [{ acao: 'nota', pessoas: pessoas.slice(0, 1).map((p) => p.t), isos: datas.isos, texto: nota[1].trim().slice(0, 300) }] };
   }
 
+  // revisão completa
+  if (/\b(revis|revej|rever\b|analis|avali|verifi|confer|auditor|diagnost|esta (?:boa|certa|correta|ok)|ta (?:boa|certa)|como esta a escala|pontos? fracos?|o que (?:esta|ta) errado|tem (?:algum )?problema)/.test(tx) && !pessoas.length) {
+    const r = revisarEscala(escala, trabalhadores, opcoes);
+    return { tipo: 'resposta', texto: textoRevisao(r), botoes: r.comandos };
+  }
+  // otimização geral
+  if (/\b(otimiz|equilibr|balance|melhor[ae]r?\b|melhore|deix\w* (?:a escala )?melhor|distribu\w* melhor|organiz\w* (?:a escala|melhor|as folgas)|justa|justo)/.test(tx) && !/\?$/.test(tx)) {
+    const min = tx.match(/\b(?:pelo menos|no minimo|minimo de|ao menos)\s+(\d{1,2})/);
+    const g = encontrarGrupo(texto, trabalhadores, opcoes.setores);
+    return { tipo: 'acoes', acoes: [{ acao: 'otimizar', incluirFixas: /\b(fixas?|inclusive|incluindo|tudo)\b/.test(tx), quantidade: min ? Number(min[1]) : 0, pessoas: pessoas.length ? pessoas.map((p) => p.t) : g ? g.membros : [] }] };
+  }
+  // cálculos (o pedido de mínimo por dia é ação, não cálculo)
+  const calc = /\b(?:pelo menos|no minimo|minimo de|ao menos)\s+\d/.test(tx) ? null : qualCalculo(tx, pessoas.length);
+  if (calc) {
+    const g = encontrarGrupo(texto, trabalhadores, opcoes.setores);
+    const alvo = pessoas.length ? pessoas.map((p) => p.t) : g ? g.membros : null;
+    const r = calcular(calc, escala, trabalhadores, { ...opcoes, pessoas: alvo });
+    return { tipo: 'resposta', texto: r.texto, tabela: r.tabela };
+  }
+
   if (RE_PERGUNTA.test(tx) && !/^(pode|poderia|da para|consegue)/.test(tx)) {
     const r = responderPergunta(tx, escala, trabalhadores, pessoas, datas);
     if (r) return { tipo: 'resposta', texto: r };
@@ -612,9 +742,11 @@ export function interpretar(texto, escala, trabalhadores) {
   if (/\b(corrig|resolv|arrum|consert|elimin|tir[ae]r?)\w*\b.*\b(alerta|problema|erro|irregularidade)/.test(tx) || /^corrigir\b/.test(tx)) return { tipo: 'acoes', acoes: [{ acao: 'corrigir' }] };
   if (/\b(mont|ger|refaz|refa[cz]|cri)\w*\b.*\b(de novo|novamente|outra vez|do zero|automatic)/.test(tx) || /\bremont/.test(tx)) return { tipo: 'acoes', acoes: [{ acao: 'remontar' }] };
   const min = tx.match(/\b(?:pelo menos|no minimo|minimo de|minimo|ao menos|sempre)\s+(\d{1,2})\s*(?:pessoas?|trabalhadores?|funcionarios?|colaboradores?|vigias?|por dia)/);
-  if (min) return { tipo: 'acoes', acoes: [{ acao: 'minimo', quantidade: Number(min[1]), pessoas: pessoas.map((p) => p.t) }] };
+  if (min) return { tipo: 'acoes', acoes: [{ acao: 'minimo', incluirFixas: /\b(fixas?|inclusive|incluindo|tudo)\b/.test(tx), quantidade: Number(min[1]), pessoas: pessoas.map((p) => p.t) }] };
   if (/\brodizio\b.*\bdomingo|\bdomingo.*\brodizio\b/.test(tx)) return { tipo: 'duvida', texto: 'A montagem automática já faz o rodízio de domingos (mulheres a cada 2 semanas; demais a cada 3) e garante um fim de semana completo de folga no mês. Quer que eu monte a escala de novo? Escreva "montar de novo".' };
 
+  const grupo = !pessoas.length ? encontrarGrupo(texto, trabalhadores, opcoes.setores) : null;
+  if (grupo) for (const t of grupo.membros) pessoas.push({ t, pos: 0 });
   if (!pessoas.length) {
     if (/\b(folg|trabalh|ferias|atestado|afast|troc|horario|entra)/.test(tx)) {
       return { tipo: 'duvida', semPessoa: true, texto: `Não encontrei o nome do trabalhador. Nesta escala estão: ${trabalhadores.slice(0, 12).map(primeiro).join(', ')}${trabalhadores.length > 12 ? '…' : ''}.` };
@@ -716,7 +848,7 @@ export const ESQUEMA_ACOES = {
       items: {
         type: 'object',
         properties: {
-          acao: { type: 'string', enum: ['folga', 'folga_semana', 'trabalho', 'substituir', 'trocar', 'permutar', 'horario', 'ferias', 'afastamento', 'compensacao', 'liberar', 'semana_folga', 'minimo', 'corrigir', 'remontar', 'nota'] },
+          acao: { type: 'string', enum: ['folga', 'folga_semana', 'trabalho', 'substituir', 'trocar', 'permutar', 'horario', 'ferias', 'afastamento', 'compensacao', 'liberar', 'semana_folga', 'minimo', 'otimizar', 'corrigir', 'remontar', 'nota'] },
           pessoas: { type: 'array', items: { type: 'string' } },
           dias: { type: 'array', items: { type: 'integer' } },
           de: { type: 'integer' },
@@ -745,7 +877,7 @@ export function mensagensIA(pedido, escala, trabalhadores, historico = []) {
   });
   const sistema = `Você é o assistente de escalas do EscalaFlow (Brasil, CLT). Converta o pedido do gestor em ações JSON. Não invente nomes nem dias.
 Ações possíveis (campo "acao"):
-folga (pessoas, dias) · folga_semana (pessoas, dias=[um dia da semana desejada]: o sistema escolhe o melhor dia) · trabalho (pessoas, dias) · substituir (pessoas=[quem sai, quem cobre], dias) · trocar (pessoas=[1], de, para: move o que havia no dia "de" para o dia "para") · permutar (pessoas=[2], dias: trocam entre si) · horario (pessoas, dias, entrada "HH:MM", saida "HH:MM") · ferias (pessoas, dias) · afastamento (pessoas, dias: atestado/licença) · compensacao (pessoas, dias) · liberar (pessoas, dias: tira férias/afastamento) · semana_folga (pessoas, diaSemana: "sabado"...: não trabalha nesse dia da semana) · minimo (quantidade: pessoas por dia) · corrigir (corrige alertas) · remontar (monta tudo de novo) · nota (texto, dias opcionais, pessoas opcional).
+folga (pessoas, dias) · folga_semana (pessoas, dias=[um dia da semana desejada]: o sistema escolhe o melhor dia) · trabalho (pessoas, dias) · substituir (pessoas=[quem sai, quem cobre], dias) · trocar (pessoas=[1], de, para: move o que havia no dia "de" para o dia "para") · permutar (pessoas=[2], dias: trocam entre si) · horario (pessoas, dias, entrada "HH:MM", saida "HH:MM") · ferias (pessoas, dias) · afastamento (pessoas, dias: atestado/licença) · compensacao (pessoas, dias) · liberar (pessoas, dias: tira férias/afastamento) · semana_folga (pessoas, diaSemana: "sabado"...: não trabalha nesse dia da semana) · minimo (quantidade: pessoas por dia) · otimizar (equilibra folgas e cobertura) · corrigir (corrige alertas) · remontar (monta tudo de novo) · nota (texto, dias opcionais, pessoas opcional).
 "dias" são números do mês (1 a ${dias.length}). Intervalos viram listas (10 a 13 → [10,11,12,13]).
 Datas relativas: "depois do dia X" começa em X+1; "a semana toda depois do Natal" → [26,27,28,29,30,31]; "antes do dia X" termina em X-1. Use exatamente os dias que o gestor pediu.
 Em "resposta", escreva uma frase curta em português para o gestor. Se for só uma pergunta ou conversa, responda em "resposta" com "acoes": [].
@@ -788,7 +920,7 @@ export function acoesDaIA(texto, escala, trabalhadores) {
       if (ach[0]) pessoas.push(ach[0].t); else problemas.push(`"${nome}" não está nesta escala.`);
     }
     const isos = (a.dias || []).map(isoDe).filter(Boolean);
-    const precisaPessoa = !['minimo', 'corrigir', 'remontar', 'nota'].includes(a.acao);
+    const precisaPessoa = !['minimo', 'otimizar', 'corrigir', 'remontar', 'nota'].includes(a.acao);
     if (precisaPessoa && !pessoas.length) continue;
     const ac = { acao: a.acao, pessoas, isos, entrada: /^\d{2}:\d{2}$/.test(a.entrada || '') ? a.entrada : undefined, saida: /^\d{2}:\d{2}$/.test(a.saida || '') ? a.saida : undefined };
     if (a.acao === 'trocar') { ac.de = isoDe(a.de); ac.para = isoDe(a.para); if (!ac.de || !ac.para) continue; }

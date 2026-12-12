@@ -52,7 +52,7 @@ Gratuito, direto no navegador, no computador e no celular. Agora com **assistent
 | 📄 **Folha única A4 ou A3** | Ajuste automático de colunas e fontes; avisa quando é melhor usar A3 |
 | 📤 **PDF, XLSX e ODS** | Prévia fiel à impressão e planilhas com a mesma estrutura |
 | 🎨 **Cores e anotações** | Esquemas de cores (inclusive para daltonismo) e anotações livres nos dias |
-| 🤖 **Assistente da escala** | Converse em português: folgas, trocas, férias, perguntas e anotações; você aprova |
+| 🤖 **Assistente da escala** | Converse em português: altera, revisa (nota), otimiza, calcula horas e cobertura; você aprova |
 | 📱 **Computador e celular** | Tela fixa e responsiva, instalável e com funcionamento offline |
 | 👤 **Perfil do Gestor** | Gestor pessoa ou empresa: nome, CPF/CNPJ, e-mail, telefone, endereço e logo |
 | 📥 **Importar planilha** | Trabalhadores importados de .xlsx ou .csv (modelo pronto ou a planilha da empresa) |
@@ -72,6 +72,8 @@ Uma caixa de conversa ao lado da grade. Escreva do seu jeito:
 - *"Folga para a Ana no dia 24."* (compensa na mesma semana, sem criar alerta)
 - *"Maria de férias do dia 15 ao 30."* · *"Carlos de atestado a partir do dia 26."*
 - *"Quem trabalha no domingo?"* · *"Anotar no dia 24: inventário."*
+- *"Revisar a escala"* (nota de 0 a 10) · *"Otimizar a escala"* · *"Corrigir os alertas"* · *"Desfazer"*
+- *"Calcular horas"* · *"Horas extras"* · *"Cobertura por dia"* (tabelas na conversa)
 
 Funciona **na hora, sem instalar nada**. Você vê cada alteração e o efeito nos alertas antes de aplicar. Para pedidos mais livres, a **IA avançada** opcional roda no próprio computador (WebLLM + WebGPU), sem mensalidade e sem enviar os dados da equipe.
 

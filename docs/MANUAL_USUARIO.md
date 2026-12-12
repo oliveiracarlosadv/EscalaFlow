@@ -244,7 +244,12 @@ No editor, clique em **Assistente**. Abre uma caixa de conversa ao lado da grade
    - *"Pelo menos 3 pessoas por dia"* · *"Corrigir os alertas"* · *"Montar de novo"*
 2. Pergunte: *"Quem folga no dia 25?"*, *"Quantas horas a Ana faz?"*, *"Quais os alertas?"*.
 3. Informe coisas sobre a escala: *"Anotar no dia 24: inventário"* vai para as **observações** do documento.
-4. Confira as alterações e os alertas antes e depois e clique em **Aplicar** ou **Descartar**. O que for aplicado entra na grade como alteração não salva: clique em **Salvar escala**.
+4. Revise, otimize e calcule:
+   - *"Revisar a escala"*: nota de 0 a 10 e o que precisa de atenção (regras, cobertura por setor, horas, domingos), com botões para resolver.
+   - *"Otimizar a escala"*: troca folgas dentro da mesma semana para zerar alertas e equilibrar os dias (folgas fixas do cadastro só mudam com *"otimizar incluindo folgas fixas"*). *"Corrigir os alertas"* também garante um fim de semana de folga no mês.
+   - *"Calcular horas"*, *"Horas extras"*, *"Cobertura por dia"*, *"Domingos trabalhados"*: tabelas na conversa.
+   - Grupos: *"Padaria folga no dia 25"*, *"todos de folga no dia 31"*, *"as mulheres folgam dia 27"*. Vários pedidos de uma vez, separados por ponto e vírgula. *"Desfazer"* volta a última alteração do assistente.
+5. Confira as alterações e os alertas antes e depois e clique em **Aplicar** ou **Descartar**. O que for aplicado entra na grade como alteração não salva: clique em **Salvar escala**.
 
 ![Assistente da escala](images/tela-assistente.jpg)
 

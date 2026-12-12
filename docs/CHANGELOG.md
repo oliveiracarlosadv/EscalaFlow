@@ -4,6 +4,21 @@
 
 Alterações relevantes do EscalaFlow. Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.10.0] - 2026-12-12
+
+### Adicionado
+
+- Assistente: **revisão** com nota de 0 a 10 (regras trabalhistas, cobertura por setor, diferença de horas, divisão de domingos) e botões de ação.
+- **Otimizador** de folgas (`src/lib/analise.js`): trocas dentro da mesma semana que reduzem alertas, equilibram a cobertura diária por setor e dividem os domingos, sem mudar as horas de cada pessoa. Folgas fixas só com "incluindo folgas fixas".
+- **Cálculos em tabela** na conversa: horas por semana e mês, horas extras, cobertura por dia, domingos e folgas.
+- Pedidos para **grupos** (setor, todos, mulheres, homens, 12x36) e **vários pedidos** de uma vez.
+- **Desfazer** a última alteração aplicada pelo assistente; atalhos que enviam direto.
+
+### Alterado
+
+- "Corrigir os alertas" também garante um fim de semana completo de folga no mês (compensando em semana vizinha quando possível).
+- Toda proposta informa a mudança no total de horas da equipe.
+
 ## [0.9.0] - 2026-12-12
 
 ### Adicionado

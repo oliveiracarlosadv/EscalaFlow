@@ -24,7 +24,10 @@ flowchart LR
 2. **Ações.** `folga`, `folga_semana` (escolhe o melhor dia da semana), `trabalho`, `substituir`, `trocar` (move o dia de uma pessoa), `permutar` (duas pessoas trocam), `horario`, `ferias`, `afastamento`, `compensacao`, `liberar`, `semana_folga`, `semana_trabalho`, `minimo`, `corrigir`, `remontar` e `nota`.
 3. **Compensação.** Ao dar folga, o EscalaFlow converte outra folga da mesma semana em trabalho (e vice-versa), escolhendo o dia que não cria alerta. Se toda opção criar alerta, a folga fica a mais e o assistente avisa.
 4. **Perguntas.** Quem trabalha, folga ou está de férias em um dia; horas por pessoa (semana e mês); folgas de alguém; alertas; dias com menos gente.
-5. **Anotações.** "Anotar no dia 24: inventário" grava nas observações do documento (sem dia: dia 1, para todos).
+5. **Revisão e cálculos** (`src/lib/analise.js`). `revisarEscala` dá nota de 0 a 10 com seções (regras, cobertura por setor, horas, domingos) e comandos sugeridos; `calcular` gera tabelas de horas, horas extras, cobertura, domingos e folgas.
+6. **Otimização.** `otimizarEscala` faz busca local: troca uma folga por um dia de trabalho na mesma semana (horas iguais) e aceita só trocas que reduzem o custo (alertas pesam 1000 a 3000; depois desequilíbrio entre dias, falta do mínimo e domingos). Mexe só em quem tem folga automática, salvo "incluindo folgas fixas". "Corrigir" ainda refaz linhas com alerta e garante o fim de semana de folga do mês.
+7. **Grupos e vários pedidos.** Setores, "todos", "mulheres", "homens", "12x36"; pedidos separados por ponto e vírgula, quebra de linha ou "e depois" viram uma proposta só. "Desfazer" aplica o inverso da última proposta aplicada.
+8. **Anotações.** "Anotar no dia 24: inventário" grava nas observações do documento (sem dia: dia 1, para todos).
 
 A conversa é salva na própria escala (últimas 40 mensagens), entra no backup e pode ser apagada pelo ícone de lixeira.
 
