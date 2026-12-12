@@ -253,7 +253,17 @@ No editor, clique em **Assistente**. Abre uma caixa de conversa ao lado da grade
 
 ![Assistente da escala](images/tela-assistente.jpg)
 
-**IA avançada (opcional):** para pedidos mais livres, clique em **Ativar IA avançada** no assistente. O download (1 a 1,9 GB) é feito uma vez; a IA roda no computador e **não envia os dados**. Requer Chrome ou Edge atualizados. Ela pode errar nos dias: confira antes de aplicar. Detalhes em [ASSISTENTE_IA.md](ASSISTENTE_IA.md).
+**Escolha da IA (menu Configurações):**
+
+| Opção | Custo | Os dados saem do aparelho? |
+|---|---|---|
+| Sem IA (modo rápido) | Grátis | Não |
+| Qwen no computador / Llama (Meta) no computador | Grátis (download único de 0,9 a 1,9 GB) | Não |
+| Claude (Anthropic), GPT (OpenAI) ou Gemini (Google) | Pago por uso na sua conta (o Gemini tem cota gratuita) | Sim, a escala aberta vai ao provedor escolhido |
+
+Para Claude, GPT ou Gemini: crie uma chave de API no site do provedor (o link aparece na tela), cole em **Configurações** e clique em **Conectar**; depois escolha o modelo. A chave fica só neste navegador e não entra no backup. Com essas IAs, escreva do seu jeito; se a proposta criar alertas, o EscalaFlow pede à IA para corrigir antes de mostrar. A IA no computador (Qwen ou Llama) é ativada no próprio assistente e requer Chrome ou Edge atualizados. Detalhes em [ASSISTENTE_IA.md](ASSISTENTE_IA.md).
+
+**Navegador padrão:** um site não pode trocar o navegador padrão do aparelho. Em **Configurações** aparecem o navegador em uso e o caminho para trocar o padrão no seu sistema.
 
 > [!IMPORTANT]
 > **FUTURA IMPLEMENTAÇÃO:** distribuição automática das folgas com garantia de cobertura mínima por dia, sem depender de pedido à IA. Hoje a montagem usa as folgas do cadastro e a IA faz ajustes sob demanda.

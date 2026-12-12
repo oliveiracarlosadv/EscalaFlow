@@ -38,11 +38,12 @@ O sistema não pede CPF, endereço, dados de saúde ou documentos. Mesmo assim, 
 |---|---|---|
 | Arquivos do aplicativo | Ao abrir o app, a partir do endereço onde ele está publicado | Nenhum dado do usuário |
 | Foto do criador (`github.com`) | Ao abrir a tela **Sobre** | Nenhum dado do usuário; o GitHub recebe o endereço IP e o navegador, como em qualquer acesso |
-| Modelo da IA avançada (`huggingface.co` e `raw.githubusercontent.com`) | Somente ao ativar a **IA avançada** no assistente pela primeira vez | Nenhum dado do usuário; apenas o download dos arquivos do modelo |
+| Modelo da IA no computador, Qwen ou Llama (`huggingface.co` e `raw.githubusercontent.com`) | Somente ao ativar a IA no computador pela primeira vez | Nenhum dado do usuário; apenas o download dos arquivos do modelo |
+| IA pela internet: Claude (`api.anthropic.com`), GPT (`api.openai.com`) ou Gemini (`generativelanguage.googleapis.com`) | Somente se o usuário escolher essa opção em **Configurações** e informar a própria chave de API, a cada mensagem ao assistente | A grade da escala aberta (nomes, setores, horários, folgas, alertas e horas) e o pedido; a chave vai só ao provedor escolhido |
 
 O assistente da escala funciona sem internet e sem IA externa. Se o Ollama do computador estiver liberado, a comunicação vai apenas para `localhost:11434`, no próprio computador. A conversa fica gravada na própria escala (no aparelho e nos backups).
 
-O assistente de IA roda no próprio aparelho: os nomes, horários e pedidos **não** são enviados a nenhum servidor. Ver [ASSISTENTE_IA.md](ASSISTENTE_IA.md).
+Nas opções padrão (sem IA, Qwen ou Llama no computador), os nomes, horários e pedidos **não** são enviados a nenhum servidor. Com Claude, GPT ou Gemini, a escala aberta vai ao provedor escolhido pelo próprio usuário, que é avisado na tela de Configurações e no assistente. A chave de API fica em `localStorage` (`escalaflow:config`), separada dos dados, e **não** entra no backup. Ver [ASSISTENTE_IA.md](ASSISTENTE_IA.md).
 
 ## Papéis na LGPD
 

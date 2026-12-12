@@ -12,6 +12,7 @@ import EditorEscala from './pages/EditorEscala.jsx';
 import Backup from './pages/Backup.jsx';
 import Manual from './pages/Manual.jsx';
 import Sobre from './pages/Sobre.jsx';
+import Configuracoes from './pages/Configuracoes.jsx';
 import Mais from './pages/Mais.jsx';
 import Perfil, { iniciais } from './pages/Perfil.jsx';
 import Novidades from './components/Novidades.jsx';
@@ -32,6 +33,7 @@ const NAV_SECUNDARIA = [
   { rota: 'perfil', rotulo: 'Perfil do Gestor', icone: 'perfil' },
   { rota: 'diretorio', rotulo: 'Diretório', icone: 'pasta' },
   { rota: 'backup', rotulo: 'Backup', icone: 'backup' },
+  { rota: 'configuracoes', rotulo: 'Configurações', icone: 'config' },
   { rota: 'manual', rotulo: 'Manual', icone: 'manual' },
   { rota: 'sobre', rotulo: 'Sobre', icone: 'sobre' },
 ];
@@ -77,13 +79,14 @@ export default function App() {
     case 'backup': pagina = <Backup {...ctx} />; break;
     case 'manual': pagina = <Manual {...ctx} />; break;
     case 'sobre': pagina = <Sobre {...ctx} />; break;
+    case 'configuracoes': pagina = <Configuracoes {...ctx} />; break;
     case 'perfil': pagina = <Perfil {...ctx} />; break;
     case 'diretorio': pagina = <Diretorio {...ctx} />; break;
     case 'mais': pagina = <Mais {...ctx} itens={NAV_SECUNDARIA} />; break;
     default: pagina = <Inicio {...ctx} />;
   }
 
-  const ativa = (r) => rota.pagina === r || (r === 'empresa' && rota.pagina === 'equipe') || (r === 'mais' && ['backup', 'manual', 'sobre', 'mais', 'perfil', 'diretorio'].includes(rota.pagina));
+  const ativa = (r) => rota.pagina === r || (r === 'empresa' && rota.pagina === 'equipe') || (r === 'mais' && ['backup', 'manual', 'sobre', 'mais', 'perfil', 'diretorio', 'configuracoes'].includes(rota.pagina));
 
   return (
     <div className="app">

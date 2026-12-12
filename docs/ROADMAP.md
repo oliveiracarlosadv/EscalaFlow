@@ -21,6 +21,7 @@ Planejamento do EscalaFlow. Itens marcados como **FUTURA IMPLEMENTAÇÃO** ainda
 - [x] Assistente de IA gratuito (Llama 3.2 no navegador)
 - [x] Assistente da escala por conversa, sem instalação (0.9.0)
 - [x] Assistente que revisa (nota), otimiza folgas, calcula horas e cobertura e desfaz (0.10.0)
+- [x] Configurações: escolha da IA (Llama, Qwen, Claude, GPT, Gemini) (0.11.0)
 - [x] Página inicial e publicação no GitHub Pages
 
 ## Próximas etapas: FUTURA IMPLEMENTAÇÃO

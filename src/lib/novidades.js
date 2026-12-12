@@ -2,6 +2,16 @@
 // Ao lançar uma versão: atualize "version" no package.json e acrescente a entrada aqui (no topo).
 export const NOVIDADES = [
   {
+    versao: '0.11.0',
+    data: '2026-12-12',
+    itens: [
+      'Nova tela Configurações: escolha a IA do assistente. Sem IA, Qwen ou Llama (Meta) no computador (grátis e sem enviar dados), ou Claude, GPT (o mesmo do ChatGPT e do Copilot) e Gemini, com a sua chave de API.',
+      'Com Claude, GPT ou Gemini, o assistente entende qualquer pedido escrito do seu jeito, enxerga a escala inteira, as horas e os alertas, e planeja as mudanças. Se a proposta criar alertas, o EscalaFlow pede à IA para corrigir antes de mostrar.',
+      'A chave fica só neste navegador e não entra no backup. A tela avisa que, com essas IAs, a escala aberta é enviada ao provedor escolhido.',
+      'Configurações também mostra o navegador em uso e como trocar o navegador padrão do aparelho.',
+    ],
+  },
+  {
     versao: '0.10.0',
     data: '2026-12-12',
     itens: [

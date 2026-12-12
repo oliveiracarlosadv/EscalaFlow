@@ -457,6 +457,16 @@ export function executarAcoes(acoes, escala, trabalhadores, opcoes = {}) {
         for (const t of ps) for (const iso of a.isos) (ctx.celulas[t.id] ||= {})[iso] = { tipo: TIPO_ACAO[a.acao] };
         feitos.push(`${{ ferias: 'Férias', afastamento: 'Afastamento', compensacao: 'Compensação', feriado: 'Feriado' }[a.acao]} para ${nomes(ps)} no${a.isos.length > 1 ? 's' : ''} ${listaDias(a.isos)}.`);
         break;
+      case 'definir': {
+        // valor exato do dia, sem compensação (usado pelas IAs pela internet, que planejam sozinhas)
+        const rot = { TRABALHO: 'trabalho', FOLGA: 'folga', FERIAS: 'férias', AFAST: 'afastamento', COMP: 'compensação', FERIADO: 'feriado' }[a.tipo];
+        if (!rot) break;
+        for (const t of ps) for (const iso of a.isos) {
+          (ctx.celulas[t.id] ||= {})[iso] = a.tipo === 'TRABALHO' ? trabalho(t, a.entrada, a.saida) : { tipo: a.tipo };
+        }
+        feitos.push(`${nomes(ps)}: ${rot}${a.tipo === 'TRABALHO' && a.entrada ? ` (${a.entrada} às ${a.saida || '—'})` : ''} no${a.isos.length > 1 ? 's' : ''} ${listaDias(a.isos)}.`);
+        break;
+      }
       case 'liberar':
         // tira férias/afastamento e volta ao padrão do regime
         for (const t of ps) for (const iso of a.isos) (ctx.celulas[t.id] ||= {})[iso] = trabalho(t);
@@ -848,12 +858,13 @@ export const ESQUEMA_ACOES = {
       items: {
         type: 'object',
         properties: {
-          acao: { type: 'string', enum: ['folga', 'folga_semana', 'trabalho', 'substituir', 'trocar', 'permutar', 'horario', 'ferias', 'afastamento', 'compensacao', 'liberar', 'semana_folga', 'minimo', 'otimizar', 'corrigir', 'remontar', 'nota'] },
+          acao: { type: 'string', enum: ['definir', 'folga', 'folga_semana', 'trabalho', 'substituir', 'trocar', 'permutar', 'horario', 'ferias', 'afastamento', 'compensacao', 'liberar', 'semana_folga', 'minimo', 'otimizar', 'corrigir', 'remontar', 'nota'] },
           pessoas: { type: 'array', items: { type: 'string' } },
           dias: { type: 'array', items: { type: 'integer' } },
           de: { type: 'integer' },
           para: { type: 'integer' },
           diaSemana: { type: 'string' },
+          tipo: { type: 'string', enum: ['TRABALHO', 'FOLGA', 'FERIAS', 'AFAST', 'COMP', 'FERIADO'] },
           entrada: { type: 'string' },
           saida: { type: 'string' },
           quantidade: { type: 'integer' },
@@ -929,7 +940,10 @@ export function acoesDaIA(texto, escala, trabalhadores) {
       if (s < 0) continue;
       ac.semanas = [s];
     } else if (a.acao === 'minimo') { ac.quantidade = Math.max(1, Math.min(50, Number(a.quantidade) || 0)); if (!a.quantidade) continue; }
-    else if (a.acao === 'nota') { ac.texto = String(a.texto || '').slice(0, 300); if (!ac.texto) continue; }
+    else if (a.acao === 'definir') {
+      ac.tipo = String(a.tipo || '').toUpperCase();
+      if (!['TRABALHO', 'FOLGA', 'FERIAS', 'AFAST', 'COMP', 'FERIADO'].includes(ac.tipo) || !isos.length) continue;
+    } else if (a.acao === 'nota') { ac.texto = String(a.texto || '').slice(0, 300); if (!ac.texto) continue; }
     else if (['substituir', 'permutar'].includes(a.acao) && pessoas.length < 2) continue;
     else if (precisaPessoa && !['corrigir', 'remontar'].includes(a.acao) && !isos.length) continue;
     acoes.push(ac);
@@ -946,3 +960,76 @@ export function descreverCelula(cel, tipos) {
 
 export const dataCurta = (iso) => formatBr(iso).slice(0, 5);
 export { ROTULO_ISO };
+
+/* ---------------- IAs pela internet (Claude, GPT, Gemini) ---------------- */
+
+const codigoCelula = (c) => {
+  if (!c) return '-';
+  if (c.tipo === 'TRABALHO') return `T${c.entrada || ''}-${c.saida || ''}`;
+  return { FOLGA: 'F', FERIAS: 'FER', AFAST: 'AF', COMP: 'COMP', FERIADO: 'FERIADO' }[c.tipo] || c.tipo;
+};
+
+/**
+ * Instruções e contexto completos para uma IA grande: a grade inteira, os alertas, as
+ * horas e a revisão calculadas pelo EscalaFlow. Devolve { sistema, mensagens }.
+ */
+export function mensagensNuvem(pedido, escala, trabalhadores, historico = [], opcoes = {}) {
+  LISTA_ATUAL = trabalhadores;
+  const dias = diasDoMes(escala.ano, escala.mes);
+  const fer = feriadosNacionais(escala.ano);
+  const setorNome = (id) => (opcoes.setores || []).find((x) => x.id === id)?.nome;
+  const alertas = validarEscala(escala, trabalhadores);
+  const rel = calcularRelatorio(escala, trabalhadores);
+  let revisao = '';
+  try { revisao = textoRevisao(revisarEscala(escala, trabalhadores, opcoes)); } catch { /* sem revisão */ }
+  const abertos = opcoes.funcionamento?.length ? opcoes.funcionamento.map((s) => DIAS_SEMANA_LONGO[s].toLowerCase()).join(', ') : 'todos os dias';
+
+  const cab = dias.map((d) => `${d.dia}${DIAS_SEMANA[d.semana].slice(0, 3).toLowerCase()}${fer[d.iso] ? '*' : ''}`).join(' ');
+  const linhas = trabalhadores.map((t) => {
+    const r = rel.linhas.find((l) => l.trabalhador.id === t.id);
+    const info = [setorNome(t.setorId), REGIMES[t.regime]?.nome || t.regime, `${t.entrada}-${t.saida}`, t.sexo === 'F' ? 'mulher' : t.sexo === 'M' ? 'homem' : '', t.regime === '12x36' ? 'ciclo 12x36' : folgaAutomatica(t) ? 'folga automática' : `folga fixa: ${(t.folgas || []).map((x) => DIAS_SEMANA[x]).join('/')}`, r ? `${fmtHoras(r.previstoMes)} no mês (semanas: ${r.previstoSemana.map(fmtHoras).join(' · ')})` : ''].filter(Boolean).join('; ');
+    const cel = dias.map((d) => codigoCelula(escala.celulas?.[t.id]?.[d.iso])).join(' ');
+    return `- ${t.nome} [${info}]\n  ${cel}`;
+  });
+
+  const sistema = `Você é o assistente de escalas de trabalho do EscalaFlow, no Brasil (CLT). Fala português do Brasil, de forma direta e prática, com o gestor de uma empresa.
+Você pode: alterar a escala, revisar, calcular (horas, horas extras, cobertura, domingos, custos), explicar regras trabalhistas e sugerir melhorias. Use os dados abaixo; não invente nomes nem dias.
+
+Regras que o EscalaFlow confere: jornada diária; 11h de interjornada; descanso semanal (no máximo 6 dias seguidos de trabalho); 44h semanais; mulheres não trabalham dois domingos seguidos (art. 386 da CLT); um fim de semana completo de folga por mês; amamentação; cobertura 24h no 12x36.
+
+Para ALTERAR a escala, devolva ações. Quem aplica é o EscalaFlow, e o gestor confere antes. Ações (campo "acao"):
+- definir: pessoas, dias, tipo (TRABALHO, FOLGA, FERIAS, AFAST, COMP, FERIADO), entrada e saida "HH:MM" opcionais. Valor exato, sem compensação automática. Prefira esta para mudanças planejadas por você; para manter as horas, inclua você mesmo a compensação.
+- folga / trabalho (pessoas, dias): compensa sozinho na mesma semana para manter as horas.
+- substituir (pessoas=[quem sai, quem cobre], dias) · trocar (pessoas=[1], de, para) · permutar (pessoas=[2], dias)
+- horario (pessoas, dias, entrada, saida) · ferias / afastamento / compensacao / liberar (pessoas, dias)
+- semana_folga (pessoas, diaSemana) · minimo (quantidade) · otimizar (quantidade opcional) · corrigir · remontar · nota (texto, dias e pessoas opcionais)
+"dias" são números do mês (1 a ${dias.length}). Use os nomes como estão na lista.
+
+Responda SEMPRE e SOMENTE com um JSON: {"resposta": "texto para o gestor", "acoes": [...]}.
+Em "resposta": explique o que fez ou responda a pergunta, com números quando houver (pode usar listas com "•" e quebras de linha). Se for só pergunta ou conversa, "acoes": [].
+Se faltar informação essencial, pergunte em "resposta" e não invente.`;
+
+  const contextoTxt = [
+    `Escala: ${MESES[escala.mes - 1]} de ${escala.ano}. Hoje: ${formatBr(hojeIso())}. A empresa abre: ${abertos}.`,
+    `Feriados: ${dias.filter((d) => fer[d.iso]).map((d) => `${d.dia} (${fer[d.iso]})`).join(', ') || 'nenhum'} (marcados com * na grade).`,
+    'Legenda: T08:00-17:00 = trabalho nesse horário; F = folga; FER = férias; AF = afastamento; COMP = compensação; FERIADO; - = vazio.',
+    `Dias: ${cab}`,
+    'Trabalhadores e grade (um código por dia, na ordem dos dias):',
+    ...linhas,
+    `Total da equipe no mês: ${fmtHoras(rel.totais.previstoMes)}.`,
+    `Alertas atuais (${alertas.length}): ${alertas.length ? alertas.map((a) => `${a.nome}: ${a.regra}: ${a.mensagem}`).join(' | ') : 'nenhum'}.`,
+    revisao ? `Revisão automática do EscalaFlow:\n${revisao}` : '',
+  ].filter(Boolean).join('\n');
+
+  // histórico recente (texto), com o contexto atual junto do pedido novo
+  const hist = historico.filter((m) => m.texto && (m.de === 'usuario' || m.de === 'ia')).slice(-10)
+    .map((m) => ({ role: m.de === 'usuario' ? 'user' : 'assistant', content: m.texto }));
+  const mensagens = [];
+  for (const m of [...hist, { role: 'user', content: `${contextoTxt}\n\nPedido do gestor: ${pedido.trim()}` }]) {
+    const ult = mensagens[mensagens.length - 1];
+    if (ult && ult.role === m.role) ult.content += `\n\n${m.content}`;
+    else mensagens.push({ ...m });
+  }
+  while (mensagens[0]?.role === 'assistant') mensagens.shift();
+  return { sistema, mensagens };
+}

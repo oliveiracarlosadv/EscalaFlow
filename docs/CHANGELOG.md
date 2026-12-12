@@ -4,6 +4,20 @@
 
 Alterações relevantes do EscalaFlow. Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.11.0] - 2026-12-12
+
+### Adicionado
+
+- Tela **Configurações** (`#/configuracoes`): escolha da IA do assistente (sem IA, Qwen ou Llama no computador, Claude, GPT, Gemini), chave de API com **Conectar** (confere a chave e lista os modelos) e escolha do modelo; orientação sobre navegador padrão.
+- `src/ia/nuvem.js`: Claude pelo SDK oficial (`@anthropic-ai/sdk`, padrão Claude Opus 5.5), GPT e Gemini pelas APIs REST, direto do navegador.
+- Llama 3.2 3B/1B no navegador (WebLLM) e preferência por modelos Llama no Ollama.
+- Ação `definir` (valor exato do dia) e contexto completo para IAs grandes (grade, horas, alertas, revisão, histórico).
+- Conferência automática: proposta da IA que cria alertas volta uma vez à IA para correção.
+
+### Segurança
+
+- Configurações e chaves em `escalaflow:config`, fora do backup; avisos de envio de dados ao provedor.
+
 ## [0.10.0] - 2026-12-12
 
 ### Adicionado

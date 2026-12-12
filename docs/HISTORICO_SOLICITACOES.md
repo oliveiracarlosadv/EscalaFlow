@@ -359,6 +359,12 @@ Registro, em ordem, de tudo o que foi pedido para o EscalaFlow e do que foi exec
 
 **Executado:** o assistente passou a revisar a escala com nota e seções (regras, cobertura, horas, domingos), otimizar as folgas por busca local (trocas na mesma semana, alertas pesam mais que equilíbrio), corrigir alertas incluindo o fim de semana de folga, calcular horas, horas extras, cobertura e domingos em tabelas, aceitar pedidos para setores e grupos, vários pedidos de uma vez e desfazer. Na escala de demonstração: "otimizar incluindo folgas fixas" levou os alertas de 9 para 0.
 
+## 45. Configurações: escolher a IA, inclusive Claude, GPT, Gemini e Llama
+
+**Pedidos:** "esse assistente de IA não serve para nada. Ele não modifica e não ajuda em nada. Crie a aba configurações, para o usuário escolher navegador padrão e usar a IA local ou não, ou integrar com uma IA melhor, tipo o Claude"; "pode integrar com Gemini, GPT, Claude, Copilot"; "incluir IA local, Llama, nas opções".
+
+**Executado:** nova tela Configurações com seis opções de IA. Com Claude, GPT ou Gemini, a IA recebe a escala inteira e planeja as mudanças, e o EscalaFlow confere os alertas e pede correção. O Copilot não tem API aberta; a opção GPT usa os mesmos modelos. O navegador padrão não pode ser trocado por um site: a tela mostra o navegador em uso e o caminho no sistema. Testado com respostas simuladas do GPT (sem chave real); falta testar com uma chave real.
+
 ---
 
 ## Pendências e observações

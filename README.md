@@ -52,7 +52,7 @@ Gratuito, direto no navegador, no computador e no celular. Agora com **assistent
 | 📄 **Folha única A4 ou A3** | Ajuste automático de colunas e fontes; avisa quando é melhor usar A3 |
 | 📤 **PDF, XLSX e ODS** | Prévia fiel à impressão e planilhas com a mesma estrutura |
 | 🎨 **Cores e anotações** | Esquemas de cores (inclusive para daltonismo) e anotações livres nos dias |
-| 🤖 **Assistente da escala** | Converse em português: altera, revisa (nota), otimiza, calcula horas e cobertura; você aprova |
+| 🤖 **Assistente da escala** | Converse em português: altera, revisa (nota), otimiza, calcula; IA à escolha: Llama/Qwen no computador, Claude, GPT ou Gemini |
 | 📱 **Computador e celular** | Tela fixa e responsiva, instalável e com funcionamento offline |
 | 👤 **Perfil do Gestor** | Gestor pessoa ou empresa: nome, CPF/CNPJ, e-mail, telefone, endereço e logo |
 | 📥 **Importar planilha** | Trabalhadores importados de .xlsx ou .csv (modelo pronto ou a planilha da empresa) |

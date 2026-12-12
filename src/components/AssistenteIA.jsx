@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icone } from './ui.jsx';
 import { DIAS_SEMANA, MESES } from '../lib/dates.js';
-import { AJUDA, ESQUEMA_ACOES, SUGESTOES, acoesDaIA, dataCurta, descreverCelula, dividirPedidos, executarAcoes, interpretar, mensagensIA } from '../lib/conversa.js';
+import { AJUDA, ESQUEMA_ACOES, SUGESTOES, acoesDaIA, dataCurta, descreverCelula, dividirPedidos, executarAcoes, interpretar, mensagensIA, mensagensNuvem } from '../lib/conversa.js';
+import { ehNuvem, useConfig } from '../lib/config.js';
+import { validarEscala } from '../lib/validacao.js';
 
 // O motor da IA avançada (WebLLM) só é baixado quando for usado.
 const motorIA = () => import('../ia/motor.js');
+const motorNuvem = () => import('../ia/nuvem.js');
 const CHAVE_MODELO = 'escalaflow:ia-modelo';
 const uidMsg = () => Math.random().toString(36).slice(2, 10);
 
@@ -36,6 +39,10 @@ export default function AssistenteIA({ escala, trabalhadores, tipos, funcionamen
   const fim = useRef(null);
   const entrada = useRef(null);
   const montado = useRef(true);
+  const cfg = useConfig();
+  const nuvem = ehNuvem(cfg.ia);
+  const familia = cfg.ia === 'llama' ? 'llama' : 'qwen';
+  const cancelar = useRef(null);
 
   useEffect(() => {
     montado.current = true;
@@ -61,26 +68,33 @@ export default function AssistenteIA({ escala, trabalhadores, tipos, funcionamen
   useEffect(() => {
     let vivo = true;
     let parar = null;
+    if (cfg.ia === 'regras') { setIa({ estado: 'regras' }); return undefined; }
+    if (nuvem) {
+      motorNuvem().then((n) => vivo && setIa({ estado: 'nuvem', nome: `${n.PROVEDORES[cfg.ia].curto}${cfg.modelos[cfg.ia] ? ` (${cfg.modelos[cfg.ia]})` : ''}`, semChave: !cfg.chaves[cfg.ia] }));
+      return () => { vivo = false; };
+    }
     (async () => {
       try {
         const m = await motorIA();
         parar = m.ouvirProgresso((p) => vivo && setIa((s) => (s.estado === 'baixando' ? { ...s, pct: Math.round((p.progress || 0) * 100), texto: textoProgresso(p.text) } : s)));
+        const daFamilia = (id) => (familia === 'llama') === /llama/i.test(id);
         const carregado = m.modeloCarregado();
-        if (carregado) {
+        if (carregado && daFamilia(carregado)) {
           setIa({ estado: 'baixando', pct: 100, texto: 'Carregando…' });
           await m.carregar(carregado);
           if (vivo) setIa({ estado: 'pronta', nome: nomeModelo(m, carregado) });
           return;
         }
-        const det = await m.detectarOllama();
-        if (det.estado === 'ok') {
-          const id = `ollama:${det.modelos[0]}`;
+        const det = await m.detectarOllama(familia);
+        const doOllama = det.modelos.filter(daFamilia)[0] || (familia === 'qwen' ? det.modelos[0] : null);
+        if (det.estado === 'ok' && doOllama) {
+          const id = `ollama:${doOllama}`;
           await m.carregar(id);
           if (vivo) setIa({ estado: 'pronta', nome: nomeModelo(m, id) });
           return;
         }
         const salvo = localStorage.getItem(CHAVE_MODELO);
-        if (salvo && (await m.verificarSuporte()).ok && (await m.modeloBaixado(salvo))) {
+        if (salvo && daFamilia(salvo) && (await m.verificarSuporte()).ok && (await m.modeloBaixado(salvo))) {
           setIa({ estado: 'baixando', pct: 0, texto: 'Carregando a IA guardada no computador…' });
           await m.carregar(salvo);
           if (vivo) setIa({ estado: 'pronta', nome: nomeModelo(m, salvo) });
@@ -92,7 +106,7 @@ export default function AssistenteIA({ escala, trabalhadores, tipos, funcionamen
       }
     })();
     return () => { vivo = false; parar?.(); };
-  }, []);
+  }, [cfg.ia, cfg.modelos[cfg.ia], cfg.chaves[cfg.ia]]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const oferecerIA = async () => {
     setIa({ estado: 'verificando' });
@@ -104,7 +118,8 @@ export default function AssistenteIA({ escala, trabalhadores, tipos, funcionamen
       const est = await navigator.storage?.estimate?.();
       if (est?.quota) livre = Math.round((est.quota - est.usage) / 1e6);
     } catch { /* sem estimativa */ }
-    const modelo = livre === null || livre > m.MODELOS[0].mb * 1.15 ? m.MODELOS[0] : m.MODELOS[1];
+    const lista = m.MODELOS.filter((x) => (x.familia || 'qwen') === familia);
+    const modelo = livre === null || livre > lista[0].mb * 1.15 ? lista[0] : lista[1];
     setIa({ estado: 'oferta', modelo });
   };
 
@@ -145,6 +160,44 @@ export default function AssistenteIA({ escala, trabalhadores, tipos, funcionamen
     setTexto('');
     const historico = msgs;
     adicionar([{ id: uidMsg(), de: 'usuario', texto: pedido, t: Date.now() }]);
+
+    // IA pela internet (Claude, GPT, Gemini): ela entende tudo; só "desfazer" fica aqui.
+    if (nuvem) {
+      const r0 = interpretar(pedido, escala, trabalhadores, opcoes);
+      if (r0 && r0.tipo === 'desfazer') { desfazer(); return; }
+      setPensando(true);
+      const ctrl = new AbortController();
+      cancelar.current = ctrl;
+      try {
+        const n = await motorNuvem();
+        const conta = { provedor: cfg.ia, chave: cfg.chaves[cfg.ia], modelo: cfg.modelos[cfg.ia] };
+        const { sistema, mensagens } = mensagensNuvem(pedido, escala, trabalhadores, historico, opcoes);
+        let saida = await n.perguntarNuvem(conta, sistema, mensagens, ctrl.signal);
+        let { resposta, acoes, problemas } = acoesDaIA(saida, escala, trabalhadores);
+        // Conferência: se a proposta cria alertas, a IA recebe os alertas e tenta uma vez de novo.
+        if (acoes.length && montado.current) {
+          const teste = executarAcoes(acoes, escala, trabalhadores, opcoes);
+          if (teste.depois > teste.antes) {
+            const novos = validarEscala({ ...escala, celulas: teste.celulas }, trabalhadores)
+              .filter((x) => !validarEscala(escala, trabalhadores).some((y) => y.trabalhadorId === x.trabalhadorId && y.regra === x.regra && y.data === x.data))
+              .map((x) => `${x.nome}: ${x.regra}: ${x.mensagem}`);
+            const retorno = [...mensagens, { role: 'assistant', content: saida }, { role: 'user', content: `O EscalaFlow aplicou sua proposta num rascunho e ela criou ${teste.depois - teste.antes} alerta(s) novo(s):\n${novos.slice(0, 12).join('\n')}\nRefaça as ações para atender o pedido sem criar alertas (ou explique em "resposta" por que não é possível). Devolva o JSON completo.` }];
+            const saida2 = await n.perguntarNuvem(conta, sistema, retorno, ctrl.signal);
+            const r2 = acoesDaIA(saida2, escala, trabalhadores);
+            if (r2.acoes.length && executarAcoes(r2.acoes, escala, trabalhadores, opcoes).depois < teste.depois) ({ resposta, acoes, problemas } = r2);
+          }
+        }
+        if (!montado.current) return;
+        if (acoes.length) adicionar([responderAcoes(acoes, [resposta, ...problemas].filter(Boolean).join('\n'))]);
+        else adicionar([{ id: uidMsg(), de: 'ia', t: Date.now(), texto: [resposta || saida.trim() || 'Sem resposta. Tente de novo.', ...problemas].join('\n') }]);
+      } catch (e) {
+        if (montado.current) adicionar([{ id: uidMsg(), de: 'ia', t: Date.now(), texto: ctrl.signal.aborted ? 'Interrompido.' : String(e?.message || e) }]);
+      } finally {
+        cancelar.current = null;
+        if (montado.current) setPensando(false);
+      }
+      return;
+    }
 
     // Vários pedidos de uma vez ("folga para a Ana no dia 24; Bia de férias do 10 ao 20")
     const partes = dividirPedidos(pedido);
@@ -188,7 +241,10 @@ export default function AssistenteIA({ escala, trabalhadores, tipos, funcionamen
     adicionar([{ id: uidMsg(), de: 'ia', t: Date.now(), texto: `Não entendi esse pedido. Tente citar o nome e o dia.\n${AJUDA.split('\n').slice(1, 6).join('\n')}`, guardar: pedido }]);
   };
 
-  const interromper = async () => { (await motorIA()).interromper(); };
+  const interromper = async () => {
+    if (cancelar.current) { cancelar.current.abort(); return; }
+    (await motorIA()).interromper();
+  };
 
   const aplicar = (id) => {
     const p = propostas.current[id];
@@ -241,13 +297,13 @@ export default function AssistenteIA({ escala, trabalhadores, tipos, funcionamen
         <button className="btn-icone" onClick={aoFechar} title="Fechar" aria-label="Fechar"><Icone nome="fechar" tamanho={20} /></button>
       </header>
 
-      <EstadoIA ia={ia} oferecer={oferecerIA} baixar={baixarIA} fechar={() => setIa({ estado: 'desligada' })} />
+      <EstadoIA ia={ia} familia={familia} oferecer={oferecerIA} baixar={baixarIA} fechar={() => setIa({ estado: 'desligada' })} />
 
       <div className="chat-mensagens" role="log" aria-live="polite">
         {!msgs.length && (
           <div className="chat-msg ia">
             <p>Olá! Eu altero, calculo e reviso a escala. Comece por "Revisar a escala" ou escreva do seu jeito: folgas, trocas, férias, atestados, horários, "otimizar", "horas extras", "cobertura por dia"…</p>
-            <p className="sub">Eu mostro as alterações e você decide se aplica. Nada sai do seu computador.</p>
+            <p className="sub">Eu mostro as alterações e você decide se aplica. {nuvem ? `Ao conversar, os dados desta escala são enviados ao ${ia.nome || 'provedor de IA'} escolhido em Configurações.` : 'Nada sai do seu computador.'}</p>
           </div>
         )}
         {msgs.map((m) => (
@@ -296,8 +352,14 @@ function Tabela({ tabela }) {
   );
 }
 
-function EstadoIA({ ia, oferecer, baixar, fechar }) {
+function EstadoIA({ ia, oferecer, baixar, fechar, familia }) {
   if (ia.estado === 'verificando') return null;
+  if (ia.estado === 'regras') return <p className="chat-ia">Modo rápido, sem IA. Para uma IA (Claude, GPT, Gemini ou no computador), vá em <a href="#/configuracoes">Configurações</a>.</p>;
+  if (ia.estado === 'nuvem') {
+    return ia.semChave
+      ? <p className="chat-ia">Falta a chave de API do {ia.nome}. Informe em <a href="#/configuracoes">Configurações</a>.</p>
+      : <p className="chat-ia ok">✓ {ia.nome} ativo. Os dados desta escala são enviados ao provedor ao conversar. <a href="#/configuracoes">Configurações</a></p>;
+  }
   if (ia.estado === 'pronta') return <p className="chat-ia ok">✓ IA avançada ativa: {ia.nome}. Entende pedidos mais livres.</p>;
   if (ia.estado === 'baixando') {
     return (
@@ -321,7 +383,7 @@ function EstadoIA({ ia, oferecer, baixar, fechar }) {
   }
   if (ia.estado === 'indisponivel') return <p className="chat-ia">A IA avançada precisa do Google Chrome ou do Microsoft Edge atualizados ({ia.motivo}). O assistente continua funcionando normalmente.</p>;
   if (ia.estado === 'erro') return <p className="chat-ia">A IA avançada não pôde ser ativada ({ia.motivo}). O assistente continua funcionando. <button className="link" onClick={oferecer}>Tentar de novo</button></p>;
-  return <p className="chat-ia">Modo rápido: já funciona, sem baixar nada. <button className="link" onClick={oferecer}>Ativar IA avançada</button> para pedidos mais livres.</p>;
+  return <p className="chat-ia">Modo rápido, sem IA. <button className="link" onClick={oferecer}>{familia === 'llama' ? 'Ativar o Llama no computador' : 'Ativar IA no computador'}</button> ou use Claude, GPT ou Gemini em <a href="#/configuracoes">Configurações</a>.</p>;
 }
 
 function Proposta({ p, tipos, aplicar, descartar }) {

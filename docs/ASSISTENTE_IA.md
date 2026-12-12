@@ -31,7 +31,22 @@ flowchart LR
 
 A conversa é salva na própria escala (últimas 40 mensagens), entra no backup e pode ser apagada pelo ícone de lixeira.
 
-## IA avançada (opcional)
+## Escolha da IA (Configurações)
+
+Em **Configurações › Inteligência artificial do assistente**:
+
+| Opção | Como funciona |
+|---|---|
+| Sem IA (modo rápido) | Só as regras deste documento; nada sai do aparelho |
+| Qwen no computador | Ollama do computador (Qwen primeiro) ou Qwen 2.5 via WebLLM |
+| Llama (Meta) no computador | Ollama com um modelo Llama, ou Llama 3.2 3B/1B via WebLLM (0,9 a 1,8 GB) |
+| Claude (Anthropic) | API com a chave do usuário; padrão Claude Opus 5.5 (opções Sonnet 5.5 e Haiku 5.5) |
+| GPT (OpenAI) | API com a chave do usuário; lista os modelos da conta (os do ChatGPT e do Copilot) |
+| Gemini (Google) | API com a chave do Google AI Studio; lista os modelos da conta |
+
+Com Claude, GPT ou Gemini (`src/ia/nuvem.js`), **todo** pedido vai à IA, com a grade inteira, os alertas, as horas e a revisão automática (`mensagensNuvem` em `src/lib/conversa.js`) e as últimas 10 mensagens. A IA responde JSON `{resposta, acoes}`; para mudanças planejadas ela usa a ação `definir` (valor exato do dia, sem compensação automática). Se a proposta criar alertas, o EscalaFlow devolve os alertas novos à IA uma vez, e fica com a versão que tiver menos alertas. "Desfazer" continua local. A chamada sai direto do navegador para o provedor (Claude pelo SDK oficial `@anthropic-ai/sdk`); o EscalaFlow não tem servidor. O Microsoft Copilot não tem API aberta para sites; a opção GPT usa os mesmos modelos.
+
+## IA no computador
 
 Para pedidos mais livres, o assistente usa um modelo de linguagem **que roda no computador**:
 

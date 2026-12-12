@@ -8,6 +8,9 @@ import { CreateWebWorkerMLCEngine, hasModelInCache } from '@mlc-ai/web-llm';
 export const MODELOS = [
   { id: 'Qwen2.5-3B-Instruct-q4f16_1-MLC', nome: 'Qwen 2.5 3B', rotulo: 'Recomendado', mb: 1900, download: 'cerca de 1,9 GB', memoria: '2,5 GB de memória de vídeo' },
   { id: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC', nome: 'Qwen 2.5 1.5B', rotulo: 'Leve', mb: 1000, download: 'cerca de 1 GB', memoria: '1,6 GB de memória de vídeo' },
+  // Llama 3.2 (gratuito, Meta), escolhido na opção "Llama" de Configurações.
+  { id: 'Llama-3.2-3B-Instruct-q4f16_1-MLC', nome: 'Llama 3.2 3B', rotulo: 'Llama', familia: 'llama', mb: 1800, download: 'cerca de 1,8 GB', memoria: '2,3 GB de memória de vídeo' },
+  { id: 'Llama-3.2-1B-Instruct-q4f16_1-MLC', nome: 'Llama 3.2 1B', rotulo: 'Llama leve', familia: 'llama', mb: 900, download: 'cerca de 0,9 GB', memoria: '1,2 GB de memória de vídeo' },
 ];
 
 // Ollama: programa que roda modelos de IA no computador (http://localhost:11434).
@@ -23,14 +26,14 @@ const tempo = (ms) => {
  * estado: 'ok' (modelos disponíveis) | 'bloqueado' (Ollama rodando, mas não autoriza este site)
  *         | 'sem-modelo' (Ollama sem modelo de conversa) | 'ausente'.
  */
-export async function detectarOllama() {
+export async function detectarOllama(preferencia = 'qwen') {
   try {
     const r = await fetch(`${OLLAMA}/api/tags`, { signal: tempo(1500) });
     if (!r.ok) throw new Error(String(r.status));
     const { models = [] } = await r.json();
     const nomes = models.map((m) => m.name).filter((n) => !/embed/i.test(n));
     // Qwen ou Llama primeiro; outros modelos instalados ficam como alternativa.
-    const peso = (n) => (/qwen/i.test(n) ? 2 : /llama/i.test(n) ? 1 : 0);
+    const peso = (n) => (preferencia === 'llama' ? (/llama/i.test(n) ? 2 : /qwen/i.test(n) ? 1 : 0) : (/qwen/i.test(n) ? 2 : /llama/i.test(n) ? 1 : 0));
     nomes.sort((a, b) => peso(b) - peso(a));
     return { estado: nomes.length ? 'ok' : 'sem-modelo', modelos: nomes };
   } catch {
